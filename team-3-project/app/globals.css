@@ -1,15 +1,13 @@
 @import "tailwindcss";
 
-/* -------------------------------
-   Define global variables
-   ------------------------------- */
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --text-primary: #111827;    /* main text/logo */
-  --text-secondary: #4b5563;  /* secondary text / nav links */
+  --text-primary: #111827;
+  --text-secondary: #4b5563;  
   --border-color: #f3f4f6;
   --header-shadow: rgba(0,0,0,0.1);
+
   --visual:#2563EB;
   --cognitive:#9333EA;
   --speach:#D81DAF;
@@ -36,17 +34,6 @@
     --border-color: #2c2c2c;
     --header-shadow: rgba(3, 0, 0, 0.15);
 
-    /* --visual-faded:#2563EB;
-    --cognitive-faded:#9333EA;
-    --speach-faded:#D81DAF;
-    --hearing-faded:#16A34A;
-    --mobility-faded:#EA580C;
-    --visual:#DBEAFE;
-    --cognitive:#F3E8FF;
-    --speach:#FFE8FA;
-    --hearing:#DCFCE7;
-    --mobility:#FFEDD5; */
-
     --visual:#2563EB;
     --cognitive:#9333EA;
     --speach:#D81DAF;
@@ -57,6 +44,10 @@
     --speach-faded:#FFE8FA;
     --hearing-faded:#DCFCE7;
     --mobility-faded:#FFEDD5;
+    
+  --header: rgba(0,0,0,0.1);
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: monospace;
   }
 }
 
