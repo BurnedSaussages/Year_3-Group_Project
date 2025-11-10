@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS users(
     username TEXT NOT NULL,
     email TEXT NOT NULL,
     password TEXT NOT NULL,
-    role ENUM('USER', 'ADMIN') NOT NULL,
+    role ENUM('USER', 'ADMIN') DEFAULT 'USER',
     profile_picture TEXT
 );
 
@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS reported_reviews(
     review_id INTEGER NOT NULL,
     user_id INTEGER NOT NULL,
     date_reported TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    status ENUM('PENDING', 'DISMISSED', 'REMOVED')
+    status ENUM('PENDING', 'DISMISSED', 'REMOVED') DEFAULT 'PENDING'
 );
 
 CREATE TABLE IF NOT EXISTS reported_games(
@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS reported_games(
     user_id INTEGER NOT NULL,
     date_reported TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     reason TEXT NOT NULL,
-    status ENUM('PENDING', 'DISMISSED', 'UPDATED')
+    status ENUM('PENDING', 'DISMISSED', 'UPDATED') DEFAULT 'PENDING'
 );
 
 # ####################################################################################################
