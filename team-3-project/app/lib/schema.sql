@@ -18,6 +18,8 @@ DROP TABLE IF EXISTS review_replies;
 DROP TABLE IF EXISTS reported_reviews;
 DROP TABLE IF EXISTS reported_games;
 
+DROP VIEW IF EXISTS game_overviews;
+
 # ####################################################################################################
 
 CREATE TABLE IF NOT EXISTS users(
@@ -120,3 +122,5 @@ CREATE TABLE IF NOT EXISTS game_tags(
     game_id INTEGER NOT NULL,
     tag_id INTEGER NOT NULL
 );
+
+# ####################################################################################################
