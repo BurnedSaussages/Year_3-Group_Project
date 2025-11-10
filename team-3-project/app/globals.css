@@ -9,7 +9,7 @@
   --text-primary: #111827;    /* main text/logo */
   --text-secondary: #4b5563;  /* secondary text / nav links */
   --border-color: #f3f4f6;
-
+  --header-shadow: rgba(0,0,0,0.1);
   --visual:#2563EB;
   --cognitive:#9333EA;
   --speach:#D81DAF;
@@ -34,7 +34,7 @@
     --text-primary: #ededed;
     --text-secondary: #9ca3af;
     --border-color: #2c2c2c;
-    --header-shadow: rgba(255,255,255,0.15);
+    --header-shadow: rgba(3, 0, 0, 0.15);
 
     /* --visual-faded:#2563EB;
     --cognitive-faded:#9333EA;

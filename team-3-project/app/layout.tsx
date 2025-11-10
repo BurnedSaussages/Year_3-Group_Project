@@ -1,7 +1,6 @@
 // app/layout.tsx
 import "./globals.css";
-import HeaderSignIn from "../components/header-signin";
-import HeaderAccount from "../components/header-account";
+import HeaderAccount from "../components/header";
 
 import "../styles/navbar.module.css";
 
