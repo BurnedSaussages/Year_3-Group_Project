@@ -1,11 +1,34 @@
-// app/page.tsx
+/**
+ * @module app/page
+ * @name page
+ * @description
+ * The main landing page for Access Play.
+ * 
+ * Displays a welcoming message and brief description of the site.
+ * Ensures content is rendered below the header navigation.
+ */
+
+/**
+ * MainPage component.
+ *
+ * Renders the landing page of Access Play.
+ * Includes a centered heading and description text.
+ *
+ * @example
+ * ```tsx
+ * <MainPage />
+ * ```
+ *
+ * @returns {JSX.Element} The main page content.
+ */
+
 export default function MainPage() {
   return (
     <main
       style={{
         padding: "2rem",
         textAlign: "center",
-        minHeight: "calc(100vh - 73px)", // ensure content sits below navbar
+        minHeight: "calc(100vh - 73px)",
       }}
     >
       <h1

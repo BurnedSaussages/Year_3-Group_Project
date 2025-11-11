@@ -2,12 +2,31 @@
 
 /**
  * @file Header.tsx
- * @description Accessible navigation header for Access Play. Includes:
+ * @module Header
+ * @description 
+ * Accessible navigation header for Access Play. 
+ * 
+ * Features:
  * - Speech recognition for voice navigation (page routing and menu control)
  * - Keyboard-accessible mobile menu toggling
  * - Screen reader-friendly labels and roles
  * 
- * Supports both desktop and mobile navigation. Adjusts links based on login status.
+ * Supports both desktop and mobile navigation and dynamically adjusts links based on login status.
+ */
+
+/**
+ * Header component.
+ *
+ * Displays the top navigation bar with links to Home, Games, About,
+ * and conditional links (Account, Your Games, or Sign In) depending on login status.
+ * Provides both keyboard and voice-accessible navigation.
+ *
+ * @example
+ * ```tsx
+ * <Header />
+ * ```
+ * 
+ * @returns {JSX.Element} The rendered header navigation component.
  */
 
 import { useState, useEffect } from "react";
@@ -18,17 +37,7 @@ import GamepadIcon from "./icons/gamepadIcon";
 import styles from "../styles/navbar.module.css";
 import "../app/globals.css";
 
-/**
- * Header component
- *
- * Displays the top navigation bar with links to Home, Games, About,
- * and conditional links (Account, Your Games, or Sign In) depending on login status.
- * Provides both keyboard and voice-accessible navigation.
- *
- * @component
- * @example
- * return <Header />
- */
+
 export default function Header() {
   const router = useRouter();
 
@@ -37,15 +46,15 @@ export default function Header() {
 
   /** State for mobile menu open/closed toggle */
   const [menuOpen, setMenuOpen] = useState(false);
-
   /**
-   * Voice navigation commands array
-   *
+   * Array of voice navigation commands used by speech recognition.
+   * 
    * Each command includes:
-   * - `command`: array of phrases that trigger the callback
-   * - `callback`: function executed when command is recognized
-   * - `matchInterim` (optional): allow interim matches for faster response
+   * - `command`: An array of trigger phrases.
+   * - `callback`: Function executed when a phrase is recognized.
+   * - `matchInterim` (optional): Enables faster interim matching for responsiveness.
    */
+
   const commands: any[] = [
     // Navigation commands
     { command: ["Go to Home", "Home", "Go home", "Home Page"], callback: () => router.push("/") },
@@ -84,12 +93,11 @@ export default function Header() {
       callback: () => router.push("/login"),
     });
   }
-
-  /** 
-   * Speech recognition setup using react-speech-recognition
-   * Automatically starts listening if the browser supports it.
-   */
   const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
+  /**
+   * Initializes continuous speech recognition when supported by the browser.
+   * Automatically begins listening for navigation-related voice commands.
+   */
 
   useEffect(() => {
     if (browserSupportsSpeechRecognition) {
