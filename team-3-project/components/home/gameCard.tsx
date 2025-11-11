@@ -1,5 +1,5 @@
 /**
- * @module components/gameCard
+ * @module components/home/gameCard
  * @name GameCard
  * @description
  * A card component that displays a game's image, title, and description.
@@ -11,13 +11,9 @@ import Link from "next/link";
 import styles from "../../styles/home.module.css";
 
 export type GameCardProps = {
-  /** URL of the game's image */
   image: string;
-  /** Title of the game */
   title: string;
-  /** Short description of the game */
   description: string;
-  /** Unique identifier for the game */
   id: number;
 };
 

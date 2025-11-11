@@ -1,15 +1,20 @@
 /**
- * @module components/heroSection
+ * @module components/home/heroSection
  * @name HeroSection
  * @description
  * The hero section for the homepage. 
- * Displays the main heading, subtitle, search input, and accessibility filter buttons.
- * Navigates users to the search page with query and filter parameters.
+ * 
+ * Features:
+ * - Displays the main heading and subtitle.
+ * - Search input for finding accessible games.
+ * - Accessibility filter buttons (Visual, Hearing, Mobility, Cognitive, Speach).
+ * - Voice navigation via speech recognition for filter selection.
+ * - Navigates users to the search page with query and filter parameters.
  */
 
 "use client";
 
-import React, { FC, useEffect, useState } from "react";
+import React, { FC, JSX, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "../../styles/home.module.css";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
@@ -20,60 +25,92 @@ import EyeIcon from "../icons/eyeIcon";
 import SpeachIcon from "../icons/speachIcon";
 
 /**
+ * Represents a voice command used in speech recognition.
+ * 
+ * @typedef {Object} VoiceCommand
+ * @property {string[]} command - Array of trigger phrases.
+ * @property {() => void} callback - Function executed when a phrase is recognized.
+ */
+type VoiceCommand = {
+  command: string[];
+  callback: () => void;
+};
+
+/**
  * HeroSection component.
  *
- * @returns {JSX.Element} The hero section for the homepage.
+ * Renders the homepage hero section with heading, subtitle, search input,
+ * filter buttons, and voice recognition navigation.
  *
  * @example
  * ```tsx
  * <HeroSection />
  * ```
+ *
+ * @returns {JSX.Element} The hero section JSX element.
  */
-const HeroSection: FC = () => {
+const HeroSection: FC = (): JSX.Element => {
   const router = useRouter();
-  const [searchText, setSearchText] = useState("");
 
-  const commands: any[] = [
-    { command: ["Visual"], callback: () => router.push(`/search?filter=Visual+Impairment`)},
-    { command: ["Hearing"], callback: () => router.push(`/search?filter=Hearing+Impairment`)},
-    { command: ["Mobility"], callback: () => router.push(`/search?filter=Mobility+Impairment`)},
-    { command: ["Cognitive"], callback: () => router.push(`/search?filter=Cognitive+Impairment`)},
-    { command: ["Speach"], callback: () => router.push(`/search?filter=Speach+Impairment`)}, // ironic
+  /** State for search input text */
+  const [searchText, setSearchText] = useState<string>("");
 
+  /**
+   * Array of voice commands for speech recognition.
+   * Each command triggers a filter navigation.
+   */
+  const commands: VoiceCommand[] = [
+    { command: ["Visual"], callback: () => router.push(`/search?filter=Visual+Impairment`) },
+    { command: ["Hearing"], callback: () => router.push(`/search?filter=Hearing+Impairment`) },
+    { command: ["Mobility"], callback: () => router.push(`/search?filter=Mobility+Impairment`) },
+    { command: ["Cognitive"], callback: () => router.push(`/search?filter=Cognitive+Impairment`) },
+    { command: ["Speach"], callback: () => router.push(`/search?filter=Speach+Impairment`) }, // ironic
   ];
+
+  /** Checks if the browser supports speech recognition */
   const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
+
   /**
    * Initializes continuous speech recognition when supported by the browser.
-   * Automatically begins listening for navigation-related voice commands.
    */
-
   useEffect(() => {
     if (browserSupportsSpeechRecognition) {
-      // Start continuous listening for voice commands
       SpeechRecognition.startListening({ continuous: true });
     }
   }, [browserSupportsSpeechRecognition]);
 
-  const handleSearch = () => {
+  /**
+   * Handles search input submission.
+   * Navigates to the search page with the query parameter.
+   */
+  const handleSearch = (): void => {
     router.push(`/search?query=${encodeURIComponent(searchText)}`);
   };
 
-  const handleFilterClick = (filterType: string) => {
+  /**
+   * Handles clicking a filter button.
+   * Navigates to the search page with query and filter parameters.
+   * 
+   * @param {string} filterType - The type of accessibility filter selected
+   */
+  const handleFilterClick = (filterType: string): void => {
     router.push(
-      `/search?query=${encodeURIComponent(searchText)}&filter=${encodeURIComponent(
-        filterType
-      )}`
+      `/search?query=${encodeURIComponent(searchText)}&filter=${encodeURIComponent(filterType)}`
     );
   };
 
   return (
     <section className={styles["hero-section"]}>
       <div className={styles["hero-container"]}>
+        {/* Main title */}
         <h1 className={styles["hero-title"]}>Gaming for Everyone</h1>
+
+        {/* Subtitle */}
         <p className={styles["hero-subtitle"]}>
           Discover games designed for accessibility. Find games that match your needs and preferences.
         </p>
 
+        {/* Search card */}
         <div className={styles["search-card"]}>
           <div className={styles["search-wrapper"]}>
             <input
@@ -81,60 +118,49 @@ const HeroSection: FC = () => {
               placeholder="Search for accessible games..."
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleSearch();
-              }}
+              onKeyDown={(e) => { if (e.key === "Enter") handleSearch(); }}
               className={styles["search-input"]}
             />
             <button className={styles["search-btn"]} onClick={handleSearch}>
               Search
             </button>
           </div>
+
+          {/* Accessibility filter buttons */}
           <div className={styles["filter-buttons"]}>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-visual"]}`}
               onClick={() => handleFilterClick("Visual Impairment")}
             >
-              <div className={styles["filter-icon"]}>
-                <EyeIcon color="var(--visual)" />
-              </div>
+              <div className={styles["filter-icon"]}><EyeIcon color="var(--visual)" /></div>
               Visual
             </button>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-hearing"]}`}
               onClick={() => handleFilterClick("Hearing Impairment")}
             >
-              <div className={styles["filter-icon"]}>
-                <EarIcon color="var(--hearing)" />
-              </div>
+              <div className={styles["filter-icon"]}><EarIcon color="var(--hearing)" /></div>
               Hearing
             </button>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-mobility"]}`}
               onClick={() => handleFilterClick("Mobility Impairment")}
             >
-              <div className={styles["filter-icon"]}>
-                <HandIcon color="var(--mobility)" />
-              </div>
+              <div className={styles["filter-icon"]}><HandIcon color="var(--mobility)" /></div>
               Mobility
             </button>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-cognitive"]}`}
               onClick={() => handleFilterClick("Cognitive Impairment")}
             >
-              <div className={styles["filter-icon"]}>
-                <BrainIcon color="var(--cognitive)" />
-              </div>
+              <div className={styles["filter-icon"]}><BrainIcon color="var(--cognitive)" /></div>
               Cognitive
             </button>
-          
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-speach"]}`}
               onClick={() => handleFilterClick("Speach Impairment")}
             >
-              <div className={styles["filter-icon"]}>
-                <SpeachIcon color="var(--speach)" />
-              </div>
+              <div className={styles["filter-icon"]}><SpeachIcon color="var(--speach)" /></div>
               Speach
             </button>
           </div>
