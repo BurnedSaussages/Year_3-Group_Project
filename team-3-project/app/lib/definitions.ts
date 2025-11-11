@@ -8,5 +8,7 @@ export type GameOverview = {
     date_added: string,
     apple_available: boolean,
     google_available: boolean,
-    thumbnail: string
+    thumbnail: string,
+    categories: string,
+    tags: string
 }

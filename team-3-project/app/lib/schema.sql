@@ -130,5 +130,7 @@ CREATE VIEW IF NOT EXISTS game_overviews AS SELECT
     ROUND(((g.cognitive_rating + g.hearing_rating + g.motor_rating + g.speech_rating + g.vision_rating) / 5), 1) AS average_rating,
     (SELECT COUNT(*) FROM reviews WHERE reviews.game_id = g.game_id) AS review_count, g.date_released, g.date_added,
     IF(ISNULL(g.apple_link), false, true) AS apple_available, IF(ISNULL(g.google_link), false, true) AS google_available,
-    g.thumbnail
+    g.thumbnail,
+    (SELECT GROUP_CONCAT(c.name SEPARATOR ',') FROM categories c JOIN game_categories gc on c.category_id = gc.category_id WHERE gc.game_id=g.game_id) AS categories,
+    (SELECT GROUP_CONCAT(t.name SEPARATOR ',') FROM tags t JOIN game_tags gt on t.tag_id = gt.tag_id WHERE gt.game_id=g.game_id) AS tags
 FROM games g;

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import StarRating from "@/app/games/starRating";
 import {GameOverview} from "@/app/lib/definitions";
+import GameTags from "@/app/games/gameTags";
 
 interface SearchResultProps { game: GameOverview }
 const SearchResult: React.FC<SearchResultProps> = ({ game }) => {
@@ -15,13 +16,13 @@ const SearchResult: React.FC<SearchResultProps> = ({ game }) => {
                     className="p-4"
                     src={`/./games${game.thumbnail}`}
                     loading={"eager"}
-                    width={130}
-                    height={130}
+                    width={148}
+                    height={148}
                     alt={`${game.title} thumbnail`}/>
                 <div className="flex flex-col p-4 pl-0 items-start text-white">
                     <p className="text-lg font-bold">{game.title}</p>
                     <p>{game.developer}</p>
-                    <p>Game tags</p>
+                    <GameTags game={game}/>
                     <StarRating rating={game.average_rating} reviews={game.review_count}/>
                 </div>
             </div>
