@@ -9,9 +9,10 @@
 
 "use client";
 
-import React, { FC, useState } from "react";
+import React, { FC, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "../../styles/home.module.css";
+import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 import HandIcon from "../icons/handIcon";
 import BrainIcon from "../icons/brainIcon";
 import EarIcon from "../icons/earIcon";
@@ -31,6 +32,27 @@ import SpeachIcon from "../icons/speachIcon";
 const HeroSection: FC = () => {
   const router = useRouter();
   const [searchText, setSearchText] = useState("");
+
+  const commands: any[] = [
+    { command: ["Visual"], callback: () => router.push(`/search?filter=Visual+Impairment`)},
+    { command: ["Hearing"], callback: () => router.push(`/search?filter=Hearing+Impairment`)},
+    { command: ["Mobility"], callback: () => router.push(`/search?filter=Mobility+Impairment`)},
+    { command: ["Cognitive"], callback: () => router.push(`/search?filter=Cognitive+Impairment`)},
+    { command: ["Speach"], callback: () => router.push(`/search?filter=Speach+Impairment`)}, // ironic
+
+  ];
+  const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
+  /**
+   * Initializes continuous speech recognition when supported by the browser.
+   * Automatically begins listening for navigation-related voice commands.
+   */
+
+  useEffect(() => {
+    if (browserSupportsSpeechRecognition) {
+      // Start continuous listening for voice commands
+      SpeechRecognition.startListening({ continuous: true });
+    }
+  }, [browserSupportsSpeechRecognition]);
 
   const handleSearch = () => {
     router.push(`/search?query=${encodeURIComponent(searchText)}`);
