@@ -127,7 +127,7 @@ CREATE TABLE IF NOT EXISTS game_tags(
 
 CREATE VIEW IF NOT EXISTS game_overviews AS SELECT
     g.game_id AS game_id, g.title, g.developer,
-    (g.cognitive_rating + g.hearing_rating + g.motor_rating + g.speech_rating + g.vision_rating) AS average_rating,
+    ROUND(((g.cognitive_rating + g.hearing_rating + g.motor_rating + g.speech_rating + g.vision_rating) / 5), 1) AS average_rating,
     (SELECT COUNT(*) FROM reviews WHERE reviews.game_id = game_id) AS review_count, g.date_released, g.date_added,
     IF(ISNULL(g.apple_link), false, true) AS apple_available, IF(ISNULL(g.google_link), false, true) AS google_available,
     g.thumbnail

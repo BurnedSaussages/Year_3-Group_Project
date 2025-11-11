@@ -1,0 +1,8 @@
+{
+  "entryPoints": ["app", "components"],
+  "exclude": ["**/*.test.ts", "**/*.test.tsx", "**/*.css", "**/*.ico", "**/*.sql"],
+  "entryPointStrategy": "expand",
+  "out": "docs",
+  "categorizeByGroup": true,
+  "readme": "none"
+}

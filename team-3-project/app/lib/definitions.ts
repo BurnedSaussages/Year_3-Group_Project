@@ -2,7 +2,7 @@ export type GameOverview = {
     id: number,
     title: string,
     developer: string,
-    rating: number,
+    average_rating: number,
     reviews: number,
     released: string,
     added: string,

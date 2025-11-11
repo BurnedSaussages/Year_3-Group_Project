@@ -2,19 +2,22 @@
 
 import Image from "next/image";
 
-export default function GameSearchResult({ thumbnail, title, developer, rating }) {
+import { GameOverview } from "@/app/lib/definitions";
+
+export default function GameSearchResult({ game }) {
+    // const imageLocation = '/games'
     return (
         <>
             <div className="flex flex-row p-6">
                 <Image
-                    src={thumbnail}
+                    src={`/games${game.thumbnail}`}
                     width={100}
                     height={100}
                     alt='Grey placeholder image'/>
                 <div className="flex flex-col p6">
-                    <p>{title}</p>
-                    <p>{developer}</p>
-                    <p>Rating: {rating}</p>
+                    <p>{game.title}</p>
+                    <p>{game.developer}</p>
+                    <p>Rating: {game.average_rating}</p>
                 </div>
             </div>
         </>
