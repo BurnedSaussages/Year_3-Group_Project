@@ -29,7 +29,8 @@
   --header: rgba(0,0,0,0.1);
   --font-sans: Arial, Helvetica, sans-serif;
   --font-mono: monospace;
-  --font-size-hero:36px;
+  --font-size-hero-title:36px;
+  --font-size-hero-text:20px;
   --font-size-title:26px;
   --font-size-text:16px;
   --font-size-description:12px;
