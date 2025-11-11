@@ -1,23 +1,13 @@
-/**
- * @module app/page
- * @name HomePage
- * @description
- * The main landing page of Access Play.
- * 
- * Displays hero section and categorized accessibility games.
- * Prepares for future database integration while using static game data for now.
- */
-
 import HeroSection from "../components/home/heroSection";
 import GameSection from "../components/home/gameSection";
 import EyeIcon from "../components/icons/eyeIcon";
 import EarIcon from "../components/icons/earIcon";
 import HandIcon from "../components/icons/handIcon";
 import BrainIcon from "../components/icons/brainIcon";
-import SpeachIcon from "../components/icons/speachIcon";
+import SpeechIcon from "../components/icons/speechIcon";
 import styles from "../styles/home.module.css";
+import { Game, getGameDetails } from "./lib/scripts/home"; // import your DB function
 import { JSX } from "react";
-import { Game, gameData } from "@/data/random stuff";
 
 /**
  * Props for the HomePage component.
@@ -25,52 +15,41 @@ import { Game, gameData } from "@/data/random stuff";
 interface Props {}
 
 /**
- * HomePage component.
- *
- * Renders the main landing page with:
- * - Hero section
- * - Categorized accessibility games (Visual, Hearing, Mobility, Cognitive, Speach)
- *
- * Filters static game data for each accessibility category.
- *
- * @example
- * ```tsx
- * <HomePage />
- * ```
- *
- * @param {Props} props - Component props (currently none)
- * @returns {JSX.Element} The Home page content.
+ * HomePage component as a Server Component.
+ * Fetches game data from the database and filters by accessibility type.
  */
-export default function HomePage(props: Props): JSX.Element {
+export default async function HomePage(props: Props): Promise<JSX.Element> {
+  // Fetch games from the database
+  const gameData: Game[] = await getGameDetails();
+  
+  const visualGames = gameData.filter((g) =>
+    g.access_type.includes("Visual")
+  );
+  const hearingGames = gameData.filter((g) =>
+    g.access_type.includes("Hearing")
+  );
+  const mobilityGames = gameData.filter((g) =>
+    g.access_type.includes("Mobility")
+  );
+  const cognitiveGames = gameData.filter((g) =>
+    g.access_type.includes("Cognitive")
+  );
+  const speechGames = gameData.filter((g) =>
+    g.access_type.includes("Speech")
+  );
+  
 
-  /**
-   * Filtered games by accessibility type.
-   */
-  const visualGames: Game[] = gameData.filter((g) =>
-    g.supportType?.includes("Visual Impairment")
-  );
-  const hearingGames: Game[] = gameData.filter((g) =>
-    g.supportType?.includes("Hearing Impairment")
-  );
-  const mobilityGames: Game[] = gameData.filter((g) =>
-    g.supportType?.includes("Mobility Impairment")
-  );
-  const cognitiveGames: Game[] = gameData.filter((g) =>
-    g.supportType?.includes("Cognitive Impairment")
-  );
-  const speachGames: Game[] = gameData.filter((g) =>
-    g.supportType?.includes("Speach Impairment")
-  );
+
+  
 
   return (
     <div className={styles.app}>
       <main>
-        {/* Hero section with main landing content */}
+        {/* Hero section */}
         <HeroSection />
 
         {/* Main game categories section */}
         <div className={styles["main-content"]}>
-          {/* Visual Accessibility Games */}
           <GameSection
             icon={<EyeIcon color="var(--visual)" />}
             iconBg="icon-bg-visual"
@@ -79,8 +58,6 @@ export default function HomePage(props: Props): JSX.Element {
             type="Visual Impairment"
             games={visualGames}
           />
-
-          {/* Hearing Accessibility Games */}
           <GameSection
             icon={<EarIcon color="var(--hearing)" />}
             iconBg="icon-bg-hearing"
@@ -89,8 +66,6 @@ export default function HomePage(props: Props): JSX.Element {
             type="Hearing Impairment"
             games={hearingGames}
           />
-
-          {/* Mobility Accessibility Games */}
           <GameSection
             icon={<HandIcon color="var(--mobility)" />}
             iconBg="icon-bg-mobility"
@@ -99,8 +74,6 @@ export default function HomePage(props: Props): JSX.Element {
             type="Mobility Impairment"
             games={mobilityGames}
           />
-
-          {/* Cognitive Accessibility Games */}
           <GameSection
             icon={<BrainIcon color="var(--cognitive)" />}
             iconBg="icon-bg-cognitive"
@@ -109,15 +82,13 @@ export default function HomePage(props: Props): JSX.Element {
             type="Cognitive Impairment"
             games={cognitiveGames}
           />
-
-          {/* Speach Accessibility Games */}
           <GameSection
-            icon={<SpeachIcon color="var(--speach)" />}
-            iconBg="icon-bg-speach"
-            title="Speach Accessibility Games"
-            viewAllColor="view-all-speach"
-            type="Speach Impairment"
-            games={speachGames}
+            icon={<SpeechIcon color="var(--speech)" />}
+            iconBg="icon-bg-speech"
+            title="Speech Accessibility Games"
+            viewAllColor="view-all-speech"
+            type="Speech Impairment"
+            games={speechGames}
           />
         </div>
       </main>

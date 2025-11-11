@@ -130,6 +130,7 @@ export default function Header() {
 
         {/* Logo and brand name */}
         <Link
+          tabIndex={1}
           href="/"
           className={styles["logo-section"]}
           aria-label="Home page"
@@ -166,11 +167,15 @@ export default function Header() {
               >
                 Account Details
               </Link>
-              <img
-                src="/default.png"
-                alt="User profile"
-                className={styles["profile-pic"]}
-              />
+              <Link
+                href="/account"
+                aria-label="Profile Picture">
+                <img
+                  src="/default.png"
+                  alt="User profile"
+                  className={styles["profile-pic"]}
+                />
+              </Link>
             </div>
           ) : (
             // Sign in button for non-logged-in users

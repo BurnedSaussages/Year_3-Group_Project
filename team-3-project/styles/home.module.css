@@ -171,13 +171,13 @@
     background-color: var(--cognitive-faded);
   }
   
-  .filter-btn-speach {
-    background-color: var(--speach-faded);
-    color: var(--speach);
+  .filter-btn-speech {
+    background-color: var(--speech-faded);
+    color: var(--speech);
   }
   
-  .filter-btn-speach:hover {
-    background-color: var(--speach-faded);
+  .filter-btn-speech:hover {
+    background-color: var(--speech-faded);
   }
   
   /* Main Content */
@@ -240,8 +240,8 @@
     background-color: var(--cognitive-faded);
   }
   
-  .icon-bg-speach {
-    background-color: var(--speach-faded);
+  .icon-bg-speech {
+    background-color: var(--speech-faded);
   }
   
   .section-title {
@@ -290,12 +290,12 @@
     color: var(--cognitive);
   }
   
-  .view-all-speach {
-    color: var(--speach);
+  .view-all-speech {
+    color: var(--speech);
   }
   
-  .view-all-speach:hover {
-    color: var(--speach);
+  .view-all-speech:hover {
+    color: var(--speech);
   }
   
   /* Games Grid */

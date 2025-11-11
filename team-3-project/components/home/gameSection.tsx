@@ -1,3 +1,4 @@
+"use client";
 /**
  * @module components/home/gameSection
  * @name GameSection
@@ -22,14 +23,10 @@ import styles from "../../styles/home.module.css";
  * Represents a game item displayed in the section.
  */
 export type Game = {
-  /** Image URL of the game */
-  image: string;
-  /** Title of the game */
-  title: string;
-  /** Short description of the game */
-  description: string;
-  /** Unique identifier for the game */
   id: number;
+  title: string;
+  description: string;
+  image: string;
 };
 
 /**

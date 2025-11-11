@@ -7,7 +7,7 @@
  * Features:
  * - Displays the main heading and subtitle.
  * - Search input for finding accessible games.
- * - Accessibility filter buttons (Visual, Hearing, Mobility, Cognitive, Speach).
+ * - Accessibility filter buttons (Visual, Hearing, Mobility, Cognitive, Speech).
  * - Voice navigation via speech recognition for filter selection.
  * - Navigates users to the search page with query and filter parameters.
  */
@@ -22,7 +22,7 @@ import HandIcon from "../icons/handIcon";
 import BrainIcon from "../icons/brainIcon";
 import EarIcon from "../icons/earIcon";
 import EyeIcon from "../icons/eyeIcon";
-import SpeachIcon from "../icons/speachIcon";
+import SpeechIcon from "../icons/speechIcon";
 
 /**
  * Represents a voice command used in speech recognition.
@@ -64,7 +64,7 @@ const HeroSection: FC = (): JSX.Element => {
     { command: ["Hearing"], callback: () => router.push(`/search?filter=Hearing+Impairment`) },
     { command: ["Mobility"], callback: () => router.push(`/search?filter=Mobility+Impairment`) },
     { command: ["Cognitive"], callback: () => router.push(`/search?filter=Cognitive+Impairment`) },
-    { command: ["Speach"], callback: () => router.push(`/search?filter=Speach+Impairment`) }, // ironic
+    { command: ["Speech"], callback: () => router.push(`/search?filter=Speech+Impairment`) }, // ironic
   ];
 
   /** Checks if the browser supports speech recognition */
@@ -157,11 +157,11 @@ const HeroSection: FC = (): JSX.Element => {
               Cognitive
             </button>
             <button
-              className={`${styles["filter-btn"]} ${styles["filter-btn-speach"]}`}
-              onClick={() => handleFilterClick("Speach Impairment")}
+              className={`${styles["filter-btn"]} ${styles["filter-btn-speech"]}`}
+              onClick={() => handleFilterClick("Speech Impairment")}
             >
-              <div className={styles["filter-icon"]}><SpeachIcon color="var(--speach)" /></div>
-              Speach
+              <div className={styles["filter-icon"]}><SpeechIcon color="var(--speech)" /></div>
+              Speech
             </button>
           </div>
         </div>

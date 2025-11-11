@@ -1,6 +1,6 @@
 /**
- * @module components/icons/speachIcon
- * @name SpeachIcon
+ * @module components/icons/speechIcon
+ * @name SpeechIcon
  * @description
  * SVG icon representing speech (communication).
  * 
@@ -14,7 +14,7 @@ import IconProps from "./iconProps";
 import { JSX } from "react";
 
 /**
- * SpeachIcon component.
+ * SpeechIcon component.
  *
  * Renders a speech SVG icon.
  *
@@ -25,10 +25,10 @@ import { JSX } from "react";
  *
  * @example
  * ```tsx
- * <SpeachIcon color="var(--speach)" className="icon-large" />
+ * <SpeechIcon color="var(--speech)" className="icon-large" />
  * ```
  */
-function SpeachIcon({ color = "white", className }: IconProps): JSX.Element {
+function SpeechIcon({ color = "white", className }: IconProps): JSX.Element {
   return (
     <svg
       className={className}
@@ -36,9 +36,9 @@ function SpeachIcon({ color = "white", className }: IconProps): JSX.Element {
       viewBox="0 0 32 32"
       preserveAspectRatio="xMidYMid meet"
     >
-      <path d={svgPaths.pSpeach} fill={color} />
+      <path d={svgPaths.pSpeech} fill={color} />
     </svg>
   );
 }
 
-export default SpeachIcon;
+export default SpeechIcon;
