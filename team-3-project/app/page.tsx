@@ -1,54 +1,105 @@
 /**
  * @module app/page
- * @name page
+ * @name HomePage
  * @description
- * The main landing page for Access Play.
+ * The main landing page of Access Play.
  * 
- * Displays a welcoming message and brief description of the site.
- * Ensures content is rendered below the header navigation.
+ * Displays hero section and categorized accessibility games.
+ * Prepares for future database integration while using static game data for now.
  */
 
+import HeroSection from "../components/home/heroSection";
+import GameSection from "../components/home/gameSection";
+import EyeIcon from "../components/icons/eyeIcon";
+import EarIcon from "../components/icons/earIcon";
+import HandIcon from "../components/icons/handIcon";
+import BrainIcon from "../components/icons/brainIcon";
+import SpeachIcon from "../components/icons/speachIcon";
+import styles from "../styles/home.module.css";
+import { JSX } from "react";
+import { Game, gameData } from "@/data/random stuff";
+
+interface Props {}
+
 /**
- * MainPage component.
+ * HomePage component.
  *
- * Renders the landing page of Access Play.
- * Includes a centered heading and description text.
+ * Renders the main landing page with categorized accessibility games.
  *
  * @example
  * ```tsx
- * <MainPage />
+ * <HomePage />
  * ```
  *
- * @returns {JSX.Element} The main page content.
+ * @returns {JSX.Element} The Home page content.
  */
 
-export default function MainPage() {
+export default function HomePage(props: Props): JSX.Element {
+
+  const visualGames: Game[] = gameData.filter((g) =>
+    g.supportType?.includes("Visual Impairment")
+  );
+  const hearingGames: Game[] = gameData.filter((g) =>
+    g.supportType?.includes("Hearing Impairment")
+  );
+  const mobilityGames: Game[] = gameData.filter((g) =>
+    g.supportType?.includes("Mobility Impairment")
+  );
+  const cognitiveGames: Game[] = gameData.filter((g) =>
+    g.supportType?.includes("Cognitive Impairment")
+  );
+  const speachGames: Game[] = gameData.filter((g) =>
+    g.supportType?.includes("Speach Impairment")
+  );
+
   return (
-    <main
-      style={{
-        padding: "2rem",
-        textAlign: "center",
-        minHeight: "calc(100vh - 73px)",
-      }}
-    >
-      <h1
-        style={{
-          fontSize: "var(--font-size-hero)",
-          fontWeight: "bold",
-          color: "var(--text-primary)",
-          marginBottom: "1rem",
-        }}
-      >
-        Welcome to Access Play
-      </h1>
-      <p
-        style={{
-          fontSize: "var(--font-size-title)",
-          color: "var(--text-secondary)",
-        }}
-      >
-        Discover and explore your favorite games easily.
-      </p>
-    </main>
+    <div className={styles.app}>
+      <main>
+        <HeroSection />
+
+        <div className={styles["main-content"]}>
+          <GameSection
+            icon={<EyeIcon color="var(--visual)" />}
+            iconBg="icon-bg-visual"
+            title="Visual Accessibility Games"
+            viewAllColor="view-all-visual"
+            type="Visual Impairment"
+            games={visualGames}
+          />
+          <GameSection
+            icon={<EarIcon color="var(--hearing)" />}
+            iconBg="icon-bg-hearing"
+            title="Hearing Accessibility Games"
+            viewAllColor="view-all-hearing"
+            type="Hearing Impairment"
+            games={hearingGames}
+          />
+          <GameSection
+            icon={<HandIcon color="var(--mobility)" />}
+            iconBg="icon-bg-mobility"
+            title="Mobility Accessibility Games"
+            viewAllColor="view-all-mobility"
+            type="Mobility Impairment"
+            games={mobilityGames}
+          />
+          <GameSection
+            icon={<BrainIcon color="var(--cognitive)" />}
+            iconBg="icon-bg-cognitive"
+            title="Cognitive Accessibility Games"
+            viewAllColor="view-all-cognitive"
+            type="Cognitive Impairment"
+            games={cognitiveGames}
+          />
+          <GameSection
+            icon={<SpeachIcon color="var(--speach)" />}
+            iconBg="icon-bg-speach"
+            title="speach Accessibility Games"
+            viewAllColor="view-all-speach"
+            type="Speach Impairment"
+            games={speachGames}
+          />
+        </div>
+      </main>
+    </div>
   );
 }
