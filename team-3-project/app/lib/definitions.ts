@@ -3,7 +3,7 @@ export type GameOverview = {
     title: string,
     developer: string,
     average_rating: number,
-    reviews: number,
+    review_count: number,
     released: string,
     added: string,
     apple: boolean,
