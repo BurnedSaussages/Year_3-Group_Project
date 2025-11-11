@@ -11,7 +11,7 @@ export default function GameSearchResult({ game }) {
         <>
             <div className="flex flex-row p-6">
                 <Image
-                    src={`/games${game.thumbnail}`}
+                    src={`/./games${game.thumbnail}`}
                     loading={"eager"}
                     width={100}
                     height={100}
