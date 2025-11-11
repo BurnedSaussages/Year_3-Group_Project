@@ -3,24 +3,69 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;  
+  --border-color: #f3f4f6;
+  --header-shadow: rgba(0,0,0,0.1);
+
+  --visual:#2563EB;
+  --cognitive:#9333EA;
+  --speach:#D81DAF;
+  --hearing:#16A34A;
+  --mobility:#EA580C;
+  --visual-faded:#DBEAFE;
+  --cognitive-faded:#F3E8FF;
+  --speach-faded:#FFE8FA;
+  --hearing-faded:#DCFCE7;
+  --mobility-faded:#FFEDD5;
+
+  --header: rgba(0,0,0,0.1);
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: monospace;
+  --font-size-hero:36px;
+  --font-size-title:26px;
+  --font-size-text:16px;
+  --font-size-description:12px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
+/* Dark mode overrides */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
+    --background: #1a1a1a;
     --foreground: #ededed;
+    --text-primary: #ededed;
+    --text-secondary: #9ca3af;
+    --border-color: #2c2c2c;
+    --header-shadow: rgba(3, 0, 0, 0.15);
+
+    --visual:#2563EB;
+    --cognitive:#9333EA;
+    --speach:#D81DAF;
+    --hearing:#16A34A;
+    --mobility:#EA580C;
+    --visual-faded:#DBEAFE;
+    --cognitive-faded:#F3E8FF;
+    --speach-faded:#FFE8FA;
+    --hearing-faded:#DCFCE7;
+    --mobility-faded:#FFEDD5;
   }
 }
 
+/* Body styling */
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  margin: 0;
+  padding: 0;
+}
+
+/* Optional: make all links use text-secondary by default */
+a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--text-primary);
 }
