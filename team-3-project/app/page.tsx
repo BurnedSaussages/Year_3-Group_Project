@@ -33,7 +33,7 @@ export default function MainPage() {
     >
       <h1
         style={{
-          fontSize: "2rem",
+          fontSize: "var(--font-size-hero)",
           fontWeight: "bold",
           color: "var(--text-primary)",
           marginBottom: "1rem",
@@ -43,7 +43,7 @@ export default function MainPage() {
       </h1>
       <p
         style={{
-          fontSize: "1.2rem",
+          fontSize: "var(--font-size-title)",
           color: "var(--text-secondary)",
         }}
       >
