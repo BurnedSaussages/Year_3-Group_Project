@@ -64,6 +64,10 @@ export default function Header() {
     // Mobile menu commands
     { command: ["Open menu", "Show menu"], callback: () => !menuOpen && setMenuOpen(true) },
     { command: ["Close menu", "Hide menu"], callback: () => menuOpen && setMenuOpen(false) },
+
+    // Back
+    { command: ["Go back", "Back", "Previous page"], callback: () => router.back() },
+    
   ];
 
   // Conditional commands based on login status
