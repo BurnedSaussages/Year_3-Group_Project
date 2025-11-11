@@ -15,7 +15,7 @@ export async function getGameOverviews() {
     let conn;
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<GameOverview>("SELECT UNIQUE * FROM game_overviews");
+        const rows = await conn.query<Array<GameOverview>>("SELECT UNIQUE * FROM game_overviews");
         console.log(rows);
         conn.end();
         return rows;
