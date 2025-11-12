@@ -41,12 +41,16 @@ CREATE TABLE IF NOT EXISTS games(
     apple_link TEXT,
     google_link TEXT,
     thumbnail TEXT,
-    accessibility_description TEXT,
-    cognitive_rating INTEGER,
+    vision_accessible BOOLEAN DEFAULT FALSE,
+    hearing_accessible BOOLEAN DEFAULT FALSE,
+    speech_accessible BOOLEAN DEFAULT FALSE,
+    motor_accessible BOOLEAN DEFAULT FALSE,
+    cognitive_accessible BOOLEAN DEFAULT FALSE,
+    vision_rating INTEGER,
     hearing_rating INTEGER,
-    motor_rating INTEGER,
     speech_rating INTEGER,
-    vision_rating INTEGER
+    motor_rating INTEGER,
+    cognitive_rating INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS reviews(

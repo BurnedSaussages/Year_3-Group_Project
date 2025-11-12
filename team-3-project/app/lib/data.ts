@@ -1,27 +1,22 @@
 // https://mariadb.com/docs/connectors/mariadb-connector-nodejs/getting-started-with-the-node-js-connector
 
-// const mariadb = require('mariadb');
-// const pool = mariadb.createPool({
-//     host: 'localhost',
-//     user:'root',
-//     password: 'comsc',
-//     connectionLimit: 5
-// });
-// async function asyncFunction() {
-//     let conn;
-//     try {
-//         conn = await pool.getConnection();
-//         const rows = await conn.query("SELECT 1 as val");
-//         console.log(rows); //[ {val: 1}, meta: ... ]
-//         const res = await conn.query("INSERT INTO myTable value (?, ?)", [1, "mariadb"]);
-//         console.log(res); // { affectedRows: 1, insertId: 1, warningStatus: 0 }
-//
-//     } catch (err) {
-//         throw err;
-//     } finally {
-//         if (conn) conn.end();
-//     }
-// }
-// asyncFunction().then(() => {
-//     pool.end();
-// });
+import mariadb from 'mariadb';
+
+const pool = mariadb.createPool({
+    host: process.env.DB_HOST || 'localhost',
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASS || 'comsc',
+    database: process.env.DB_NAME || 'project_database',
+    connectionLimit: 5,
+});
+
+export async function getConnection() {
+    try {
+        return await pool.getConnection();
+    } catch (error) {
+        console.error('Database connection error:', error);
+        throw error;
+    }
+}
+
+export default pool;
