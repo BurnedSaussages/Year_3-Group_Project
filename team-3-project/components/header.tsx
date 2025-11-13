@@ -57,13 +57,16 @@ export default function Header() {
 
   const commands: any[] = [
     // Navigation commands
-    { command: ["Go to Home", "Home", "Go home", "Home Page"], callback: () => router.push("/") },
+    { command: ["Go to Home", "Home", "Go home", "Home Page", "Homepage"], callback: () => router.push("/") },
     { command: ["Go to Games", "Games", "Go games", "Game Page"], callback: () => router.push("/games") },
     { command: ["Go to About", "About", "Go about", "About Page"], callback: () => router.push("/about") },
     
     // Mobile menu commands
     { command: ["Open menu", "Show menu"], callback: () => !menuOpen && setMenuOpen(true) },
     { command: ["Close menu", "Hide menu"], callback: () => menuOpen && setMenuOpen(false) },
+
+    // Back
+    { command: ["Go back", "Back", "Previous page"], callback: () => router.back() },
   ];
 
   // Conditional commands based on login status
@@ -93,7 +96,7 @@ export default function Header() {
       callback: () => router.push("/login"),
     });
   }
-  const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
+  const { browserSupportsSpeechRecognition, transcript, listening} = useSpeechRecognition({ commands });
   /**
    * Initializes continuous speech recognition when supported by the browser.
    * Automatically begins listening for navigation-related voice commands.
@@ -130,6 +133,7 @@ export default function Header() {
 
         {/* Logo and brand name */}
         <Link
+          tabIndex={1}
           href="/"
           className={styles["logo-section"]}
           aria-label="Home page"
@@ -166,11 +170,15 @@ export default function Header() {
               >
                 Account Details
               </Link>
-              <img
-                src="/default.png"
-                alt="User profile"
-                className={styles["profile-pic"]}
-              />
+              <Link
+                href="/account"
+                aria-label="Profile Picture">
+                <img
+                  src="/default.png"
+                  alt="User profile"
+                  className={styles["profile-pic"]}
+                />
+              </Link>
             </div>
           ) : (
             // Sign in button for non-logged-in users
@@ -236,6 +244,10 @@ export default function Header() {
           )}
         </div>
       )}
+      {/* Voice Commands Tests */}
+      {/* <p style={{position: 'absolute', top: '100px', left: '20px', color: 'red'}}>
+        {listening ? transcript : "Nothing"}
+      </p> */}
     </header>
   );
 }

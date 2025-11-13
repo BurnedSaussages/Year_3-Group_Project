@@ -16,6 +16,7 @@ DROP TABLE IF EXISTS game_tags;
 
 DROP TABLE IF EXISTS review_replies;
 DROP TABLE IF EXISTS reported_reviews;
+DROP TABLE IF EXISTS reported_reply;
 DROP TABLE IF EXISTS reported_games;
 
 DROP VIEW IF EXISTS game_overviews;
@@ -77,12 +78,21 @@ CREATE TABLE IF NOT EXISTS review_replies(
     review_id INTEGER NOT NULL,
     user_id INTEGER NOT NULL,
     date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    review_text TEXT NOT NULL
+    review_text TEXT NOT NULL,
+    likes INTEGER DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS reported_reviews(
     reported_review_id INTEGER PRIMARY KEY AUTO_INCREMENT,
     review_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    date_reported TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status ENUM('PENDING', 'DISMISSED', 'REMOVED') DEFAULT 'PENDING'
+);
+
+CREATE TABLE IF NOT EXISTS reported_reply(
+    reported_reply_id INTEGER PRIMARY KEY AUTO_INCREMENT,
+    reply_id INTEGER NOT NULL,
     user_id INTEGER NOT NULL,
     date_reported TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status ENUM('PENDING', 'DISMISSED', 'REMOVED') DEFAULT 'PENDING'

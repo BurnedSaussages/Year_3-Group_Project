@@ -1,9 +1,12 @@
 .search-heading {
     font-size: 1.5rem;
-    /*line-height: calc(2/1.5);*/
     font-weight: 700;
     padding-top: 16px;
     padding-left: 32px;
+}
+
+.container {
+    width: 100%;
 }
 
 .results-container {
@@ -26,27 +29,76 @@
     flex-direction: column;
     padding: 16px 0;
     color: white;
+    width: 100%;
 }
 
 .results-title {
-    font-size: 1.125rem;
+    font-size: 1.25rem;
     font-weight: 700;
+    display: inline;
+}
+
+.tag-list {
+    display: inline;
+    padding: 8px 0;
+    margin: 0;
+}
+
+.tag-list-item {
+    display: inline;
+    padding: 0;
+    margin: 0;
 }
 
 .results-tag {
-    padding: 4px 12px;
-    margin: 8px;
+    padding: 2px 12px;
+    margin: 0 8px;
     border-radius: 1rem;
     display: inline;
-    background: #A4F4CF;
-    color: #004D39;
 }
 .results-tag:first-child {
     margin-left: 0;
 }
+.ios-tag {
+    background: #bedbff;
+    color: #1c398e;
+    float: right;
+}
+.android-tag {
+    background: #b9f8cf;
+    color: #0d542b;
+    float: right;
+}
+.category-tag {
+    background: #A4F4CF;
+    color: #004D39;
+    float: left;
+}
+.other-tag {
+    background: #96f7e4;
+    color: #0b4f4a;
+    float: left;
+}
+
+.star {
+    float: left;
+}
+.star-rating {
+    padding-left: 8px;
+    float: left;
+}
+.star-reviews {
+    padding-left: 4px;
+    float: left;
+    display: inline;
+}
 
 @media (max-width: 768px) {
-    .tag {
+    .results-tag, .star-reviews {
         display: none;
+    }
+    .results-thumbnail {
+        width: 128px;
+        padding: 12px;
     }
 }

@@ -1,35 +1,35 @@
-import React from "react";
+/**
+ * @module components/icons/gamepadIcon
+ * @name GamepadIcon
+ * @description
+ * SVG icon representing a gamepad.
+ * 
+ * Features:
+ * - Customizable fill color
+ * - Accepts additional CSS class names
+ * - Includes accessibility attributes (`role` and `aria-label`)
+ */
+
+import React, { JSX } from "react";
 import svgPaths from "./svgPaths";
 import IconProps from "./IconProps";
 
 /**
- * @file GamepadIcon.tsx
- * @module GamepadIcon
- * @description 
- * Reusable and customizable SVG gamepad icon component.
- * 
- * Renders an accessible inline SVG using predefined path data. 
- * Supports customizable color and CSS classes for flexible styling.
- */
-
-/**
  * GamepadIcon component.
  *
- * Renders an SVG of a gamepad icon. Used throughout the app to represent
- * games or gaming features.
+ * Renders a gamepad SVG icon.
  *
- * @param {IconProps} props - Icon appearance configuration.
- * @param {string} [props.color='white'] - Fill color for the SVG.
- * @param {string} [props.className] - Optional CSS class for sizing or layout.
+ * @param {IconProps} props - Icon properties
+ * @param {string} [props.color="white"] - Fill color of the icon
+ * @param {string} [props.className] - Additional CSS class names
+ * @returns {JSX.Element | null} The gamepad SVG icon, or null if the path is missing
  *
  * @example
  * ```tsx
- * <GamepadIcon color="#00FF00" className="w-6 h-6" />
+ * <GamepadIcon color="var(--primary)" className="icon-large" />
  * ```
- *
- * @returns {JSX.Element | null} Rendered SVG element or `null` if SVG path data is missing.
  */
-const GamepadIcon: React.FC<IconProps> = ({ color = "white", className }) => {
+const GamepadIcon: React.FC<IconProps> = ({ color = "white", className }): JSX.Element | null => {
   if (!svgPaths?.pGamepadIcon) return null; // Safety check for missing path
 
   return (

@@ -1,28 +1,22 @@
 import React from 'react';
-import Image from "next/image";
+import Star from "@/app/games/star";
+import {fillStar} from "@/app/games/star";
+import styles from "@/styles/games.module.css";
 
 // for the interface and props
 // https://medium.com/@clarencecabiles07/passing-props-dynamically-in-next-js-with-typescript-9a0dfabbd541
 interface StarRatingProps { rating: number, reviews: number }
 const StarRating: React.FC<StarRatingProps> = ({ rating, reviews }) => {
     return (
-        <div className="flex">
+        <div>
             <Star filled={fillStar(rating, 1)}/>
             <Star filled={fillStar(rating, 2)}/>
             <Star filled={fillStar(rating, 3)}/>
             <Star filled={fillStar(rating, 4)}/>
             <Star filled={fillStar(rating, 5)}/>
-            <p className="pl-2">{rating} ({reviews} reviews)</p>
+            <p className={styles["star-rating"]}>{rating}</p>
+            <p className={styles["star-reviews"]}>({reviews} reviews)</p>
         </div>
     );
 };
 export default StarRating;
-
-interface StarProps { filled: string }
-const Star: React.FC<StarProps> = ({ filled }) => {
-    return <Image src={`/./star-${filled}.svg`} width={24} height={24} alt={`${filled} star`}/>;
-};
-
-function fillStar(rating: number, star: number): string {
-    return (rating>=star) ? "filled" : (rating>=(star-0.5)) ? "half" : "empty";
-}
