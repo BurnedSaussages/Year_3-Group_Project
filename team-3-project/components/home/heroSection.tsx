@@ -76,7 +76,7 @@ const HeroSection: FC = (): JSX.Element => {
    */
   useEffect(() => {
     if (browserSupportsSpeechRecognition) {
-      SpeechRecognition.startListening({ continuous: true });
+      // SpeechRecognition.startListening({ continuous: true });
     }
   }, [browserSupportsSpeechRecognition]);
 

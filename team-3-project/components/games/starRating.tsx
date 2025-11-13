@@ -1,6 +1,6 @@
 import React from 'react';
-import Star from "@/app/games/star";
-import {fillStar} from "@/app/games/star";
+import Star from "@/components/games/star";
+import {fillStar} from "@/components/games/star";
 import styles from "@/styles/games.module.css";
 
 // for the interface and props

@@ -80,15 +80,50 @@
     float: left;
 }
 
-.star {
+.icon {
+    width: auto;
+    height: 16px;
+    float: left;
+    margin-right: 4px;
+    margin-top: 4px;
+    display: inline;
+}
+.cognitive-tag {
+    background: var(--cognitive-faded);
+    color: var(--cognitive-text);
     float: left;
 }
+.hearing-tag {
+    background: var(--hearing-faded);
+    color: var(--hearing-text);
+    float: left;
+}
+.motor-tag {
+    background: var(--mobility-faded);
+    color: var(--mobility-text);
+    float: left;
+}
+.speech-tag {
+    background: var(--speech-faded);
+    color: var(--speech-text);
+    float: left;
+}
+.vision-tag {
+    background: var(--visual-faded);
+    color: var(--visual-text);
+    float: left;
+}
+
+.star {
+    float: left;
+    padding: 2px 0;
+}
 .star-rating {
-    padding-left: 8px;
+    padding: 2px 0 2px 8px;
     float: left;
 }
 .star-reviews {
-    padding-left: 4px;
+    padding: 2px 8px 2px 4px;
     float: left;
     display: inline;
 }

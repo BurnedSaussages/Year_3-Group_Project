@@ -43,6 +43,11 @@ CREATE TABLE IF NOT EXISTS games(
     google_link TEXT,
     thumbnail TEXT,
     accessibility_description TEXT,
+    cognitive_accessible BOOLEAN DEFAULT FALSE,
+    hearing_accessible BOOLEAN DEFAULT FALSE,
+    motor_accessible BOOLEAN DEFAULT FALSE,
+    speech_accessible BOOLEAN DEFAULT FALSE,
+    vision_accessible BOOLEAN DEFAULT FALSE,
     cognitive_rating INTEGER,
     hearing_rating INTEGER,
     motor_rating INTEGER,
@@ -141,6 +146,7 @@ CREATE VIEW IF NOT EXISTS game_overviews AS SELECT
     (SELECT COUNT(*) FROM reviews WHERE reviews.game_id = g.game_id) AS review_count, g.date_released, g.date_added,
     IF(ISNULL(g.apple_link), false, true) AS apple_available, IF(ISNULL(g.google_link), false, true) AS google_available,
     g.thumbnail,
+    g.cognitive_accessible, g.hearing_accessible, g.motor_accessible, g.speech_accessible, g.vision_accessible,
     (SELECT GROUP_CONCAT(c.name SEPARATOR ',') FROM categories c JOIN game_categories gc on c.category_id = gc.category_id WHERE gc.game_id=g.game_id) AS categories,
     (SELECT GROUP_CONCAT(t.name SEPARATOR ',') FROM tags t JOIN game_tags gt on t.tag_id = gt.tag_id WHERE gt.game_id=g.game_id) AS tags
 FROM games g;

@@ -1,4 +1,4 @@
-import SearchResult from "@/app/games/searchResult";
+import SearchResult from "@/components/games/searchResult";
 
 import {getGameOverviews} from '@/app/lib/data';
 import {GameOverview} from "@/app/lib/definitions";
