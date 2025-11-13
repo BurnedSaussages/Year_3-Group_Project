@@ -57,7 +57,7 @@ export default function Header() {
 
   const commands: any[] = [
     // Navigation commands
-    { command: ["Go to Home", "Home", "Go home", "Home Page"], callback: () => router.push("/") },
+    { command: ["Go to Home", "Home", "Go home", "Home Page", "Homepage"], callback: () => router.push("/") },
     { command: ["Go to Games", "Games", "Go games", "Game Page"], callback: () => router.push("/games") },
     { command: ["Go to About", "About", "Go about", "About Page"], callback: () => router.push("/about") },
     
@@ -67,7 +67,6 @@ export default function Header() {
 
     // Back
     { command: ["Go back", "Back", "Previous page"], callback: () => router.back() },
-    
   ];
 
   // Conditional commands based on login status
@@ -97,7 +96,7 @@ export default function Header() {
       callback: () => router.push("/login"),
     });
   }
-  const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
+  const { browserSupportsSpeechRecognition, transcript, listening} = useSpeechRecognition({ commands });
   /**
    * Initializes continuous speech recognition when supported by the browser.
    * Automatically begins listening for navigation-related voice commands.
@@ -245,6 +244,10 @@ export default function Header() {
           )}
         </div>
       )}
+      {/* Voice Commands Tests */}
+      {/* <p style={{position: 'absolute', top: '100px', left: '20px', color: 'red'}}>
+        {listening ? transcript : "Nothing"}
+      </p> */}
     </header>
   );
 }

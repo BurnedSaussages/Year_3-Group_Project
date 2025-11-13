@@ -33,8 +33,7 @@ import SpeechIcon from "../icons/speechIcon";
  */
 type VoiceCommand = {
   command: string[];
-  callback: () => void;
-};
+  callback: (...args: any[]) => void;};
 
 /**
  * HeroSection component.
@@ -60,11 +59,13 @@ const HeroSection: FC = (): JSX.Element => {
    * Each command triggers a filter navigation.
    */
   const commands: VoiceCommand[] = [
-    { command: ["Visual"], callback: () => router.push(`/search?filter=Visual+Impairment`) },
-    { command: ["Hearing"], callback: () => router.push(`/search?filter=Hearing+Impairment`) },
-    { command: ["Mobility"], callback: () => router.push(`/search?filter=Mobility+Impairment`) },
-    { command: ["Cognitive"], callback: () => router.push(`/search?filter=Cognitive+Impairment`) },
-    { command: ["Speech"], callback: () => router.push(`/search?filter=Speech+Impairment`) }, // ironic
+    { command: ["Visual"], callback: () => router.push(`/games?filter=Visual+Impairment`) },
+    { command: ["Hearing"], callback: () => router.push(`/games?filter=Hearing+Impairment`) },
+    { command: ["Mobility"], callback: () => router.push(`/games?filter=Mobility+Impairment`) },
+    { command: ["Cognitive"], callback: () => router.push(`/games?filter=Cognitive+Impairment`) },
+    { command: ["Speech"], callback: () => router.push(`/games?filter=Speech+Impairment`) },
+
+    { command: ["Search for *", "Search *"], callback: (search: any) => router.push(`/games?query=${search}`) },
   ];
 
   /** Checks if the browser supports speech recognition */
