@@ -1,5 +1,7 @@
 import React from 'react';
+import Tag from "./Tag";
 import {GameOverview} from "@/app/lib/definitions";
+import styles from "@/styles/games.module.css"
 
 interface GameTagsProps { game: GameOverview }
 const GameTags: React.FC<GameTagsProps> = ({ game }) => {
@@ -27,9 +29,3 @@ const GameTags: React.FC<GameTagsProps> = ({ game }) => {
     );
 }
 export default GameTags;
-
-interface TagProps { name: string, colour: string, icon: string}
-const Tag: React.FC<TagProps> = ({ name, colour, icon }) => {
-    return <p className={`bg-${colour}-300 text-${colour}-800 p-1 pl-2 pr-2 m-2 first:ml-0 rounded-xl inline`}>{name}</p>;
-    // return <p className={`bg-emerald-300 text-emerald-800 p-1 pl-2 pr-2 m-2 first:ml-0 rounded-xl inline`}>{name}</p>;
-}
