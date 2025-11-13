@@ -77,7 +77,8 @@ CREATE TABLE IF NOT EXISTS review_replies(
     review_id INTEGER NOT NULL,
     user_id INTEGER NOT NULL,
     date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    review_text TEXT NOT NULL
+    review_text TEXT NOT NULL,
+    likes INTEGER DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS reported_reviews(
