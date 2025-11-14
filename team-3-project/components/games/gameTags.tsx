@@ -1,18 +1,30 @@
-import React from 'react';
-import Tag from "./tag";
-import {GameOverview} from "@/app/lib/definitions";
+import React from "react";
+import Tag from "@/components/games/tag";
 import styles from "@/styles/games.module.css"
 
-interface GameTagsProps { game: GameOverview }
-const GameTags: React.FC<GameTagsProps> = ({ game }) => {
+/**
+ * Props for the GameTags component (can be null in theory)
+ */
+interface GameTagsProps { gameCategories?: string; gameTags?: string }
+
+/**
+ * Displays the category and accessibility/other tags for each SearchResult (hidden on mobile)
+ * @param gameCategories - from the game_categories database table
+ * @param gameTags - from the game_tags database table
+ * @returns a horizontal list of Tags, category tags first, then other tags after
+ * @example
+ * // returns the casual, puzzle, colourblind-friendly, relaxing, and singleplayer tags
+ * <GameTags gameCategories="Casual, Puzzle" gameTags="Colourblind-friendly, Relaxing, Singleplayer" />
+ */
+const GameTags: React.FC<GameTagsProps> = ({ gameCategories, gameTags }) => {
     let tags: string[][] = [];
-    if (game.categories != null) {
-        game.categories.split(',').map((name: string) => {
+    if (gameCategories != null) {
+        gameCategories.split(",").map((name: string) => {
             tags.push([name, "category-tag", ""]);
         });
     }
-    if (game.tags != null) {
-        game.tags.split(',').map((name: string) => {
+    if (gameTags != null) {
+        gameTags.split(",").map((name: string) => {
             tags.push([name, "other-tag", ""]);
         });
     }

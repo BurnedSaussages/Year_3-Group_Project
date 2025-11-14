@@ -1,45 +1,70 @@
-'use client';
+"use client";
 
-import React from 'react';
+import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import StarRating from "@/components/games/starRating";
+import PlatformTags from "@/components/games/platformTags";
 import GameTags from "@/components/games/gameTags";
-import Tag from "@/components/games/tag";
-import styles from "@/styles/games.module.css";
-import {GameOverview} from "@/app/lib/definitions";
 import DisabilityTags from "@/components/games/disabilityTags";
+import StarRating from "@/components/games/starRating";
+import {GameOverview} from "@/app/lib/definitions";
+import styles from "@/styles/games.module.css";
 
+/**
+ * Props for the SearchResult component
+ */
 interface SearchResultProps { game: GameOverview }
+
+/**
+ * SearchResult represents a game on the search page. The entire component is a link, to make it easy to navigate via
+ * keyboard.
+ *
+ * Displays the game's title, developer, average star rating, number of reviews, tags, and thumbnail image (tags and
+ * number of reviews are hidden on mobile).
+ *
+ * @param {GameOverview} game - the game overview from the database
+ * @returns {Link} link to the game details page, using the game's id
+ * @example
+ * <SearchResult game={exampleGame} />
+ */
 const SearchResult: React.FC<SearchResultProps> = ({ game }) => {
     return (
-        <Link href="/" aria-label={`${game.title} details`} className={styles["container"]}>
+        <Link href={`/games/${game.game_id}`} aria-label={`${game.title} details`} className={styles["container"]}>
             <div className={styles["results-container"]}>
-                <Image
-                    className={styles["results-thumbnail"]}
-                    src={`/${game.thumbnail}`}
-                    loading={"eager"}
-                    width={158}
-                    height={158}
-                    alt={`${game.title} thumbnail`}/>
+                <div className={styles["results-thumbnail-container"]}>
+                    <Image
+                        className={styles["results-thumbnail"]}
+                        src={`/${game.thumbnail}`}
+                        loading={"eager"}
+                        width={158}
+                        height={158}
+                        alt={`${game.title} thumbnail`}/>
+                </div>
                 <div className={styles["results-details"]}>
                     <div className={styles["container"]}>
                         <p className={styles["results-title"]}>{game.title}</p>
-                        {/* https://limitlessneurolab.com/conditional-css-react-rendering-nextjs/#h-common-methods-for-conditional-rendering-in-react */}
-                        <ul className={styles["tag-list"]}>
-                            {game.google_available ? <li key="Android" className={styles["tag-list-item"]}>
-                                <Tag name="Android" tagType="android-tag" icon=""/>
-                            </li> : null}
-                            {game.apple_available ? <li key="iOS" className={styles["tag-list-item"]}>
-                                <Tag name="iOS" tagType="ios-tag" icon=""/>
-                            </li> : null}
-                        </ul>
+                        <PlatformTags
+                            appleAvailable={game.apple_available}
+                            googleAvailable={game.google_available}
+                        />
                     </div>
                     <p>{game.developer}</p>
-                    <GameTags game={game}/>
+                    <GameTags
+                        gameCategories={game.categories}
+                        gameTags={game.tags}
+                    />
                     <div>
-                        <StarRating rating={game.average_rating} reviews={game.review_count}/>
-                        <DisabilityTags game={game}/>
+                        <StarRating
+                            rating={game.average_rating}
+                            reviews={game.review_count}
+                        />
+                        <DisabilityTags
+                            cognitive={game.cognitive_accessible}
+                            hearing={game.hearing_accessible}
+                            motor={game.motor_accessible}
+                            speech={game.speech_accessible}
+                            vision={game.vision_accessible}
+                        />
                     </div>
                 </div>
             </div>

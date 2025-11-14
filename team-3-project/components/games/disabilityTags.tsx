@@ -1,30 +1,45 @@
-import {GameOverview} from "@/app/lib/definitions";
 import React from "react";
-import styles from "@/styles/games.module.css";
 import Tag from "@/components/games/tag";
 import BrainIcon from "@/components/icons/brainIcon";
 import EarIcon from "@/components/icons/earIcon";
 import HandIcon from "@/components/icons/handIcon";
 import SpeechIcon from "@/components/icons/speechIcon";
 import EyeIcon from "@/components/icons/eyeIcon";
+import styles from "@/styles/games.module.css";
 
-interface DisabilityTagsProps { game: GameOverview }
-const DisabilityTags: React.FC<DisabilityTagsProps> = ({game}) => {
+/**
+ * Props for the DisabilityTags component
+ */
+interface DisabilityTagsProps { cognitive: boolean; hearing: boolean, motor: boolean, speech: boolean, vision: boolean }
+
+/**
+ * Displays the relevant disability tags next to the star rating on each SearchResult (hidden on mobile)
+ * @param cognitive - if the game is cognitive accessible in the database
+ * @param hearing - if the game is hearing accessible in the database
+ * @param motor - if the game is motor accessible in the database
+ * @param speech - if the game is speech accessible in the database
+ * @param vision - if the game is vision accessible in the database
+ * @returns a horizontal list of Tags
+ * @example
+ * // returns the cognitive tag and the motor tag
+ * <DisabilityTags cognitive={true} hearing={false} motor={true} speech={false} vision={false} />
+ */
+const DisabilityTags: React.FC<DisabilityTagsProps> = ({cognitive, hearing, motor, speech, vision}) => {
     return (
         <ul className={styles["tag-list"]}>
-            {game.cognitive_accessible ? <li key="Cognitive" className={styles["tag-list-item"]}>
+            {cognitive ? <li key="Cognitive" className={styles["tag-list-item"]}>
                 <Tag name="Cognitive" tagType="cognitive-tag" icon={<BrainIcon color="var(--cognitive)" className={styles["icon"]}/>}/>
             </li> : null}
-            {game.hearing_accessible ? <li key="Hearing" className={styles["tag-list-item"]}>
+            {hearing ? <li key="Hearing" className={styles["tag-list-item"]}>
                 <Tag name="Hearing" tagType="hearing-tag" icon={<EarIcon color="var(--hearing)" className={styles["icon"]}/>}/>
             </li> : null}
-            {game.motor_accessible ? <li key="Motor" className={styles["tag-list-item"]}>
+            {motor ? <li key="Motor" className={styles["tag-list-item"]}>
                 <Tag name="Motor" tagType="motor-tag" icon={<HandIcon color="var(--mobility)" className={styles["icon"]}/>}/>
             </li> : null}
-            {game.speech_accessible ? <li key="Speech" className={styles["tag-list-item"]}>
+            {speech ? <li key="Speech" className={styles["tag-list-item"]}>
                 <Tag name="Speech" tagType="speech-tag" icon={<SpeechIcon color="var(--speech)" className={styles["icon"]}/>}/>
             </li> : null}
-            {game.vision_accessible ? <li key="Vision" className={styles["tag-list-item"]}>
+            {vision ? <li key="Vision" className={styles["tag-list-item"]}>
                 <Tag name="Vision" tagType="vision-tag" icon={<EyeIcon color="var(--visual)" className={styles["icon"]}/>}/>
             </li> : null}
         </ul>

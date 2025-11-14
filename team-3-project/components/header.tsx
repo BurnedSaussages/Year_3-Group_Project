@@ -105,7 +105,7 @@ export default function Header() {
   useEffect(() => {
     if (browserSupportsSpeechRecognition) {
       // Start continuous listening for voice commands
-      // SpeechRecognition.startListening({ continuous: true });
+      SpeechRecognition.startListening({ continuous: true });
     }
   }, [browserSupportsSpeechRecognition]);
 

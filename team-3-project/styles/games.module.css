@@ -20,8 +20,16 @@
     background: #404040;
 }
 
+.results-thumbnail-container {
+    height: 158px;
+    width: 192px;
+    overflow: hidden;
+}
 .results-thumbnail {
     padding: 16px;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .results-details {
@@ -131,6 +139,9 @@
 @media (max-width: 768px) {
     .results-tag, .star-reviews {
         display: none;
+    }
+    .results-thumbnail-container {
+        height: 128px;
     }
     .results-thumbnail {
         width: 128px;
