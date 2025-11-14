@@ -26,6 +26,11 @@
   --hearing-faded:#DCFCE7;
   --mobility-faded:#FFEDD5;
 
+  --like: #ef4444;
+  --star: #eab308;
+
+  --dimming: rgba(20, 20, 20, 0.6);
+
   --header: rgba(0,0,0,0.1);
   --font-sans: Arial, Helvetica, sans-serif;
   --font-mono: monospace;
@@ -34,6 +39,7 @@
   --font-size-title:26px;
   --font-size-text:16px;
   --font-size-description:12px;
+  
 }
 
 /* Dark mode overrides */
@@ -45,7 +51,9 @@
     --text-secondary: #9ca3af;
     --hero-text: #000000;
     --border-color: #2c2c2c;
-    --header-shadow: rgba(3, 0, 0, 0.15);
+    --header-shadow: rgba(255, 255, 255, 0.15);
+
+    --dimming: rgba(255, 255, 255, 0.15);
   }
 }
 
