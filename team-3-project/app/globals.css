@@ -26,6 +26,13 @@
   --hearing-faded:#DCFCE7;
   --mobility-faded:#FFEDD5;
 
+  /* text colours that meets contrast requirements with the faded background colours */
+  --visual-text:#1c398e;
+  --cognitive-text:#59168b;
+  --speech-text:#861043;
+  --hearing-text:#0d542b;
+  --mobility-text:#7e2a0c;
+
   --header: rgba(0,0,0,0.1);
   --font-sans: Arial, Helvetica, sans-serif;
   --font-mono: monospace;

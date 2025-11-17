@@ -1,0 +1,150 @@
+.search-heading {
+    font-size: 1.5rem;
+    font-weight: 700;
+    padding-top: 16px;
+    padding-left: 32px;
+}
+
+.container {
+    width: 100%;
+}
+
+.results-container {
+    display: flex;
+    flex-direction: row;
+    background: #262626;
+    margin: 16px 32px;
+    border-radius: 0.375rem;
+}
+.results-container:hover {
+    background: #404040;
+}
+
+.results-thumbnail-container {
+    height: 158px;
+    width: 192px;
+    overflow: hidden;
+}
+.results-thumbnail {
+    padding: 16px;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.results-details {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 0;
+    color: white;
+    width: 100%;
+}
+
+.results-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    display: inline;
+}
+
+.tag-list {
+    display: inline;
+    padding: 8px 0;
+    margin: 0;
+}
+
+.tag-list-item {
+    display: inline;
+    padding: 0;
+    margin: 0;
+}
+
+.results-tag {
+    padding: 2px 12px;
+    margin: 0 8px;
+    border-radius: 1rem;
+    display: inline;
+}
+.results-tag:first-child {
+    margin-left: 0;
+}
+.ios-tag {
+    background: #bedbff;
+    color: #1c398e;
+    float: right;
+}
+.android-tag {
+    background: #b9f8cf;
+    color: #0d542b;
+    float: right;
+}
+.category-tag {
+    background: #A4F4CF;
+    color: #004D39;
+    float: left;
+}
+.other-tag {
+    background: #96f7e4;
+    color: #0b4f4a;
+    float: left;
+}
+
+.icon {
+    width: auto;
+    height: 16px;
+    float: left;
+    margin-right: 4px;
+    margin-top: 4px;
+    display: inline;
+}
+.cognitive-tag {
+    background: var(--cognitive-faded);
+    color: var(--cognitive-text);
+    float: left;
+}
+.hearing-tag {
+    background: var(--hearing-faded);
+    color: var(--hearing-text);
+    float: left;
+}
+.motor-tag {
+    background: var(--mobility-faded);
+    color: var(--mobility-text);
+    float: left;
+}
+.speech-tag {
+    background: var(--speech-faded);
+    color: var(--speech-text);
+    float: left;
+}
+.vision-tag {
+    background: var(--visual-faded);
+    color: var(--visual-text);
+    float: left;
+}
+
+.star {
+    float: left;
+    padding: 2px 0;
+}
+.star-rating {
+    padding: 2px 0 2px 8px;
+    float: left;
+}
+.star-reviews {
+    padding: 2px 8px 2px 4px;
+    float: left;
+    display: inline;
+}
+
+@media (max-width: 768px) {
+    .results-tag, .star-reviews {
+        display: none;
+    }
+    .results-thumbnail-container {
+        height: 128px;
+    }
+    .results-thumbnail {
+        width: 128px;
+        padding: 12px;
+    }
+}
