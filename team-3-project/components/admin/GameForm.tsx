@@ -2,6 +2,7 @@
 
 import { useFormStatus } from 'react-dom'
 import React, {JSX, useState} from 'react'
+import { useVoiceCommands } from './useVoiceCommands'
 import styles from '../../styles/game-add.module.css'
 
 /**
@@ -38,12 +39,12 @@ interface GameFormProps {
 /**
  * Game Form Component
  *
- * Form for adding a new game to the database.
+ * Form for adding a new game to the database with voice command support.
  * Includes fields for game details, thumbnail upload, and accessibility features.
  * Handles file upload to server before form submission.
  *
  * @param {GameFormProps} props - Component props
- * @returns {JSX.Element} The complete game entry form
+ * @returns {JSX.Element} The complete game entry form with voice control
  */
 export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
     // State for tracking uploaded thumbnail filename
@@ -52,6 +53,9 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
     const [uploadError, setUploadError] = useState('')
     // State to track if a file has been selected
     const [fileSelected, setFileSelected] = useState(false)
+
+    // Initialize voice commands (runs silently in background)
+    useVoiceCommands()
 
     /**
      * Handles file upload to server
@@ -140,7 +144,7 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
             {/* Game Title Input - Required */}
             <div className={styles.inputGroup}>
                 <label htmlFor="title" className={styles.label}>
-                    Game Title <span className={styles.required} aria-label="required">*</span>
+                    Title <span className={styles.required} aria-label="required">*</span>
                 </label>
                 <input
                     type="text"
@@ -238,14 +242,6 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
                 </p>
             </div>
 
-
-            {/*
-            File Upload Component
-            - Uploads image to /public directory via API
-            - File is renamed based on game title
-            - Shows success/error feedback to user
-            */}
-
             {/* THUMBNAIL UPLOAD - Required */}
             <div className={styles.inputGroup}>
                 <label htmlFor="thumbnail" className={styles.label}>
@@ -297,13 +293,7 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
 
             {/* ACCESSIBILITY FEATURES */}
 
-            {/*
-            Checkbox group for accessibility support
-            - Each checkbox represents a different accessibility category
-            - Multiple selections allowed
-            - Submitted as individual form fields
-            */}
-
+            {/* Checkbox group for accessibility support */}
             <fieldset className={styles.inputGroup}>
                 <legend className={styles.label}>Accessibility Features</legend>
                 <p className={styles.helperText} id="accessibility-description">
