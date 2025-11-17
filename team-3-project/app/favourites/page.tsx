@@ -1,29 +1,21 @@
 import { getGameDetails, getAllCategories, getAllAccessibilityLevels } from "../lib/scripts/favourites";
-import styles from "../../styles/favourites.module.css";
-import FavouriteTitle from "../../components/favourites/title";
-import FavouriteSearch from "../../components/favourites/search";
-import FavouriteCategories from "../../components/favourites/category";
-import FavouriteAccessibilities from "../../components/favourites/accessibilities";
+import FavouritesClient from "./client";
+
+export const dynamic = "force-dynamic";
 
 export default async function FavouritesPage() {
-  const games = await getGameDetails();
+  const userId = 1;
+  const deleted = 0;
+  const games = await getGameDetails(userId);
   const categories = await getAllCategories();
   const access_type = await getAllAccessibilityLevels();
-  
-
-  const toggleSelection = (value: string, list: string[], setList: (v: string[]) => void) => {
-    setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
-  };
-
 
   return (
-    <div className={styles.container}>
-        <main className={styles.main}>
-            <FavouriteTitle games={games} />    
-            <FavouriteSearch games={games} selectedCategories={categories} selectedAccessibility={access_type}/>
-        </main>
-        <FavouriteCategories allCategories={categories}/>
-        <FavouriteAccessibilities allAccessibilities={access_type}/>
-    </div>
+    <FavouritesClient
+      games={games}
+      categories={categories}
+      access_type={access_type}
+      userId={userId}
+    />
   );
 }

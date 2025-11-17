@@ -5,9 +5,10 @@ import { Game } from "../../app/lib/scripts/favourites";
 
 interface Props {
   games: Game[];
+  deleted: number;
 }
 
-export default function FavouriteTitle({ games }: Props) {
+export default function FavouriteTitle({ games, deleted }: Props) {
   return (
     <section className={styles.titleSection}>
       <div className={styles.titleRow}>
@@ -16,7 +17,7 @@ export default function FavouriteTitle({ games }: Props) {
           <p>Discover and play mobile games designed with accessibility in mind</p>
         </div>
         <div className={styles.statsBox}>
-          <p className={styles.statsNumber}>{games.length}</p>
+          <p className={styles.statsNumber}>{games.length + deleted}</p>
           <p className={styles.statsLabel}>Games saved</p>
         </div>
       </div>

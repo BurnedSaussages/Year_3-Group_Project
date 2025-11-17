@@ -18,7 +18,6 @@ export default function FavouriteCategories({ allCategories }: Props) {
     setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
   };
 
-
   return (
     <>
       {showCategoryModal && (
