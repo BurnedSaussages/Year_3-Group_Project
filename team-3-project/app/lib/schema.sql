@@ -1,3 +1,5 @@
+DROP SCHEMA project_database;
+
 CREATE SCHEMA IF NOT EXISTS project_database;
 
 USE project_database;
@@ -41,7 +43,11 @@ CREATE TABLE IF NOT EXISTS games(
     apple_link TEXT,
     google_link TEXT,
     thumbnail TEXT,
-    accessibility_description TEXT,
+    cognitive_accessible BOOLEAN DEFAULT FALSE,
+    hearing_accessible BOOLEAN DEFAULT FALSE,
+    motor_accessible BOOLEAN DEFAULT FALSE,
+    speech_accessible BOOLEAN DEFAULT FALSE,
+    vision_accessible BOOLEAN DEFAULT FALSE,
     cognitive_rating INTEGER,
     hearing_rating INTEGER,
     motor_rating INTEGER,
