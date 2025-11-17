@@ -1,6 +1,5 @@
-import SearchResult from "@/components/games/searchResult";
+import ResultsList from "@/components/games/resultsList";
 import {getGameOverviews} from "@/app/lib/data";
-import {GameOverview} from "@/app/lib/definitions";
 import styles from "@/styles/games.module.css";
 
 /**
@@ -14,13 +13,7 @@ export default async function Page() {
     return (
         <>
             <h1 className={styles["search-heading"]}>{results.length} results found</h1>
-            <ul>
-                {results.map((game: GameOverview) => (
-                    <li key={game.game_id}>
-                        <SearchResult game={game}/>
-                    </li>
-                ))}
-            </ul>
+            <ResultsList results={results} />
         </>
     );
 }
