@@ -6,6 +6,7 @@ import {useRouter} from "next/navigation";
 import Fuse from "fuse.js";
 import SearchResult from "@/components/games/searchResult";
 import {GameOverview} from "@/app/lib/definitions";
+import styles from "@/styles/games.module.css";
 
 type GameTitleID = { title: string; id: number; }
 
@@ -58,7 +59,7 @@ const ResultsList: React.FC<ResultsListProps> = ({results}) => {
         }
     }
     return (
-        <ul className="col-span-4 col-start-2">
+        <ul className={styles["results-list"]}>
             {results.map((game: GameOverview) => (
                 <li key={game.game_id}>
                     <SearchResult game={game}/>

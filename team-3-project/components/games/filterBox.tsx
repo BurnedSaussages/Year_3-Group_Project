@@ -1,53 +1,52 @@
 "use client";
 
-import React, {ChangeEvent, useState} from "react";
 import { useRouter } from "next/navigation";
 import Form from "next/form";
+import Checkbox from "@/components/games/checkbox";
+import styles from "@/styles/games.module.css";
 
-interface FilterBoxProps {disability?: string}
-export default function FilterBox({disability}: FilterBoxProps) {
-    // const router = useRouter();
-    // function applyFilters(disability: string) {
-    //     // router.push(`/games/f`)
-    // }
+const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
+
+interface FilterBoxProps {disabilityFilter?: string}
+export default function FilterBox({disabilityFilter}: FilterBoxProps) {
+    const router = useRouter();
+    async function applyFilters(formData: FormData) {
+        const query = constructSearchQuery(formData);
+        console.log(query);
+        router.push(`/games?query=&disability=${query}`);
+    }
     return (
-        <Form action="" className="m-2 p-2 bg-neutral-800 rounded-md col-span-1">
-            <h2 className="text-lg font-bold">Search Filters</h2>
-            <p className="font-bold">Disability Category</p>
-            <Checkbox id="cognitiveCheckbox" text="Cognitive" initialIsChecked={isDisabilityFiltered("Cognitive", disability)}/>
-            <Checkbox id="hearingCheckbox" text="Hearing" initialIsChecked={isDisabilityFiltered("Hearing", disability)}/>
-            <Checkbox id="motorCheckbox" text="Motor" initialIsChecked={isDisabilityFiltered("Motor", disability)}/>
-            <Checkbox id="speechCheckbox" text="Speech" initialIsChecked={isDisabilityFiltered("Speech", disability)}/>
-            <Checkbox id="visionCheckbox" text="Vision" initialIsChecked={isDisabilityFiltered("Vision", disability)}/>
+        <Form action={applyFilters} className={styles["filters-container"]}>
+            <h2 className={styles["filters-heading"]}>Search Filters</h2>
+            <p className={styles["filters-title"]}>Disability Category</p>
+            <ul>
+                {disabilities.map((disability: string) => (
+                    <li key={disability}>
+                        <Checkbox id={`${disability}Checkbox`} text={toSentenceCase(disability)} defaultChecked={isFiltered(disability, disabilityFilter)}/>
+                    </li>
+                ))}
+            </ul>
         </Form>
     );
 }
 
-function isDisabilityFiltered(name: string, disability?: string): boolean {
-    if (disability!=null) {
-        return disability.toLowerCase()===name.toLowerCase();
-    } else {
-        return false;
-    }
+function isFiltered(name: string, filter?: string): boolean {
+    return filter!=null && filter.toLowerCase().includes(name.toLowerCase());
 }
 
-interface CheckboxProps {id: string; text: string, initialIsChecked?: boolean}
-
-// isChecked and setIsChecked and checkHandler from:
-// https://dev.to/collegewap/how-to-work-with-checkboxes-in-react-44bc?comments_sort=latest
-// e => checkHandler() from:
-// https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable
-const Checkbox: React.FC<CheckboxProps> = ({id, text, initialIsChecked=false}) => {
-    const [isChecked, setIsChecked] = useState(initialIsChecked);
-    const checkHandler = (e: ChangeEvent<HTMLInputElement>) => {
-        setIsChecked(!isChecked);
-        
-        e.currentTarget.form?.requestSubmit();
+function constructSearchQuery(formData: FormData) {
+    let query: string = "";
+    for (let d of disabilities) {
+        if (formData.get(`${d}Checkbox`)!= null) {
+            if (query!="") {query = query.concat("+");}
+            query = query.concat(d);
+        }
     }
-    return (
-        <div className="m-1">
-            <input type="checkbox" id={id} checked={isChecked} onChange={e => checkHandler(e)}/>
-            <label htmlFor={id} className="pl-1 select-none ">{text}</label>
-        </div>
-    );
+    return query;
+}
+
+function toSentenceCase(words: string): string {
+    let x = words.slice(0, 1).toUpperCase();
+    let y = words.slice(1).toLowerCase();
+    return x+y;
 }

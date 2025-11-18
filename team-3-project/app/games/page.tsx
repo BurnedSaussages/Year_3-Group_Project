@@ -17,9 +17,9 @@ export default async function Page({ searchParams, }: {
     console.log(await searchParams);
     return (
         <>
-            <h1 className={styles["search-heading"]}>{results.length} results found</h1>
-            <div className="grid grid-cols-6">
-                <FilterBox disability={disability!=null ? disability.toString() : undefined}/>
+            <div className={styles["games-page"]}>
+                <h1 className={styles["search-heading"]}>{results.length} results found</h1>
+                <FilterBox disabilityFilter={disability!=null ? disability.toString() : undefined}/>
                 <ResultsList results={results} />
             </div>
         </>

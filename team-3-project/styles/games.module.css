@@ -1,22 +1,48 @@
+.games-page {
+    display: grid;
+    grid-template-columns: [first] 20% [middle] auto [last] 10%;
+}
+
 .search-heading {
     font-size: 1.5rem;
     font-weight: 700;
     padding-top: 16px;
-    padding-left: 32px;
+    grid-column: 2;
+    grid-row: 1;
 }
 
 .container {
     width: 100%;
 }
 
+.filters-container {
+    background: #262626;
+    margin: 16px 32px 16px 32px;
+    padding: 16px;
+    border-radius: 0.375rem;
+    grid-column: 1 / span 1;
+    grid-row: 1 / span 3;
+}
+.filters-heading {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+.filters-title {
+    font-weight: 600;
+}
+
+.results-list {
+    width: 100%;
+    grid-column: 2 / span 1;
+    grid-row: 3 / span 2;
+}
+
 .results-container {
     display: flex;
+    margin: 16px 0;
+    border-radius: 0.375rem;
     flex-direction: row;
     background: #262626;
-    margin: 16px 32px;
-    border-radius: 0.375rem;
-    width: 100%;
-    /*flex-basis: 100%;*/
 }
 .results-container:hover {
     background: #404040;

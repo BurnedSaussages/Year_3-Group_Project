@@ -15,16 +15,11 @@ const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
 
 export async function getGameOverviews(disability?: string) {
     let conn;
-    const statement = "SELECT * FROM game_overviews"
-    let whereStatement = "";
     try {
         conn = await pool.getConnection();
-        // this is hacky and i don't like it
-        if (disability!=null && disabilities.includes(disability.toLowerCase())) {
-            whereStatement = ` WHERE ${disability}_accessible = true`;
-        }
-        console.log(statement+whereStatement);
-        const rows = await conn.query<Array<GameOverview>>(statement+whereStatement);
+        const statement = constructFilterQuery(disability);
+        console.log(statement);
+        const rows = await conn.query<Array<GameOverview>>(statement);
         // console.log(rows);
         conn.end();
         return rows;
@@ -35,3 +30,18 @@ export async function getGameOverviews(disability?: string) {
 // getGameOverviews().then(() => {
 //     pool.end();
 // });
+
+function constructFilterQuery(disabilityFilter?: string): string {
+    let query = "SELECT * FROM game_overviews";
+    if (disabilityFilter!=null) {
+        for (let disability of disabilities) {
+            if (disabilityFilter.includes(disability.toLowerCase())) {
+                if (!query.includes("WHERE")) { query = query.concat(" WHERE"); }
+                else { query = query.concat(" AND")}
+                query = query.concat(` ${disability}_accessible = TRUE`)
+            }
+        }
+    }
+    query = query.concat(";");
+    return query;
+}
