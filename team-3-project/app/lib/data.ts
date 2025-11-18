@@ -11,11 +11,20 @@ const pool = mariadb.createPool({
     connectionLimit: 5
 });
 
-export async function getGameOverviews() {
+const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
+
+export async function getGameOverviews(disability?: string) {
     let conn;
+    const statement = "SELECT * FROM game_overviews"
+    let whereStatement = "";
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<Array<GameOverview>>("SELECT UNIQUE * FROM game_overviews");
+        // this is hacky and i don't like it
+        if (disability!=null && disabilities.includes(disability.toLowerCase())) {
+            whereStatement = ` WHERE ${disability}_accessible = true`;
+        }
+        console.log(statement+whereStatement);
+        const rows = await conn.query<Array<GameOverview>>(statement+whereStatement);
         // console.log(rows);
         conn.end();
         return rows;

@@ -1,3 +1,4 @@
+import FilterBox from "@/components/games/filterBox";
 import ResultsList from "@/components/games/resultsList";
 import {getGameOverviews} from "@/app/lib/data";
 import styles from "@/styles/games.module.css";
@@ -6,14 +7,21 @@ import styles from "@/styles/games.module.css";
  * Games Page currently only displays the list of all games, but will eventually allow users to filter and search as well
  * @returns number of games found and the list of games
  * */
-export default async function Page() {
+export default async function Page({ searchParams, }: {
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
     // gets search results from the database
     // currently just gets all the games, as there isn't any search/filter functionality yet
-    const results = await getGameOverviews();
+    const disability = await searchParams.then(value => value.disability?.toString());
+    const results = await getGameOverviews(disability);
+    console.log(await searchParams);
     return (
         <>
             <h1 className={styles["search-heading"]}>{results.length} results found</h1>
-            <ResultsList results={results} />
+            <div className="grid grid-cols-6">
+                <FilterBox disability={disability!=null ? disability.toString() : undefined}/>
+                <ResultsList results={results} />
+            </div>
         </>
     );
 }

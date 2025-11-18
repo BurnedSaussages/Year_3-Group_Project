@@ -58,7 +58,7 @@ const ResultsList: React.FC<ResultsListProps> = ({results}) => {
         }
     }
     return (
-        <ul>
+        <ul className="col-span-4 col-start-2">
             {results.map((game: GameOverview) => (
                 <li key={game.game_id}>
                     <SearchResult game={game}/>
