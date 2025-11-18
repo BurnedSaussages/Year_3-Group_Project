@@ -245,8 +245,7 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
             {/* THUMBNAIL UPLOAD - Required */}
             <div className={styles.inputGroup}>
                 <label htmlFor="thumbnail" className={styles.label}>
-                    Game Thumbnail
-                    <span className={styles.required} aria-label="required">*</span>
+                    Thumbnail <span className={styles.required} aria-label="required">*</span>
                 </label>
 
                 {/* Custom styled file input wrapper */}
@@ -309,7 +308,7 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
                             className={styles.checkbox}
                             aria-label="Game has vision support features"
                         />
-                        <span>Vision Support</span>
+                        <span>Vision</span>
                     </label>
 
                     {/* Hearing Support Checkbox */}
@@ -320,7 +319,7 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
                             className={styles.checkbox}
                             aria-label="Game has hearing support features"
                         />
-                        <span>Hearing Support</span>
+                        <span>Hearing</span>
                     </label>
 
                     {/* Speech Support Checkbox */}
@@ -331,7 +330,7 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
                             className={styles.checkbox}
                             aria-label="Game has speech support features"
                         />
-                        <span>Speech Support</span>
+                        <span>Speech</span>
                     </label>
 
                     {/* Motor Support Checkbox */}
@@ -342,7 +341,7 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
                             className={styles.checkbox}
                             aria-label="Game has motor support features"
                         />
-                        <span>Motor Support</span>
+                        <span>Motor</span>
                     </label>
 
                     {/* Cognitive Support Checkbox */}
@@ -353,7 +352,7 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
                             className={styles.checkbox}
                             aria-label="Game has cognitive support features"
                         />
-                        <span>Cognitive Support</span>
+                        <span>Cognitive</span>
                     </label>
                 </div>
             </fieldset>

@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition'
+import {useEffect, useRef} from 'react'
+import SpeechRecognition, {useSpeechRecognition} from 'react-speech-recognition'
 
 /**
  * Custom hook for voice command recognition and dictation in forms
@@ -18,12 +18,15 @@ export function useVoiceCommands(): object {
      */
     const commands = [
         // Field navigation commands
+        // Adapted from Sam and Emma's code in development on Git
         {command: 'focus title', callback: () => focusField('title')},
         {command: 'focus developer', callback: () => focusField('developer')},
         {command: 'focus description', callback: () => focusField('description')},
         {command: 'focus release date', callback: () => focusField('date_released')},
         {command: 'focus apple link', callback: () => focusField('apple_link')},
         {command: 'focus google link', callback: () => focusField('google_link')},
+        // Date input command
+        {command: 'set date * * *', callback: (day: string, month: string, year: string) => setDate(day, month, year)},
         // Field navigation with clear commands
         {command: 'clear and focus title', callback: () => clearAndFocusField('title')},
         {command: 'clear and focus developer', callback: () => clearAndFocusField('developer')},
@@ -41,16 +44,18 @@ export function useVoiceCommands(): object {
         {command: 'uncheck motor', callback: () => toggleCheckbox('has_motor_support', false)},
         {command: 'check cognitive', callback: () => toggleCheckbox('has_cognitive_support', true)},
         {command: 'uncheck cognitive', callback: () => toggleCheckbox('has_cognitive_support', false)},
-        // File and form submission commands
-        {command: 'choose file', callback: () => clickFileButton()},
+        // Form submission - multiple commands
+        {command: 'add game', callback: () => clickSubmitButton()},
         {command: 'submit form', callback: () => clickSubmitButton()},
+        {command: 'submit', callback: () => clickSubmitButton()},
         // Dictation control commands
         {command: 'start dictation', callback: () => startDictation(resetTranscriptRef.current)},
-        {command: 'stop dictation', callback: () => stopDictation()},
+        {command: 'stop dictation', callback: () => stopDictation(resetTranscriptRef.current)},
         {command: 'clear field', callback: () => clearCurrentField()}
     ]
 
     // Initialize speech recognition with commands
+    // https://kat-leight.medium.com/using-the-web-speech-api-in-react-1ca3f65b006d
     const { browserSupportsSpeechRecognition, listening, transcript, resetTranscript } = useSpeechRecognition({ commands })
 
     /**
@@ -64,6 +69,7 @@ export function useVoiceCommands(): object {
     /**
      * Start speech recognition when component mounts if browser supports it
      * Voice recognition runs silently in the background
+     * https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/continuous
      */
     useEffect(() => {
         if (browserSupportsSpeechRecognition && !listening) {
@@ -100,6 +106,7 @@ function isDictating(): boolean {
  * @param {Function | null} resetTranscript - Function to clear the transcript
  */
 function startDictation(resetTranscript: (() => void) | null) {
+    // https://developer.mozilla.org/en-US/docs/Web/API/Document/activeElement
     const activeElement = document.activeElement
     if (activeElement && (activeElement instanceof HTMLInputElement || activeElement instanceof HTMLTextAreaElement)) {
         // Clear any previous transcript before starting dictation
@@ -114,30 +121,57 @@ function startDictation(resetTranscript: (() => void) | null) {
 }
 
 /**
- * Stop dictation mode
+ * Stop dictation mode and remove command text from field
+ *
+ * @param {Function | null} resetTranscript - Function to clear the transcript
  */
-function stopDictation() {
+function stopDictation(resetTranscript: (() => void) | null) {
     dictationActive = false
+
+    // Get the currently focused field
+    const activeElement = document.activeElement
+    if (activeElement && (activeElement instanceof HTMLInputElement || activeElement instanceof HTMLTextAreaElement)) {
+        // Remove "stop dictation" from the end of the field value
+        const currentValue = activeElement.value
+        activeElement.value = currentValue
+            // Remove "stop dictation"
+            .replace(/\s*stop\s+dictation\s*$/i, '')
+            .trim()
+
+        // Trigger input event so React recognizes the change
+        // https://developer.mozilla.org/en-US/docs/Web/API/Event/bubbles
+        const event = new Event('input', { bubbles: true })
+        activeElement.dispatchEvent(event)
+    }
+
+    // Clear transcript to prevent further updates
+    if (resetTranscript) {
+        resetTranscript()
+    }
+
     console.log('Dictation stopped')
 }
 
 /**
  * Update the currently focused field with speech transcript
+ * Applies appropriate capitalization based on field type
  *
  * @param {string} transcript - The speech-to-text transcript
  */
 function updateFocusedFieldWithTranscript(transcript: string) {
     const activeElement = document.activeElement
     if (activeElement && (activeElement instanceof HTMLInputElement || activeElement instanceof HTMLTextAreaElement)) {
-        // For text inputs and textareas, set the value to the transcript
-        activeElement.value = transcript
+        // Get field ID to determine capitalization style
+        const fieldId = activeElement.id || activeElement.name
+
+        // Set the capitalized value, apply capitalisation
+        activeElement.value = capitalizeText(transcript, fieldId)
 
         // Trigger input event so React recognizes the change
         const event = new Event('input', { bubbles: true })
         activeElement.dispatchEvent(event)
     }
 }
-
 /**
  * Clear the currently focused field
  */
@@ -185,6 +219,139 @@ function focusField(fieldId: string) {
 }
 
 /**
+ * Capitalize text based on field type
+ *
+ * @param {string} text - The text to capitalize
+ * @param {string} fieldId - The ID of the field to determine capitalization style
+ * @returns {string} Capitalized text
+ */
+function capitalizeText(text: string, fieldId: string): string {
+    if (!text) return text
+
+    // Title case for title and developer fields (capitalize all words)
+    if (fieldId === 'title' || fieldId === 'developer') {
+        return text
+            .split(' ')
+            .map(word => {
+                if (word.length === 0) return word
+                return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+            })
+            .join(' ')
+    }
+
+    // Sentence case for description (capitalize first letter only)
+    if (fieldId === 'description') {
+        return text.charAt(0).toUpperCase() + text.slice(1)
+    }
+
+    // No capitalization for other fields
+    return text
+}
+
+
+/**
+ * Set the release date field to a specific date
+ *
+ * @param {string} day - Day of the month (1-31)
+ * @param {string} month - Month name or number
+ * @param {string} year - Year (YYYY or YY)
+ *
+ * @example
+ * setDate("25", "December", "2024") → 2024-12-25
+ * setDate("1", "January", "2025") → 2025-01-01
+ */
+function setDate(day: string, month: string, year: string) {
+    console.log(`Set date called with: day="${day}", month="${month}", year="${year}"`)
+    const dateField = document.getElementById('date_released') as HTMLInputElement
+    if (!dateField) return
+
+    // Parse day - convert word numbers to digits
+    const dayMap: { [key: string]: string } = {
+        'first': '1', '1st': '1',
+        'second': '2', '2nd': '2',
+        'third': '3', '3rd': '3',
+        'fourth': '4', '4th': '4',
+        'fifth': '5', '5th': '5',
+        'sixth': '6', '6th': '6',
+        'seventh': '7', '7th': '7',
+        'eighth': '8', '8th': '8',
+        'ninth': '9', '9th': '9',
+        'tenth': '10', '10th': '10',
+        'eleventh': '11', '11th': '11',
+        'twelfth': '12', '12th': '12',
+        'thirteenth': '13', '13th': '13',
+        'fourteenth': '14', '14th': '14',
+        'fifteenth': '15', '15th': '15',
+        'sixteenth': '16', '16th': '16',
+        'seventeenth': '17', '17th': '17',
+        'eighteenth': '18', '18th': '18',
+        'nineteenth': '19', '19th': '19',
+        'twentieth': '20', '20th': '20',
+        'twenty first': '21', '21st': '21',
+        'twenty second': '22', '22nd': '22',
+        'twenty third': '23', '23rd': '23',
+        'twenty fourth': '24', '24th': '24',
+        'twenty fifth': '25', '25th': '25',
+        'twenty sixth': '26', '26th': '26',
+        'twenty seventh': '27', '27th': '27',
+        'twenty eighth': '28', '28th': '28',
+        'twenty ninth': '29', '29th': '29',
+        'thirtieth': '30', '30th': '30',
+        'thirty first': '31', '31st': '31'
+    }
+
+    let dayNum = dayMap[day.toLowerCase()] || day
+
+    // Ensure day is 2 digits
+    if (dayNum.length === 1) {
+        dayNum = '0' + dayNum
+    }
+
+    // Parse the month
+    const monthMap: { [key: string]: string } = {
+        'january': '01', 'jan': '01',
+        'february': '02', 'feb': '02',
+        'march': '03', 'mar': '03',
+        'april': '04', 'apr': '04',
+        'may': '05',
+        'june': '06', 'jun': '06',
+        'july': '07', 'jul': '07',
+        'august': '08', 'aug': '08',
+        'september': '09', 'sep': '09', 'sept': '09',
+        'october': '10', 'oct': '10',
+        'november': '11', 'nov': '11',
+        'december': '12', 'dec': '12'
+    }
+
+    // Convert month name to number
+    let monthNum = monthMap[month.toLowerCase()] || month
+
+    // Ensure month is 2 digits
+    if (monthNum.length === 1) {
+        monthNum = '0' + monthNum
+    }
+
+    // Parse year - convert 2-digit to 4-digit if needed
+    let yearNum = year
+    if (yearNum.length === 2) {
+        const currentYear = new Date().getFullYear()
+        const currentCentury = Math.floor(currentYear / 100) * 100
+        yearNum = String(currentCentury + parseInt(yearNum))
+    }
+
+    // Format as YYYY-MM-DD for HTML date input (REQUIRED FORMAT!)
+    const formattedDate = `${yearNum}-${monthNum}-${dayNum}`
+
+    dateField.value = formattedDate
+
+    // Trigger input event so React recognizes the change
+    const event = new Event('input', { bubbles: true })
+    dateField.dispatchEvent(event)
+
+    console.log(`Date set to: ${formattedDate}`)
+}
+
+/**
  * Toggle a checkbox by name
  *
  * @param {string} checkboxName - The name attribute of the checkbox
@@ -194,17 +361,6 @@ function toggleCheckbox(checkboxName: string, checked: boolean) {
     const checkbox = document.querySelector(`input[name="${checkboxName}"]`) as HTMLInputElement
     if (checkbox) {
         checkbox.checked = checked
-    }
-}
-
-/**
- * Click the file upload button via voice command
- * Opens file picker by clicking the label
- */
-function clickFileButton() {
-    const fileButton = document.querySelector('label[for="thumbnail"]')
-    if (fileButton) {
-        (fileButton as HTMLLabelElement).click()
     }
 }
 
