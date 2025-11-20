@@ -1,0 +1,159 @@
+/**
+ * Games Details Page
+ * Route: /games/[game_id]
+ *
+ * Displays detailed information about a specific game including:
+ * - Game thumbnail, title, developer, categories, and metadata
+ * - Accessibility support badges
+ * - Store links (Apple App Store and Google Play)
+ * - User ratings (overall and by accessibility category)
+ * - Full game description (including accessibility information)
+ *
+ * Data is fetched from the MariaDB database via API route.
+ */
+
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
+import styles from '@/styles/game-details.module.css';
+import GameInfo from '@/components/games/details-page/gameInfo';
+import Ratings from '@/components/games/details-page/ratings';
+import Description from '@/components/games/details-page/description';
+
+/**
+ * Interface for game data returned from the API
+ */
+interface GameData {
+    title: string;
+    thumbnail: string;
+    developer: string;
+    description: string;
+    categories: string | null;
+    apple_link: string | null;
+    google_link: string | null;
+    vision_accessible: boolean;
+    hearing_accessible: boolean;
+    speech_accessible: boolean;
+    motor_accessible: boolean;
+    cognitive_accessible: boolean;
+}
+
+/**
+ * Game Detail Page Component
+ *
+ * Fetches game data based on the game_id URL parameter and displays it in a structured layout.
+ * Handles loading and error states appropriately.
+ *
+ * @returns the game details page with all game information
+ *
+ * @example
+ * // Accessed via URL: /games/1
+ * // Displays information for game with ID 1
+ */
+export default function Page() {
+    const params = useParams();
+    const gameId = params?.game_id as string;
+
+    // State for game data
+    const [gameData, setGameData] = useState<GameData | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    /**
+     * Fetches game data from the API when component mounts or gameId changes
+     */
+    useEffect(() => {
+        const fetchGameData = async () => {
+            try {
+                setLoading(true);
+                setError(null);
+
+                const response = await fetch(`/api/games/${gameId}`);
+
+                if (!response.ok) {
+                    const errorMessage = response.status === 404
+                        ? 'Game not found'
+                        : 'Failed to fetch game data';
+                    setError(errorMessage);
+                    return;
+                }
+
+                const data = await response.json();
+                setGameData(data);
+            } catch (err) {
+                setError(err instanceof Error ? err.message : 'An error occurred');
+                console.error('Error fetching game:', err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        if (gameId) {
+            fetchGameData();
+        }
+    }, [gameId]);
+
+    // Loading state
+    if (loading) {
+        return (
+            <main className={styles.main}>
+                <div className={styles.container}>
+                    <div className={styles.card}>
+                        <div className={styles.loading}>
+                            <div className={styles.spinner}></div>
+                            <p>Loading game...</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        );
+    }
+
+    // Error state
+    if (error || !gameData) {
+        return (
+            <main className={styles.main}>
+                <div className={styles.container}>
+                    <div className={styles.card}>
+                        <div className={styles.error}>
+                            <h1 className={styles.title}>Error</h1>
+                            <p className={styles.errorMessage}>{error}</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        );
+    }
+
+    // Main content
+    return (
+        <main className={styles.main}>
+            <div className={styles.container}>
+                {/* Top Section - Game Info and Ratings Side by Side */}
+                <div className={styles.topSection}>
+                    <GameInfo
+                        title={gameData.title}
+                        thumbnail={gameData.thumbnail}
+                        developer={gameData.developer}
+                        categories={gameData.categories}
+                        appleLink={gameData.apple_link}
+                        googleLink={gameData.google_link}
+                        visionAccessible={gameData.vision_accessible}
+                        hearingAccessible={gameData.hearing_accessible}
+                        speechAccessible={gameData.speech_accessible}
+                        motorAccessible={gameData.motor_accessible}
+                        cognitiveAccessible={gameData.cognitive_accessible}
+                    />
+
+                    <Ratings />
+                </div>
+
+                {/* Bottom Section - Description */}
+                <Description
+                    description={gameData.description}
+                />
+            </div>
+        </main>
+    );
+}
