@@ -137,7 +137,7 @@
   
   .filter-btn-visual {
     background-color: var(--visual-faded);
-    color: var(--visual);
+    color: var(--visual-text);
   }
   
   .filter-btn-visual:hover {
@@ -146,7 +146,7 @@
   
   .filter-btn-hearing {
     background-color: var(--hearing-faded);
-    color: var(--hearing);
+    color: var(--hearing-text);
   }
   
   .filter-btn-hearing:hover {
@@ -155,7 +155,7 @@
   
   .filter-btn-mobility {
     background-color: var(--mobility-faded);
-    color: var(--mobility);
+    color: var(--mobility-text);
   }
   
   .filter-btn-mobility:hover {
@@ -164,7 +164,7 @@
   
   .filter-btn-cognitive {
     background-color: var(--cognitive-faded);
-    color: var(--cognitive);
+    color: var(--cognitive-text);
   }
   
   .filter-btn-cognitive:hover {
@@ -173,7 +173,7 @@
   
   .filter-btn-speech {
     background-color: var(--speech-faded);
-    color: var(--speech);
+    color: var(--speech-text);
   }
   
   .filter-btn-speech:hover {
@@ -259,43 +259,43 @@
   }
   
   .view-all-visual {
-    color: var(--visual);
+    color: var(--visual-text);
   }
   
   .view-all-visual:hover {
-    color: var(--visual);
+    color: var(--visual-text);
   }
   
   .view-all-hearing {
-    color: var(--hearing);
+    color: var(--hearing-text);
   }
   
   .view-all-hearing:hover {
-    color: var(--hearing);
+    color: var(--hearing-text);
   }
   
   .view-all-mobility {
-    color: var(--mobility);
+    color: var(--mobility-text);
   }
   
   .view-all-mobility:hover {
-    color: var(--mobility);
+    color: var(--mobility-text);
   }
   
   .view-all-cognitive {
-    color: var(--cognitive);
+    color: var(--cognitive-text);
   }
   
   .view-all-cognitive:hover {
-    color: var(--cognitive);
+    color: var(--cognitive-text);
   }
   
   .view-all-speech {
-    color: var(--speech);
+    color: var(--speech-text);
   }
   
   .view-all-speech:hover {
-    color: var(--speech);
+    color: var(--speech-text);
   }
   
   /* Games Grid */

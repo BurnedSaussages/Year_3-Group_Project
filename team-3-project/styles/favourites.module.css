@@ -277,27 +277,27 @@
   
   .badgeVisual {
     background: var(--visual-faded);
-    color: var(--visual);
+    color: var(--visual-text);
   }
   
   .badgeCognitive {
     background: var(--cognitive-faded);
-    color: var(--cognitive);
+    color: var(--cognitive-text);
   }
   
   .badgeMobility {
     background: var(--mobility-faded);
-    color: var(--mobility);
+    color: var(--mobility-text);
   }
   
   .badgeHearing {
     background: var(--hearing-faded);
-    color: var(--hearing);
+    color: var(--hearing-text);
   }
   
   .badgeSpeech {
     background: var(--speech-faded);
-    color: var(--speech);
+    color: var(--speech-text);
   }
   
   .rating {
