@@ -5,6 +5,7 @@ import { Search, ChevronDown, X } from "lucide-react";
 import styles from "../../styles/favourites.module.css";
 import FavouriteGrid from "./grid";
 import { GameOverview } from "@/app/lib/definitions";
+import FocusTrap from "focus-trap-react";
 
 interface Category {
   category_id: number;
@@ -49,7 +50,14 @@ export default function FavouriteSearch({
   const [accessibilityState, setAccessibilityState] = useState<string[]>([]);
   const [tagsState, setTagsState] = useState<string[]>([]);
 
-  const sortOptions = ["A–Z", "Z–A", "Newest", "Oldest", "Highest Rated"];
+  const sortOptions = ["A–Z", "Z–A", "Newest", "Oldest", "Highest Rated"];  
+  const sortDescriptions: Record<string, string> = {
+    "A–Z": "Ascending alphabetical",
+    "Z–A": "Descending alphabetical",
+    "Newest": "Newest",
+    "Oldest": "Oldest",
+    "Highest Rated": "Highest rated",
+  };
   const [showSortDropdown, setShowSortDropdown] = useState(false);
   const [sortOption, setSortOption] = useState("A–Z");
 
@@ -63,6 +71,24 @@ export default function FavouriteSearch({
     return () => window.removeEventListener("click", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (showCategoryModal) setShowCategoryModal(false);
+        if (showAccessibilityModal) setShowAccessibilityModal(false);
+        if (showTagModal) setShowTagModal(false);
+      }
+    };
+  
+    if (showCategoryModal || showAccessibilityModal || showTagModal) {
+      window.addEventListener("keydown", handleEsc);
+    }
+  
+    return () => {
+      window.removeEventListener("keydown", handleEsc);
+    };
+  }, [showCategoryModal, showAccessibilityModal, showTagModal]);
+  
   return (
     <>
       <section className={styles.searchSection}>
@@ -103,20 +129,36 @@ export default function FavouriteSearch({
               </button>
 
               {showSortDropdown && (
-                <div className={styles.sortDropdown}>
-                  {sortOptions.map((option) => (
-                    <div
-                      key={option}
-                      className={`${styles.sortOption} ${sortOption === option ? styles.selected : ""}`}
-                      onClick={() => {
-                        setSortOption(option);
-                        setShowSortDropdown(false);
-                      }}
-                    >
-                      {option}
-                    </div>
-                  ))}
-                </div>
+                <FocusTrap
+                  focusTrapOptions={{
+                    clickOutsideDeactivates: true,
+                    escapeDeactivates: true,
+                  }}
+                >
+                  <div className={styles.sortDropdown} role="listbox" aria-label="Sort Options">
+                    {sortOptions.map((option) => (
+                      <div
+                        key={option}
+                        tabIndex={0}
+                        aria-label={`${sortDescriptions[option]}`}
+                        className={`${styles.sortOption} ${sortOption === option ? styles.selected : ""}`}
+                        onClick={() => {
+                          setSortOption(option);
+                          setShowSortDropdown(false);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setSortOption(option);
+                            setShowSortDropdown(false);
+                          }
+                        }}
+                      >
+                        {option}
+                      </div>
+                    ))}
+                  </div>
+                </FocusTrap>
               )}
             </div>
           </div>
@@ -126,73 +168,95 @@ export default function FavouriteSearch({
       {/* Category Modal */}
       {showCategoryModal && (
         <div className={styles.modalOverlay} onClick={() => setShowCategoryModal(false)}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <button className={styles.closeIcon} onClick={() => setShowCategoryModal(false)}>
-              <X size={22} />
-            </button>
-            <h2>Select Categories</h2>
-            <div className={styles.modalGrid}>
-              {categories.map((cat) => (
-                <div
-                  key={cat.category_id}
-                  className={`${styles.circleOption} ${
-                    categoriesState.includes(cat.name) ? styles.selected : ""
-                  }`}
-                  onClick={() => toggleSelection(cat.name, categoriesState, setCategoriesState)}
-                >
-                  {cat.name}
-                </div>
-              ))}
+          <FocusTrap>
+            <div area-label={"close category filter"} className={styles.modal} onClick={(e) => e.stopPropagation()}>
+              <button className={styles.closeIcon} onClick={() => setShowCategoryModal(false)}>
+                <X size={22} />
+              </button>
+              <h2>Select Categories</h2>
+              <div className={styles.modalGrid}>
+                {categories.map((cat) => (
+                  <div
+                    key={cat.category_id}
+                    className={`${styles.circleOption} ${
+                      categoriesState.includes(cat.name) ? styles.selected : ""
+                    }`}
+                    onClick={() => toggleSelection(cat.name, categoriesState, setCategoriesState)}
+                    tabIndex={0}
+                  >
+                    {cat.name}
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          </FocusTrap>
         </div>
       )}
-
       {/* Accessibility Modal */}
       {showAccessibilityModal && (
         <div className={styles.modalOverlay} onClick={() => setShowAccessibilityModal(false)}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <button className={styles.closeIcon} onClick={() => setShowAccessibilityModal(false)}>
-              <X size={22} />
-            </button>
-            <h2>Select Accessibility</h2>
-            <div className={styles.modalGrid}>
-              {accessibility.map((item) => (
-                <div
-                  key={item.accessibility_id}
-                  className={`${styles.circleOption} ${
-                    accessibilityState.includes(item.name) ? styles.selected : ""
-                  }`}
-                  onClick={() => toggleSelection(item.name, accessibilityState, setAccessibilityState)}
-                >
-                  {item.name}
-                </div>
-              ))}
+          <FocusTrap>
+            <div area-label={"close accessibility filter"} className={styles.modal} onClick={(e) => e.stopPropagation()}>
+              <button className={styles.closeIcon} onClick={() => setShowAccessibilityModal(false)}>
+                <X size={22} />
+              </button>
+              <h2>Select Accessibility</h2>
+              <div className={styles.modalGrid}>
+                {accessibility.map((item) => (
+                  <div
+                    key={item.accessibility_id}
+                    role="button"
+                    tabIndex={0}
+                    className={`${styles.circleOption} ${
+                      accessibilityState.includes(item.name) ? styles.selected : ""
+                    }`}
+                    onClick={() => toggleSelection(item.name, accessibilityState, setAccessibilityState)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        toggleSelection(item.name, accessibilityState, setAccessibilityState);
+                      }
+                    }}
+                  >
+                    {item.name}
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          </FocusTrap>
         </div>
       )}
 
       {/* Tags Modal */}
       {showTagModal && (
         <div className={styles.modalOverlay} onClick={() => setShowTagModal(false)}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <button className={styles.closeIcon} onClick={() => setShowTagModal(false)}>
-              <X size={22} />
-            </button>
-            <h2>Select Tags</h2>
-            <div className={styles.modalGrid}>
-              {tags.map((tag) => (
-                <div
-                  key={tag.tag_id}
-                  className={`${styles.circleOption} ${tagsState.includes(tag.name) ? styles.selected : ""}`}
-                  onClick={() => toggleSelection(tag.name, tagsState, setTagsState)}
-                >
-                  {tag.name}
-                </div>
-              ))}
+          <FocusTrap>
+            <div area-label={"close tag filter"} className={styles.modal} onClick={(e) => e.stopPropagation()}>
+              <button className={styles.closeIcon} onClick={() => setShowTagModal(false)} >
+                <X size={22} />
+              </button>
+              <h2>Select Tags</h2>
+              <div className={styles.modalGrid}>
+                {tags.map((tag) => (
+                  <div
+                    key={tag.tag_id}
+                    role="button"
+                    tabIndex={0}
+                    className={`${styles.circleOption} ${tagsState.includes(tag.name) ? styles.selected : ""}`}
+                    onClick={() => toggleSelection(tag.name, tagsState, setTagsState)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        toggleSelection(tag.name, tagsState, setTagsState);
+                      }
+                    }}
+                  >
+                    {tag.name}
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          </FocusTrap>
         </div>
       )}
 
