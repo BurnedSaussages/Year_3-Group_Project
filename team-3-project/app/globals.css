@@ -15,21 +15,22 @@
   --blue-light:#79A3FF;
   --purple-light:#B36BF4;
 
-  --visual:#2563EB;
-  --cognitive:#9333EA;
-  --speech:#D81DAF;
-  --hearing:#16A34A;
-  --mobility:#EA580C;
-  --visual-faded:#DBEAFE;
-  --cognitive-faded:#F3E8FF;
-  --speech-faded:#FFE8FA;
-  --hearing-faded:#DCFCE7;
-  --mobility-faded:#FFEDD5;
 
   --like: #ef4444;
   --star: #eab308;
 
   --dimming: rgba(20, 20, 20, 0.6);
+  /* text colours that meets contrast requirements with the faded background colours */
+  --visual-text:#1c398e;
+  --cognitive-text:#59168b;
+  --speech-text:#861043;
+  --hearing-text:#0d542b;
+  --mobility-text:#7e2a0c;
+  --visual-faded:#DBEAFE;
+  --cognitive-faded:#F3E8FF;
+  --speech-faded:#FFE8FA;
+  --hearing-faded:#DCFCE7;
+  --mobility-faded:#FFEDD5;
 
   --header: rgba(0,0,0,0.1);
   --font-sans: Arial, Helvetica, sans-serif;
