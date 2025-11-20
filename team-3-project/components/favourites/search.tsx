@@ -4,29 +4,55 @@ import { useEffect, useState } from "react";
 import { Search, ChevronDown, X } from "lucide-react";
 import styles from "../../styles/favourites.module.css";
 import FavouriteGrid from "./grid";
-import { Game } from "../../app/lib/scripts/favourites";
+import { GameOverview } from "@/app/lib/definitions";
+
+interface Category {
+  category_id: number;
+  name: string;
+}
+
+interface Tag {
+  tag_id: number;
+  name: string;
+}
+
+interface AccessibilityItem {
+  accessibility_id: number;
+  name: string;
+}
 
 interface Props {
-  games: Game[];
-  selectedCategories: string[];
-  selectedAccessibility: string[];
+  games: GameOverview[];
+  categories: Category[];
+  accessibility: AccessibilityItem[];
+  tags: Tag[];
   userId: number;
   deleted: number;
   setDeleted: (v: number) => void;
 }
 
-export default function FavouriteSearch({ games, selectedCategories, selectedAccessibility, userId, deleted, setDeleted }: Props) {
+export default function FavouriteSearch({
+  games,
+  categories,
+  accessibility,
+  tags,
+  userId,
+  deleted,
+  setDeleted,
+}: Props) {
   const [searchQuery, setSearchQuery] = useState("");
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [showAccessibilityModal, setShowAccessibilityModal] = useState(false);
-  const [selectedCategoriesState, setSelectedCategoriesState] = useState<string[]>([]);
-  const [selectedAccessibilityState, setSelectedAccessibilityState] = useState<string[]>([]);
-  
+  const [showTagModal, setShowTagModal] = useState(false);
+
+  const [categoriesState, setCategoriesState] = useState<string[]>([]);
+  const [accessibilityState, setAccessibilityState] = useState<string[]>([]);
+  const [tagsState, setTagsState] = useState<string[]>([]);
+
   const sortOptions = ["A–Z", "Z–A", "Newest", "Oldest", "Highest Rated"];
   const [showSortDropdown, setShowSortDropdown] = useState(false);
   const [sortOption, setSortOption] = useState("A–Z");
 
-  
   const toggleSelection = (value: string, list: string[], setList: (v: string[]) => void) => {
     setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
   };
@@ -37,7 +63,6 @@ export default function FavouriteSearch({ games, selectedCategories, selectedAcc
     return () => window.removeEventListener("click", handleClickOutside);
   }, []);
 
-  
   return (
     <>
       <section className={styles.searchSection}>
@@ -62,16 +87,43 @@ export default function FavouriteSearch({ games, selectedCategories, selectedAcc
               Accessibility <ChevronDown size={18} />
             </button>
 
-            <button className={styles.filterButton} onClick={(e) => {
-              e.stopPropagation();
-              setShowSortDropdown((prev) => !prev);
-            }}>
-              Sort <ChevronDown size={18} />
+            <button className={styles.filterButton} onClick={() => setShowTagModal(true)}>
+              Tags <ChevronDown size={18} />
             </button>
+
+            <div className={styles.sortWrapper}>
+              <button
+                className={styles.filterButton}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowSortDropdown((prev) => !prev);
+                }}
+              >
+                Sort <ChevronDown size={18} />
+              </button>
+
+              {showSortDropdown && (
+                <div className={styles.sortDropdown}>
+                  {sortOptions.map((option) => (
+                    <div
+                      key={option}
+                      className={`${styles.sortOption} ${sortOption === option ? styles.selected : ""}`}
+                      onClick={() => {
+                        setSortOption(option);
+                        setShowSortDropdown(false);
+                      }}
+                    >
+                      {option}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
+      {/* Category Modal */}
       {showCategoryModal && (
         <div className={styles.modalOverlay} onClick={() => setShowCategoryModal(false)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
@@ -79,19 +131,16 @@ export default function FavouriteSearch({ games, selectedCategories, selectedAcc
               <X size={22} />
             </button>
             <h2>Select Categories</h2>
-
             <div className={styles.modalGrid}>
-              {selectedCategories.map((cat) => (
+              {categories.map((cat) => (
                 <div
-                  key={cat}
+                  key={cat.category_id}
                   className={`${styles.circleOption} ${
-                    selectedCategoriesState.includes(cat) ? styles.selected : ""
+                    categoriesState.includes(cat.name) ? styles.selected : ""
                   }`}
-                  onClick={() =>
-                    toggleSelection(cat, selectedCategoriesState, setSelectedCategoriesState)
-                  }
+                  onClick={() => toggleSelection(cat.name, categoriesState, setCategoriesState)}
                 >
-                  {cat}
+                  {cat.name}
                 </div>
               ))}
             </div>
@@ -99,6 +148,7 @@ export default function FavouriteSearch({ games, selectedCategories, selectedAcc
         </div>
       )}
 
+      {/* Accessibility Modal */}
       {showAccessibilityModal && (
         <div className={styles.modalOverlay} onClick={() => setShowAccessibilityModal(false)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
@@ -106,19 +156,16 @@ export default function FavouriteSearch({ games, selectedCategories, selectedAcc
               <X size={22} />
             </button>
             <h2>Select Accessibility</h2>
-
             <div className={styles.modalGrid}>
-              {selectedAccessibility.map((item) => (
+              {accessibility.map((item) => (
                 <div
-                  key={item}
+                  key={item.accessibility_id}
                   className={`${styles.circleOption} ${
-                    selectedAccessibilityState.includes(item) ? styles.selected : ""
+                    accessibilityState.includes(item.name) ? styles.selected : ""
                   }`}
-                  onClick={() =>
-                    toggleSelection(item, selectedAccessibilityState, setSelectedAccessibilityState)
-                  }
+                  onClick={() => toggleSelection(item.name, accessibilityState, setAccessibilityState)}
                 >
-                  {item}
+                  {item.name}
                 </div>
               ))}
             </div>
@@ -126,35 +173,41 @@ export default function FavouriteSearch({ games, selectedCategories, selectedAcc
         </div>
       )}
 
-      {showSortDropdown && (
-        <div className={styles.sortDropdown}>
-          {sortOptions.map((option) => (
-            <div
-              key={option}
-              className={`${styles.sortOption} ${
-                sortOption === option ? styles.selected : ""
-              }`}
-              onClick={() => {
-                setSortOption(option);
-                setShowSortDropdown(false);
-              }}
-            >
-              {option}
+      {/* Tags Modal */}
+      {showTagModal && (
+        <div className={styles.modalOverlay} onClick={() => setShowTagModal(false)}>
+          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+            <button className={styles.closeIcon} onClick={() => setShowTagModal(false)}>
+              <X size={22} />
+            </button>
+            <h2>Select Tags</h2>
+            <div className={styles.modalGrid}>
+              {tags.map((tag) => (
+                <div
+                  key={tag.tag_id}
+                  className={`${styles.circleOption} ${tagsState.includes(tag.name) ? styles.selected : ""}`}
+                  onClick={() => toggleSelection(tag.name, tagsState, setTagsState)}
+                >
+                  {tag.name}
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
       )}
 
+      {/* Favourite Grid */}
       <FavouriteGrid
         games={games}
-        selectedCategories={selectedCategoriesState}
-        selectedAccessibility={selectedAccessibilityState}
+        selectedCategories={categoriesState}
+        selectedAccessibility={accessibilityState}
+        selectedTags={tagsState}
         searchQuery={searchQuery}
-        sortOption={sortOption} 
+        sortOption={sortOption}
         userId={userId}
         deleted={deleted}
         setDeleted={setDeleted}
-        />
+      />
     </>
   );
 }

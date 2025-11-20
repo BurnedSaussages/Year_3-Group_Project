@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { removeFavourite } from "@/app/lib/scripts/favourites";
+import { removeFavourite } from "@/app/lib/data";
 
 export async function POST(req: NextRequest) {
   try {

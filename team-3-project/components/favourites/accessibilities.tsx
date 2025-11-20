@@ -5,15 +5,12 @@ import { Search, ChevronDown, X, StarIcon, HeartIcon } from "lucide-react";
 import styles from "../../styles/favourites.module.css";
 
 interface Props {
-    allAccessibilities: string[];
+    accessibilities: string[];
 }
 
-export default function FavouriteAccessibilities({  allAccessibilities }: Props) {
+export default function FavouriteAccessibilities({  accessibilities }: Props) {
     const [selectedcategories, setSelectedcategories] = useState<string[]>([]);
     const [showAccessibilityModal, setShowAccessibilityModal] = useState(false);
-  
-    const accessibilities = allAccessibilities;
-  
   
     const toggleSelection = (value: string, list: string[], setList: (v: string[]) => void) => {
       setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);

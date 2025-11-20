@@ -79,7 +79,7 @@ const GameSection = ({
    * @param {string} filterType - Accessibility filter type
    */
   const handleFilterClick = (filterType: string): void => {
-    router.push(`/search?filter=${encodeURIComponent(filterType)}`);
+    router.push(`/games?filter=${encodeURIComponent(filterType)}`);
   };
 
   return (

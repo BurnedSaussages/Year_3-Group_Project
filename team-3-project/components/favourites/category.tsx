@@ -5,14 +5,12 @@ import { X } from "lucide-react";
 import styles from "../../styles/favourites.module.css";
 
 interface Props {
-  allCategories: string[];
+  categories: string[];
 }
 
-export default function FavouriteCategories({ allCategories }: Props) {
+export default function FavouriteCategories({ categories }: Props) {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
-
-  const categories = allCategories;
 
   const toggleSelection = (value: string, list: string[], setList: (v: string[]) => void) => {
     setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);

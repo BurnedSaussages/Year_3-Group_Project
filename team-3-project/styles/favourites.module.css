@@ -389,6 +389,11 @@
     .statsBox {
       text-align: left;
     }
+
+    .filterButton {
+      width: 100%;
+      justify-content: space-between; 
+    }
   }
   .modalOverlay {
     position: fixed;
@@ -507,5 +512,66 @@
     border-radius: 1rem;
     max-width: 600px;
     width: 90%;
+  }
+  
+  .sortWrapper {
+    position: relative;
+    display: inline-block;
+  }
+  
+  .sortDropdown {
+    position: absolute;
+    top: 110%;
+    right: 0;
+    background: var(--background);
+    border: 1px solid var(--purple-main);
+    border-radius: 10px;
+    padding: 10px;
+    width: 100%;
+    min-width: max-content;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 9999;
+    max-height: 250px;
+    overflow-y: auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  
+  .sortDropdown::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .sortDropdown::-webkit-scrollbar-track {
+    background: var(--background);
+    border-radius: 10px;
+  }
+
+  .sortDropdown::-webkit-scrollbar-thumb {
+    background-color: var(--purple-main);
+    border-radius: 10px;
+    border: 2px solid var(--background);
+  }
+
+  .sortDropdown::-webkit-scrollbar-thumb:hover {
+    background-color: var(--purple-light);
+  }
+
+  .sortDropdown {
+    scrollbar-width: thin;
+    scrollbar-color: var(--purple-main) var(--background);
+  }
+  
+  .title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .like-button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
   }
   

@@ -85,7 +85,7 @@ const HeroSection: FC = (): JSX.Element => {
    * Navigates to the search page with the query parameter.
    */
   const handleSearch = (): void => {
-    router.push(`/search?query=${encodeURIComponent(searchText)}`);
+    router.push(`/games?query=${encodeURIComponent(searchText)}`);
   };
 
   /**
@@ -96,7 +96,7 @@ const HeroSection: FC = (): JSX.Element => {
    */
   const handleFilterClick = (filterType: string): void => {
     router.push(
-      `/search?query=${encodeURIComponent(searchText)}&filter=${encodeURIComponent(filterType)}`
+      `/games?query=${encodeURIComponent(searchText)}&filter=${encodeURIComponent(filterType)}`
     );
   };
 

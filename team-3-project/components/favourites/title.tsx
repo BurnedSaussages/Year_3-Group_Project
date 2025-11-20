@@ -1,10 +1,9 @@
 "use client";
 
-import styles from "../../styles/favourites.module.css";
-import { Game } from "../../app/lib/scripts/favourites";
-
+import styles from "@/styles/favourites.module.css";
+import { GameOverview } from "@/app/lib/definitions";
 interface Props {
-  games: Game[];
+  games: GameOverview[];
   deleted: number;
 }
 

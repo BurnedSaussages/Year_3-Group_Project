@@ -298,11 +298,11 @@ INSERT INTO categories (name) VALUES
 ('Word');
 
 INSERT INTO tags (name) VALUES
-('Visual Impairment'),
-('Hearing Impairment'),
-('Mobility Impairment'),
-('Cognitive Impairment'),
-('Speech Impairment');
+('Multiplayer'),
+('Singleplayer'),
+('Offline'),
+('Online'),
+('Cheese Related');
 
 INSERT INTO game_categories (game_id, category_id) VALUES
 (1, 1),
