@@ -8,8 +8,17 @@ const pool = mariadb.createPool({
     database: process.env.DB_NAME,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    connectionLimit: 5
+    connectionLimit: 5,
 });
+
+export async function getConnection() {
+    try {
+        return await pool.getConnection();
+    } catch (error) {
+        console.error('Database connection error:', error);
+        throw error;
+    }
+}
 
 const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
 
@@ -27,6 +36,9 @@ export async function getGameOverviews(disability?: string) {
         throw err;
     }
 }
+
+export default pool;
+
 // getGameOverviews().then(() => {
 //     pool.end();
 // });

@@ -43,7 +43,7 @@ const GameCard: React.FC<GameCardProps> = ({ image, title, description, id }) =>
       className={styles["game-card"]}
     >
       <div className={ styles["game-image-wrapper"]}>
-        <img src={`/${image}`} className={styles["game-image"]} />
+        <img src={`/${image}`} alt={`${title} game thumbnail`} className={styles["game-image"]} />
       </div>
       <div className={styles["game-content"]}>
         <h3 className={styles["game-title"]}>{title}</h3>
