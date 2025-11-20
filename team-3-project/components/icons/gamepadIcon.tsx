@@ -12,7 +12,7 @@
 
 import React, { JSX } from "react";
 import svgPaths from "./svgPaths";
-import IconProps from "./IconProps";
+import IconProps from "./iconProps";
 
 /**
  * GamepadIcon component.

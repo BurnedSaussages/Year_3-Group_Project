@@ -1,5 +1,5 @@
 import React from "react";
-import Star from "@/components/games/star";
+import StarIcon from "@/components/icons/starIcon";
 import styles from "@/styles/games.module.css";
 
 // for the interface and props
@@ -21,11 +21,11 @@ interface StarRatingProps { rating: number, reviews: number }
 const StarRating: React.FC<StarRatingProps> = ({ rating, reviews }) => {
     return (
         <div>
-            <Star filled={fillStar(rating, 1)}/>
-            <Star filled={fillStar(rating, 2)}/>
-            <Star filled={fillStar(rating, 3)}/>
-            <Star filled={fillStar(rating, 4)}/>
-            <Star filled={fillStar(rating, 5)}/>
+            <StarIcon filled={fillStar(rating, 1)}/>
+            <StarIcon filled={fillStar(rating, 2)}/>
+            <StarIcon filled={fillStar(rating, 3)}/>
+            <StarIcon filled={fillStar(rating, 4)}/>
+            <StarIcon filled={fillStar(rating, 5)}/>
             <p className={styles["star-rating"]}>{rating}</p>
             <p className={styles["star-reviews"]}>({reviews} reviews)</p>
         </div>

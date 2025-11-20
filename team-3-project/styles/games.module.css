@@ -15,6 +15,41 @@
     width: 100%;
 }
 
+.search-tags-container {
+    grid-column: 2;
+    grid-row: 2;
+    display: inline;
+    padding: 8px 0;
+    margin: 0;
+}
+
+.clear-all-tags {
+    float: left;
+    text-decoration: underline;
+    margin: 4px 16px 0 0;
+}
+
+.search-tag {
+    padding: 2px 8px 2px 12px;
+    margin: 0 8px;
+    border-radius: 1rem;
+    display: inline;
+}
+.search-tag:first-child {
+    margin-left: 0;
+}
+.search-tag:hover {
+    opacity: 80%;
+    cursor: pointer;
+}
+
+.close-icon {
+    margin-top: 4px;
+    margin-left: 4px;
+    width: 16px;
+    height: 16px;
+}
+
 .filters-container {
     background: #262626;
     margin: 16px 32px 16px 32px;
@@ -128,31 +163,38 @@
     background: var(--cognitive-faded);
     color: var(--cognitive-text);
     float: left;
+    fill: var(--cognitive-text);
 }
 .hearing-tag {
     background: var(--hearing-faded);
     color: var(--hearing-text);
     float: left;
+    fill: var(--hearing-text);
 }
 .motor-tag {
     background: var(--mobility-faded);
     color: var(--mobility-text);
     float: left;
+    fill: var(--mobility-text);
 }
 .speech-tag {
     background: var(--speech-faded);
     color: var(--speech-text);
     float: left;
+    fill: var(--speech-text);
 }
 .vision-tag {
     background: var(--visual-faded);
     color: var(--visual-text);
     float: left;
+    fill: var(--visual-text);
 }
 
 .star {
+    width: 24px;
+    height: 24px;
     float: left;
-    padding: 2px 0;
+    margin: 2px 0;
 }
 .star-rating {
     padding: 2px 0 2px 8px;
