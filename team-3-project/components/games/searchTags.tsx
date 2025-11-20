@@ -12,7 +12,9 @@ const SearchTags: React.FC<SearchTagsProps> = ({disability}) => {
     const router = useRouter();
     function clearDisability(name: string) {
         if (disability?.includes(name)) {
-            const newDisability = disability?.replace(name, '');
+            // substring regex replace from:
+            // https://medium.com/@ryan_forrester_/remove-a-substring-from-a-string-in-javascript-9187f9902069
+            const newDisability = disability?.replace(new RegExp(name, "gi"), "");
             router.push(`/games?query=disability=${newDisability}`);
         }
     }

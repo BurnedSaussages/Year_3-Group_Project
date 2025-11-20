@@ -27,6 +27,8 @@ interface ResultsListProps { results: GameOverview[] }
  */
 const ResultsList: React.FC<ResultsListProps> = ({results}) => {
     const router = useRouter();
+    // inspired to use Fuse after reading this:
+    // https://blogs.perficient.com/2025/03/17/implementing-a-fuzzy-search-in-react-js-using-fuse-js/
     // using Fuse to find the game title that most closely matches what the user said
     const fuse = getFuse(results);
     let titles: GameTitleID[] = [];
