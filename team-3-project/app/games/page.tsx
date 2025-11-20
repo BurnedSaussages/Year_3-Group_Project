@@ -1,6 +1,6 @@
-import SearchTags from "@/components/games/searchTags";
 import FilterBox from "@/components/games/filterBox";
 import ResultsList from "@/components/games/resultsList";
+import SearchTags from "@/components/games/tags/searchTags";
 import {getGameOverviews} from "@/app/lib/data";
 import styles from "@/styles/games.module.css";
 import React from "react";
