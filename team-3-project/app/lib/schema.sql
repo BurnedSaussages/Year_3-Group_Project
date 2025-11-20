@@ -1,3 +1,5 @@
+DROP SCHEMA project_database;
+
 CREATE SCHEMA IF NOT EXISTS project_database;
 
 USE project_database;

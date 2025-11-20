@@ -21,22 +21,12 @@ interface Props {}
 export default async function HomePage(props: Props): Promise<JSX.Element> {
   // Fetch games from the database
   const gameData: Game[] = await getGameDetails();
-  
-  const visualGames = gameData.filter((g) =>
-    g.access_type.includes("Visual")
-  );
-  const hearingGames = gameData.filter((g) =>
-    g.access_type.includes("Hearing")
-  );
-  const mobilityGames = gameData.filter((g) =>
-    g.access_type.includes("Mobility")
-  );
-  const cognitiveGames = gameData.filter((g) =>
-    g.access_type.includes("Cognitive")
-  );
-  const speechGames = gameData.filter((g) =>
-    g.access_type.includes("Speech")
-  );
+
+  const visualGames = gameData.filter((g) => g.vision_accessible);
+  const hearingGames = gameData.filter((g) => g.hearing_accessible);
+  const mobilityGames = gameData.filter((g) => g.motor_accessible);
+  const cognitiveGames = gameData.filter((g) => g.cognitive_accessible);
+  const speechGames = gameData.filter((g) => g.speech_accessible);
   
 
 
