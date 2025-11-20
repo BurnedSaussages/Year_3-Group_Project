@@ -133,35 +133,35 @@ const HeroSection: FC = (): JSX.Element => {
               className={`${styles["filter-btn"]} ${styles["filter-btn-visual"]}`}
               onClick={() => handleFilterClick("Visual Impairment")}
             >
-              <div className={styles["filter-icon"]}><EyeIcon color="var(--visual)" /></div>
+              <div className={styles["filter-icon"]}><EyeIcon color="var(--visual-text)" /></div>
               Visual
             </button>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-hearing"]}`}
               onClick={() => handleFilterClick("Hearing Impairment")}
             >
-              <div className={styles["filter-icon"]}><EarIcon color="var(--hearing)" /></div>
+              <div className={styles["filter-icon"]}><EarIcon color="var(--hearing-text)" /></div>
               Hearing
             </button>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-mobility"]}`}
               onClick={() => handleFilterClick("Mobility Impairment")}
             >
-              <div className={styles["filter-icon"]}><HandIcon color="var(--mobility)" /></div>
+              <div className={styles["filter-icon"]}><HandIcon color="var(--mobility-text)" /></div>
               Mobility
             </button>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-cognitive"]}`}
               onClick={() => handleFilterClick("Cognitive Impairment")}
             >
-              <div className={styles["filter-icon"]}><BrainIcon color="var(--cognitive)" /></div>
+              <div className={styles["filter-icon"]}><BrainIcon color="var(--cognitive-text)" /></div>
               Cognitive
             </button>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-speech"]}`}
               onClick={() => handleFilterClick("Speech Impairment")}
             >
-              <div className={styles["filter-icon"]}><SpeechIcon color="var(--speech)" /></div>
+              <div className={styles["filter-icon"]}><SpeechIcon color="var(--speech-text)" /></div>
               Speech
             </button>
           </div>
