@@ -26,14 +26,14 @@
   
   .titleContent h1 {
     font-weight: bold;
-    font-size: 30px;
+    font-size: var(--font-size-hero-title);
     line-height: 36px;
     color: var(--text-primary);
     margin: 0 0 12px 0;
   }
   
   .titleContent p {
-    font-size: 16px;
+    font-size: var(--font-size-text);
     line-height: 24px;
     color: var(--text-secondary);
     margin: 0;
@@ -45,14 +45,14 @@
   
   .statsNumber {
     font-weight: bold;
-    font-size: 24px;
+    font-size: var(--font-size-title);
     line-height: 32px;
     color: var(--blue-main);
     margin: 0;
   }
   
   .statsLabel {
-    font-size: 14px;
+    font-size: var(--font-size-text);
     line-height: 20px;
     color: var(--text-secondary);
     margin: 0;
@@ -96,7 +96,7 @@
     padding-left: 40px;
     border: 1px solid var(--text-secondary-opp);
     border-radius: 8px;
-    font-size: 16px;
+    font-size: var(--font-size-text);
     outline: none;
   }
   
@@ -133,7 +133,7 @@
     padding: 0 40px 0 12px;
     border: 1px solid var(--text-secondary-opp);
     border-radius: 8px;
-    font-size: 16px;
+    font-size: var(--font-size-text);
     background: var(--background);
     cursor: pointer;
     appearance: none;
@@ -152,7 +152,7 @@
     color: var(--background);
     border: none;
     border-radius: 8px;
-    font-size: 16px;
+    font-size: var(--font-size-text);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -235,7 +235,7 @@
   
   .gameTitle {
     font-weight: 600;
-    font-size: 18px;
+    font-size: var(--font-size-hero-text);
     line-height: 28px;
     color: var(--text-primary);
     margin: 0;
@@ -253,7 +253,7 @@
   }
   
   .gameDescription {
-    font-size: 14px;
+    font-size: var(--font-size-text);
     line-height: 20px;
     color: var(--text-secondary);
     margin: 0 0 20px 0;
@@ -270,7 +270,7 @@
   .badge {
     padding: 4px 12px;
     border-radius: 9999px;
-    font-size: 12px;
+    font-size: var(--font-size-description);
     line-height: 16px;
     font-weight: 400;
   }
@@ -313,7 +313,7 @@
   }
   
   .ratingText {
-    font-size: 12px;
+    font-size: var(--font-size-description);
     line-height: 16px;
     color: var(--text-secondary);
     margin: 0;
@@ -326,7 +326,7 @@
     color: var(--background);
     border: none;
     border-radius: 8px;
-    font-size: 16px;
+    font-size: var(--font-size-text);
     cursor: pointer;
   }
   
@@ -446,7 +446,7 @@
     justify-content: center;
     text-align: center;
     color: var(--purple-main);
-    font-size: 0.85rem;
+    font-size: var(--font-size-text);
     cursor: pointer;
     transition: all 0.2s ease;
   }
