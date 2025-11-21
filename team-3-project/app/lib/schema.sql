@@ -152,3 +152,23 @@ CREATE VIEW IF NOT EXISTS game_overviews AS SELECT
     (SELECT GROUP_CONCAT(c.name SEPARATOR ',') FROM categories c JOIN game_categories gc on c.category_id = gc.category_id WHERE gc.game_id=g.game_id) AS categories,
     (SELECT GROUP_CONCAT(t.name SEPARATOR ',') FROM tags t JOIN game_tags gt on t.tag_id = gt.tag_id WHERE gt.game_id=g.game_id) AS tags
 FROM games g;
+
+# ####################################################################################################
+
+-- View to calculate average ratings and review counts per game
+CREATE VIEW IF NOT EXISTS game_ratings_summary AS SELECT
+    g.game_id,
+    ROUND(AVG(r.vision_rating), 1) as avg_vision_rating,
+    ROUND(AVG(r.hearing_rating), 1) as avg_hearing_rating,
+    ROUND(AVG(r.speech_rating), 1) as avg_speech_rating,
+    ROUND(AVG(r.motor_rating), 1) as avg_motor_rating,
+    ROUND(AVG(r.cognitive_rating), 1) as avg_cognitive_rating,
+    COUNT(r.vision_rating) as vision_review_count,
+    COUNT(r.hearing_rating) as hearing_review_count,
+    COUNT(r.speech_rating) as speech_review_count,
+    COUNT(r.motor_rating) as motor_review_count,
+    COUNT(r.cognitive_rating) as cognitive_review_count,
+    COUNT(r.review_id) as total_review_count
+FROM games g
+         LEFT JOIN reviews r ON g.game_id = r.game_id
+GROUP BY g.game_id;

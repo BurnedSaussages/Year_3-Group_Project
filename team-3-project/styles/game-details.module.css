@@ -15,7 +15,7 @@
 /* Top section - game card and ratings side by side */
 .topSection {
     display: grid;
-    grid-template-columns: 1.5fr 1fr;
+    grid-template-columns: 1.4fr 1fr;
     gap: 1.5rem;
 }
 
@@ -29,6 +29,7 @@
     grid-template-columns: auto 1fr;
     gap: 1.5rem;
     align-items: start;
+    overflow: visible;
 }
 
 /* Thumbnail image */
@@ -50,6 +51,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+    min-width: 0;
+    overflow: visible;
 }
 
 .title {
@@ -59,16 +62,39 @@
     margin: 0;
 }
 
-/* Accessibility Badges Wrapper - 3 per row */
+/* Accessibility Badges Wrapper */
 .accessibilityBadgesWrapper {
     width: 100%;
+    overflow: visible;
 }
 
 .accessibilityBadgesWrapper ul {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, max-content));
-    gap: 0.25rem;
-    width: fit-content;
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.accessibilityBadgesWrapper li {
+    flex: 0 0 auto;
+    float: none !important;
+}
+
+/* Override float from Emma's badge CSS */
+.accessibilityBadgesWrapper li > * {
+    float: none !important;
+    display: inline-flex !important;
+    width: auto !important;
+}
+
+/* Clear any floats to prevent layout issues */
+.accessibilityBadgesWrapper::after {
+    content: "";
+    display: table;
+    clear: both;
 }
 
 /* Metadata */
@@ -137,6 +163,119 @@
     border-radius: 1rem;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     padding: 2rem;
+}
+
+/* Ratings Content Layout */
+.ratingsContent {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+/* Overall Rating - Left Side */
+.overallRating {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-right: 1.5rem;
+    border-right: 1px solid #e5e7eb;
+}
+
+.overallStars {
+    display: inline-block;
+}
+
+/* Hide the rating number and reviews from StarRating component for overall */
+.overallStars > div > p {
+    display: none !important;
+}
+
+/* Make overall stars larger */
+.overallStars img {
+    width: 28px !important;
+    height: 28px !important;
+}
+
+.overallStars * {
+    float: none !important;
+}
+
+.overallStars > div {
+    display: flex !important;
+    align-items: center;
+}
+
+.overallScore {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.2;
+    margin-top: 0.25rem;
+}
+
+.overallReviews {
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+/* Category Ratings - Right Side */
+.categoryRatings {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.categoryRating {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.categoryStars {
+    display: inline-block;
+}
+
+/* Hide the rating number and reviews from StarRating for categories */
+.categoryStars > div > p {
+    display: none !important;
+}
+
+/* Make category stars smaller */
+.categoryStars img {
+    width: 14px !important;
+    height: 14px !important;
+}
+
+.categoryStars * {
+    float: none !important;
+}
+
+.categoryStars > div {
+    display: flex !important;
+    align-items: center;
+}
+
+.categoryLabel {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #111827;
+    min-width: 65px;
+}
+
+.categoryScore {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #111827;
+    min-width: 1.75rem;
+    text-align: center;
+}
+
+.categoryReviews {
+    font-size: 0.7rem;
+    color: #9ca3af;
+    white-space: nowrap;
 }
 
 /* Bottom sections - full width */
@@ -240,13 +379,36 @@
         flex-direction: column;
     }
 
-    .accessibilityBadgesWrapper ul {
-        grid-template-columns: repeat(2, minmax(0, max-content));
+    .ratingsContent {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .overallRating {
+        padding-right: 0;
+        padding-bottom: 1rem;
+        border-right: none;
+        border-bottom: 1px solid #e5e7eb;
+        width: 100%;
+    }
+
+    .categoryRatings {
+        width: 100%;
+        align-items: center;
+    }
+
+    .categoryRating {
+        justify-content: center;
     }
 }
 
 @media (max-width: 480px) {
-    .accessibilityBadgesWrapper ul {
-        grid-template-columns: 1fr;
+    .overallStars img {
+        width: 24px !important;
+        height: 24px !important;
+    }
+
+    .overallScore {
+        font-size: 2rem;
     }
 }

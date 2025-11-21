@@ -37,6 +37,18 @@ interface GameData {
     speech_accessible: boolean;
     motor_accessible: boolean;
     cognitive_accessible: boolean;
+    vision_rating: number | null;
+    hearing_rating: number | null;
+    speech_rating: number | null;
+    motor_rating: number | null;
+    cognitive_rating: number | null;
+    overall_rating: number | null;
+    vision_review_count: number;
+    hearing_review_count: number;
+    speech_review_count: number;
+    motor_review_count: number;
+    cognitive_review_count: number;
+    total_review_count: number;
 }
 
 /**
@@ -146,7 +158,20 @@ export default function Page() {
                         cognitiveAccessible={gameData.cognitive_accessible}
                     />
 
-                    <Ratings />
+                    <Ratings
+                        visionRating={gameData.vision_rating}
+                        hearingRating={gameData.hearing_rating}
+                        speechRating={gameData.speech_rating}
+                        motorRating={gameData.motor_rating}
+                        cognitiveRating={gameData.cognitive_rating}
+                        overallRating={gameData.overall_rating}
+                        visionReviewCount={gameData.vision_review_count}
+                        hearingReviewCount={gameData.hearing_review_count}
+                        speechReviewCount={gameData.speech_review_count}
+                        motorReviewCount={gameData.motor_review_count}
+                        cognitiveReviewCount={gameData.cognitive_review_count}
+                        totalReviewCount={gameData.total_review_count}
+                    />
                 </div>
 
                 {/* Bottom Section - Description */}

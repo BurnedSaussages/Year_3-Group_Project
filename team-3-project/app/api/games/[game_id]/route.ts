@@ -2,39 +2,11 @@
  * API Route: GET /api/games/[game_id]
  *
  * Fetches detailed game information from the MariaDB database based on game ID.
- *
- * Returns game data including:
- * - title
- * - thumbnail
- * - developer
- * - description
- * - categories (joined from categories table)
- * - apple_link
- * - google_link
- * - accessibility flags (vision, hearing, speech, motor, cognitive)
- *
- * @param game_id - The ID of the game to fetch (from URL parameter)
- * @returns JSON response with game data or error message
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/app/lib/data';
 
-/**
- * GET handler for fetching game data
- *
- * @param request - The incoming request object
- * @param params - URL parameters containing game_id
- * @returns JSON response with game data (200), error (400/404), or server error (500)
- *
- * @example
- * // Request: GET /api/games/1
- * // Response: { title: "A Blind Legend", categories: "Action, Adventure", vision_accessible: true, ... }
- *
- * @example
- * // Request: GET /api/games/663738
- * // Response: { error: "Game not found" } (404)
- */
 export async function GET(
     request: NextRequest,
     { params }: { params: Promise<{ game_id: string }> }
@@ -55,9 +27,10 @@ export async function GET(
         // Get connection from pool
         conn = await pool.getConnection();
 
-        // Query to fetch game data with categories and accessibility info
+        // Query game data with ratings from view
         const rows = await conn.query(
             `SELECT
+                 g.game_id,
                  g.title,
                  g.thumbnail,
                  g.developer,
@@ -69,10 +42,22 @@ export async function GET(
                  g.speech_accessible,
                  g.motor_accessible,
                  g.cognitive_accessible,
+                 grs.avg_vision_rating as vision_rating,
+                 grs.avg_hearing_rating as hearing_rating,
+                 grs.avg_speech_rating as speech_rating,
+                 grs.avg_motor_rating as motor_rating,
+                 grs.avg_cognitive_rating as cognitive_rating,
+                 grs.vision_review_count,
+                 grs.hearing_review_count,
+                 grs.speech_review_count,
+                 grs.motor_review_count,
+                 grs.cognitive_review_count,
+                 grs.total_review_count,
                  GROUP_CONCAT(c.name SEPARATOR ', ') as categories
              FROM games g
-                      LEFT JOIN game_categories gc ON g.game_id = gc.game_id
-                      LEFT JOIN categories c ON gc.category_id = c.category_id
+                 LEFT JOIN game_ratings_summary grs ON g.game_id = grs.game_id
+                 LEFT JOIN game_categories gc ON g.game_id = gc.game_id
+                 LEFT JOIN categories c ON gc.category_id = c.category_id
              WHERE g.game_id = ?
              GROUP BY g.game_id`,
             [gameId]
@@ -86,8 +71,32 @@ export async function GET(
             );
         }
 
+        const game = rows[0];
+
+        // Calculate overall rating
+        const ratings = [
+            game.vision_rating,
+            game.hearing_rating,
+            game.speech_rating,
+            game.motor_rating,
+            game.cognitive_rating
+        ].filter(r => r !== null);
+
+        const overallRating = ratings.length > 0
+            ? ratings.reduce((sum, r) => sum + Number(r), 0) / ratings.length
+            : null;
+
         // Return game data
-        return NextResponse.json(rows[0], { status: 200 });
+        return NextResponse.json({
+            ...game,
+            overall_rating: overallRating,
+            vision_review_count: Number(game.vision_review_count) || 0,
+            hearing_review_count: Number(game.hearing_review_count) || 0,
+            speech_review_count: Number(game.speech_review_count) || 0,
+            motor_review_count: Number(game.motor_review_count) || 0,
+            cognitive_review_count: Number(game.cognitive_review_count) || 0,
+            total_review_count: Number(game.total_review_count) || 0
+        }, { status: 200 });
 
     } catch (error) {
         console.error('Database error:', error);
