@@ -414,8 +414,11 @@
     background: var(--background);
     border-radius: 1rem;
     padding: 2rem;
-    max-width: 600px;
+    max-width: 90vw;
     width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+
     color: var(--background);
     display: flex;
     flex-direction: column;
