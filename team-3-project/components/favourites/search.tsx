@@ -1,3 +1,18 @@
+/**
+ * @module components/favourites/search
+ * @name FavouriteSearch
+ * @description
+ * Component for searching and filtering a user's favourite games.
+ * Provides:
+ * - Search input for saved games
+ * - Filters by categories, accessibility options, tags, and platform
+ * - Sort dropdown
+ * - Voice commands to control filters
+ * - Modals with focus trap for keyboard accessibility
+ *
+ * Designed for both desktop and mobile; modals scroll if content exceeds screen height.
+ */
+
 "use client";
 
 import { SetStateAction, useEffect, useState } from "react";
@@ -8,21 +23,33 @@ import { GameOverview } from "@/app/lib/definitions";
 import FocusTrap from "focus-trap-react";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 
+/**
+ * Represents a game category.
+ */
 interface Category {
   category_id: number;
   name: string;
 }
 
+/**
+ * Represents a tag for a game.
+ */
 interface Tag {
   tag_id: number;
   name: string;
 }
 
+/**
+ * Represents an accessibility feature for a game.
+ */
 interface AccessibilityItem {
   accessibility_id: number;
   name: string;
 }
 
+/**
+ * Props accepted by the FavouriteSearch component.
+ */
 interface Props {
   games: GameOverview[];
   categories: Category[];
@@ -32,6 +59,37 @@ interface Props {
   deleted: number;
   setDeleted: (v: number) => void;
 }
+
+/**
+ * FavouriteSearch component.
+ *
+ * Handles search input, filtering by categories, tags, accessibility, and platform,
+ * sorting, and voice commands for accessibility.
+ *
+ * @param {Props} props - Component props
+ * @param {GameOverview[]} props.games - List of games
+ * @param {Category[]} props.categories - Available categories
+ * @param {AccessibilityItem[]} props.accessibility - Available accessibility options
+ * @param {Tag[]} props.tags - Available tags
+ * @param {number} props.userId - Current user ID
+ * @param {number} props.deleted - Counter to trigger re-render when games are deleted
+ * @param {(v: number) => void} props.setDeleted - Setter for deleted counter
+ *
+ * @example
+ * ```tsx
+ * <FavouriteSearch
+ *   games={games}
+ *   categories={categories}
+ *   accessibility={accessibility}
+ *   tags={tags}
+ *   userId={1}
+ *   deleted={0}
+ *   setDeleted={setDeleted}
+ * />
+ * ```
+ *
+ * @returns {JSX.Element} The search and filter UI with the favourite games grid
+ */
 
 export default function FavouriteSearch({
   games,
@@ -62,6 +120,15 @@ export default function FavouriteSearch({
   };
   const [showSortDropdown, setShowSortDropdown] = useState(false);
   const [sortOption, setSortOption] = useState("A–Z");
+
+  /**
+   * Array of voice navigation commands used by speech recognition.
+   * 
+   * Each command includes:
+   * - `command`: An array of trigger phrases.
+   * - `callback`: Function executed when a phrase is recognized.
+   * - `matchInterim` (optional): Enables faster interim matching for responsiveness.
+   */
 
   const commands: any[] = [
     { command: ["search *", "search for *"], callback: (query: string) => setSearchQuery(query) },
@@ -97,7 +164,10 @@ export default function FavouriteSearch({
     })),
   ];
   
-  
+    /**
+   * Toggles selections and popups.
+   */
+
 
   const toggleSelection = (value: string, list: string[], setList: (v: string[]) => void) => {
     setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
@@ -116,6 +186,9 @@ export default function FavouriteSearch({
     }
   }, [browserSupportsSpeechRecognition]);
 
+  /**
+   * Handles escape key and click off's when sorting filters and sorts.
+   */
   useEffect(() => {
     const handleClickOutside = () => setShowSortDropdown(false);
     if (showSortDropdown) {
@@ -291,7 +364,7 @@ export default function FavouriteSearch({
       {showCategoryModal && (
         <div className={styles.modalOverlay} onClick={() => setShowCategoryModal(false)}>
           <FocusTrap>
-            <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+            <div area-label={"close category filter"} className={styles.modal} onClick={(e) => e.stopPropagation()}>
               <button className={styles.closeIcon} onClick={() => setShowCategoryModal(false)} aria-label="Close Categories">
                 <X size={22} />
               </button>

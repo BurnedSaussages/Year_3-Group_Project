@@ -1,3 +1,12 @@
+/**
+ * @module components/favourites/grid
+ * @name FavouriteGrid
+ * @description
+ * Displays a grid of the user's favourite games with filtering, sorting, and accessibility information.
+ * Each game is rendered as an accessible `<article>` with screen reader-friendly description.
+ * Includes functionality to unlike a game and update the total count dynamically.
+ */
+
 "use client";
 
 import React, { useState } from "react";
@@ -11,6 +20,9 @@ import StarRating from "@/components/games/starRating";
 import styles from "@/styles/games.module.css";
 import { GameOverview } from "@/app/lib/definitions";
 
+/**
+ * Props for FavouriteGrid component.
+ */
 interface Props {
   games: GameOverview[];
   selectedCategories: string[];
@@ -24,7 +36,12 @@ interface Props {
   setDeleted: (v: number) => void;
 }
 
-
+/**
+ * Returns an array of accessibility types a game supports.
+ *
+ * @param {GameOverview} game - Game object
+ * @returns {string[]} List of accessibility features
+ */
 const getAccessTypes = (game: GameOverview) => {
   const types: string[] = [];
   if (game.vision_accessible) types.push("Visual Impairment");
@@ -35,6 +52,32 @@ const getAccessTypes = (game: GameOverview) => {
   return types;
 };
 
+/**
+ * FavouriteGrid component.
+ *
+ * Renders a list of games filtered by categories, accessibility, tags, search query, and platform.
+ * Provides sorting options and allows users to unlike games.
+ * Each game is rendered as an `<article>` with a descriptive `aria-label` for screen readers.
+ *
+ * @param {Props} props - Component props
+ * @returns {JSX.Element} The rendered grid of games
+ *
+ * @example
+ * ```tsx
+ * <FavouriteGrid
+ *   games={gamesList}
+ *   selectedCategories={["Puzzle", "Adventure"]}
+ *   selectedAccessibility={["Visual Impairment"]}
+ *   selectedTags={["Indie"]}
+ *   searchQuery="Maze"
+ *   sortOption="A–Z"
+ *   platformOption="Both"
+ *   userId={1}
+ *   deleted={0}
+ *   setDeleted={setDeletedCount}
+ * />
+ * ```
+ */
 export default function FavouriteGrid({
   games,
   selectedCategories,
@@ -49,6 +92,11 @@ export default function FavouriteGrid({
 }: Props) {
   const [gameList, setGameList] = useState<GameOverview[]>(games);
 
+  /**
+   * Handles unliking a game via API and updates state.
+   *
+   * @param {number} gameId - ID of the game to unlike
+   */
   const handleUnlike = async (gameId: number) => {
     try {
       const res = await fetch("/api/favourites/unlike", {
@@ -59,7 +107,7 @@ export default function FavouriteGrid({
       const data = await res.json();
       if (data.success) {
         setGameList((prev) => prev.filter((g) => g.game_id !== gameId));
-        setDeleted(deleted + 1);
+        setDeleted(deleted - 1);
       } else {
         console.error("Failed to unlike:", data.error);
       }
@@ -68,6 +116,7 @@ export default function FavouriteGrid({
     }
   };
 
+  // Filter games based on search, categories, accessibility, tags, and platform
   const filteredGames = gameList.filter((game) => {
     const gameCategories = game.categories ? game.categories.split(",") : [];
     const gameTags = game.tags ? game.tags.split(",") : [];
@@ -85,16 +134,11 @@ export default function FavouriteGrid({
       platformOption === "Both" ||
       (platformOption === "iOS" && game.apple_available) ||
       (platformOption === "Android" && game.google_available);
-    
-    return (
-        matchesSearch &&
-        matchesCategory &&
-        matchesAccessibility &&
-        matchesTags &&
-        matchesPlatform
-      );
+
+    return matchesSearch && matchesCategory && matchesAccessibility && matchesTags && matchesPlatform;
   });
 
+  // Sort filtered games according to the selected option
   const sortedGames = [...filteredGames].sort((a, b) => {
     switch (sortOption) {
       case "A–Z":
@@ -111,6 +155,7 @@ export default function FavouriteGrid({
         return 0;
     }
   });
+
   return (
     <section className={styles.gamesGrid}>
       {sortedGames.length === 0 ? (
@@ -124,28 +169,21 @@ export default function FavouriteGrid({
             game.apple_available ? "iOS" : null,
             game.google_available ? "Android" : null,
           ].filter(Boolean);
-  
+
           // Construct a descriptive label for screen readers
           const articleDescription = `
-          ${game.title}. 
-          ${game.average_rating} stars. 
-          Made by: ${game.developer}. 
-          Includes: ${gameAccessibilities.join(", ") || "none"}. 
-          Categories Includes: ${gameCategories.join(", ") || "none"}. 
-          Tags Includes: ${gameTags.join(", ") || "none"}. 
-          Available on: ${platforms.join(", ") || "none"}.
+            ${game.title}. 
+            ${game.average_rating} stars. 
+            Made by: ${game.developer}. 
+            Includes: ${gameAccessibilities.join(", ") || "none"}. 
+            Categories Includes: ${gameCategories.join(", ") || "none"}. 
+            Tags Includes: ${gameTags.join(", ") || "none"}. 
+            Available on: ${platforms.join(", ") || "none"}.
           `;
-  
+
           return (
-            <article
-              key={game.game_id}
-              className={styles["container"]}
-              aria-label={articleDescription}
-            >
-              <Link
-                href={`/games/${game.game_id}`}
-                className={styles["results-container"]}
-              >
+            <article key={game.game_id} className={styles.container} aria-label={articleDescription}>
+              <Link href={`/games/${game.game_id}`} className={styles["results-container"]}>
                 <div className={styles["results-thumbnail-container"]}>
                   <Image
                     className={styles["results-thumbnail"]}
@@ -156,21 +194,17 @@ export default function FavouriteGrid({
                     alt={`${game.title} thumbnail`}
                   />
                 </div>
-  
+
                 <div className={styles["results-details"]} aria-hidden={true}>
                   <div className={styles["title-row"]}>
                     <p className={styles["results-title"]} aria-hidden={true}>{game.title}</p>
-  
+
                     <div aria-hidden={true}>
-                      <PlatformTags
-                        appleAvailable={game.apple_available}
-                        googleAvailable={game.google_available}
-                      />
+                      <PlatformTags appleAvailable={game.apple_available} googleAvailable={game.google_available} />
                       <br />
                       <button
                         className={styles["like-button"]}
                         aria-label={`Unlike ${game.title}`}
-                        aria-hidden={false}
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
@@ -181,14 +215,11 @@ export default function FavouriteGrid({
                       </button>
                     </div>
                   </div>
-  
+
                   <p aria-hidden={true}>{game.developer}</p>
-                  <GameTags
-                    gameCategories={game.categories}
-                    gameTags={game.tags}
-                  />
+                  <GameTags gameCategories={game.categories} gameTags={game.tags} />
                   <div aria-hidden={true}>
-                    <StarRating aria-hidden={true} rating={game.average_rating} reviews={game.review_count || 0} />
+                    <StarRating rating={game.average_rating} reviews={game.review_count || 0} />
                     <DisabilityTags
                       cognitive={game.cognitive_accessible}
                       hearing={game.hearing_accessible}
@@ -204,5 +235,5 @@ export default function FavouriteGrid({
         })
       )}
     </section>
-  );  
+  );
 }
