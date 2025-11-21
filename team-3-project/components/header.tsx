@@ -245,9 +245,9 @@ export default function Header() {
         </div>
       )}
       {/* Voice Commands Tests */}
-      {/* <p style={{position: 'absolute', top: '100px', left: '20px', color: 'red'}}>
+      <p style={{position: 'absolute', top: '100px', left: '20px', color: 'red'}}>
         {listening ? transcript : "Nothing"}
-      </p> */}
+      </p>
     </header>
   );
 }

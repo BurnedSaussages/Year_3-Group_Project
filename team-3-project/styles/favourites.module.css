@@ -516,7 +516,7 @@
   
   .sortWrapper {
     position: relative;
-    display: inline-block;
+    display: flex;
   }
   
   .sortDropdown {

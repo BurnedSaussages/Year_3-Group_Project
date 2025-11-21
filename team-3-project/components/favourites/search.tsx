@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { SetStateAction, useEffect, useState } from "react";
 import { Search, ChevronDown, X } from "lucide-react";
 import styles from "../../styles/favourites.module.css";
 import FavouriteGrid from "./grid";
 import { GameOverview } from "@/app/lib/definitions";
 import FocusTrap from "focus-trap-react";
+import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 
 interface Category {
   category_id: number;
@@ -45,11 +46,12 @@ export default function FavouriteSearch({
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [showAccessibilityModal, setShowAccessibilityModal] = useState(false);
   const [showTagModal, setShowTagModal] = useState(false);
-
+  const [showPlatformDropdown, setShowPlatformDropdown] = useState(false);
+  const [platformOption, setPlatformOption] = useState("Both");  
   const [categoriesState, setCategoriesState] = useState<string[]>([]);
   const [accessibilityState, setAccessibilityState] = useState<string[]>([]);
   const [tagsState, setTagsState] = useState<string[]>([]);
-
+  const platformOptions = ["iOS", "Android", "Both"];
   const sortOptions = ["A–Z", "Z–A", "Newest", "Oldest", "Highest Rated"];  
   const sortDescriptions: Record<string, string> = {
     "A–Z": "Ascending alphabetical",
@@ -61,13 +63,72 @@ export default function FavouriteSearch({
   const [showSortDropdown, setShowSortDropdown] = useState(false);
   const [sortOption, setSortOption] = useState("A–Z");
 
+  const commands: any[] = [
+    { command: ["search *", "search for *"], callback: (query: string) => setSearchQuery(query) },
+    
+    { command: ["categories", "open categories"], callback: () => setShowCategoryModal(true) },
+    { command: ["accessibilities", "open accessibilities"], callback: () => setShowAccessibilityModal(true) },
+    { command: ["tags", "open tags"], callback: () => setShowTagModal(true) },
+    { command: ["sort", "open sort"], callback: () => setShowSortDropdown(true) },
+    { command: ["platform", "open platform"], callback: () => setShowPlatformDropdown(true) },
+  
+    { command: ["iOS"], callback: () => setPlatformOption("iOS") },
+    { command: ["android"], callback: () => setPlatformOption("Android") },
+    { command: ["both"], callback: () => setPlatformOption("Both") },
+  
+    ...categories.map((cat) => ({
+      command: cat.name.toLowerCase(),
+      callback: () => toggleSelection(cat.name, categoriesState, setCategoriesState),
+    })),
+  
+    ...accessibility.map((item) => ({
+      command: item.name.toLowerCase(),
+      callback: () => toggleSelection(item.name, accessibilityState, setAccessibilityState),
+    })),
+  
+    ...tags.map((tag) => ({
+      command: tag.name.toLowerCase(),
+      callback: () => toggleSelection(tag.name, tagsState, setTagsState),
+    })),
+  
+    ...sortOptions.map((option) => ({
+      command: [option.toLowerCase(), sortDescriptions[option].toLowerCase()],
+      callback: () => setSortOption(option),
+    })),
+  ];
+  
+  
+
   const toggleSelection = (value: string, list: string[], setList: (v: string[]) => void) => {
     setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
   };
+  
+  const { browserSupportsSpeechRecognition} = useSpeechRecognition({ commands });
+
+  /**
+   * Initializes continuous speech recognition when supported by the browser.
+   * Automatically begins listening for navigation-related voice commands.
+   */
+
+  useEffect(() => {
+    if (browserSupportsSpeechRecognition) {
+      SpeechRecognition.startListening({ continuous: true });
+    }
+  }, [browserSupportsSpeechRecognition]);
 
   useEffect(() => {
     const handleClickOutside = () => setShowSortDropdown(false);
-    window.addEventListener("click", handleClickOutside);
+    if (showSortDropdown) {
+      window.addEventListener("click", handleClickOutside);
+    }
+    return () => window.removeEventListener("click", handleClickOutside);
+  }, []);
+  
+  useEffect(() => {
+    const handleClickOutside = () => setShowPlatformDropdown(false);
+    if (showPlatformDropdown) {
+      window.addEventListener("click", handleClickOutside);
+    }
     return () => window.removeEventListener("click", handleClickOutside);
   }, []);
 
@@ -77,17 +138,30 @@ export default function FavouriteSearch({
         if (showCategoryModal) setShowCategoryModal(false);
         if (showAccessibilityModal) setShowAccessibilityModal(false);
         if (showTagModal) setShowTagModal(false);
+        if (showPlatformDropdown) setShowPlatformDropdown(false);
+        if (showSortDropdown) setShowSortDropdown(false);
       }
     };
   
-    if (showCategoryModal || showAccessibilityModal || showTagModal) {
+    if (
+      showCategoryModal ||
+      showAccessibilityModal ||
+      showTagModal ||
+      showPlatformDropdown ||
+      showSortDropdown
+    ) {
       window.addEventListener("keydown", handleEsc);
     }
   
-    return () => {
-      window.removeEventListener("keydown", handleEsc);
-    };
-  }, [showCategoryModal, showAccessibilityModal, showTagModal]);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [
+    showCategoryModal,
+    showAccessibilityModal,
+    showTagModal,
+    showPlatformDropdown,
+    showSortDropdown,
+  ]);
+  
   
   return (
     <>
@@ -103,21 +177,73 @@ export default function FavouriteSearch({
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-
           <div className={styles.filterGroup}>
-            <button className={styles.filterButton} onClick={() => setShowCategoryModal(true)}>
+            {/* Categories */}
+            <button
+              className={styles.filterButton}
+              onClick={() => setShowCategoryModal(true)}
+            >
               Categories <ChevronDown size={18} />
             </button>
 
-            <button className={styles.filterButton} onClick={() => setShowAccessibilityModal(true)}>
+            {/* Accessibility */}
+            <button
+              className={styles.filterButton}
+              onClick={() => setShowAccessibilityModal(true)}
+            >
               Accessibility <ChevronDown size={18} />
             </button>
 
-            <button className={styles.filterButton} onClick={() => setShowTagModal(true)}>
+            {/* Tags */}
+            <button
+              className={styles.filterButton}
+              onClick={() => setShowTagModal(true)}
+            >
               Tags <ChevronDown size={18} />
             </button>
 
-            <div className={styles.sortWrapper}>
+            {/* Platform */}
+            <div style={{ position: "relative" }}>
+              <button
+                className={styles.filterButton}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowPlatformDropdown((prev) => !prev);
+                }}
+              >
+                Platform <ChevronDown size={18} />
+              </button>
+
+              {showPlatformDropdown && (
+                <FocusTrap focusTrapOptions={{ clickOutsideDeactivates: true, escapeDeactivates: true }}>
+                  <div className={styles.sortDropdown}>
+                    {platformOptions.map((option) => (
+                      <div
+                        key={option}
+                        tabIndex={0}
+                        className={`${styles.sortOption} ${platformOption === option ? styles.selected : ""}`}
+                        onClick={() => {
+                          setPlatformOption(option);
+                          setShowPlatformDropdown(false);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setPlatformOption(option);
+                            setShowPlatformDropdown(false);
+                          }
+                        }}
+                      >
+                        {option}
+                      </div>
+                    ))}
+                  </div>
+                </FocusTrap>
+              )}
+            </div>
+
+            {/* Sort */}
+            <div style={{ position: "relative" }}>
               <button
                 className={styles.filterButton}
                 onClick={(e) => {
@@ -129,19 +255,14 @@ export default function FavouriteSearch({
               </button>
 
               {showSortDropdown && (
-                <FocusTrap
-                  focusTrapOptions={{
-                    clickOutsideDeactivates: true,
-                    escapeDeactivates: true,
-                  }}
-                >
-                  <div className={styles.sortDropdown} role="listbox" aria-label="Sort Options">
+                <FocusTrap focusTrapOptions={{ clickOutsideDeactivates: true, escapeDeactivates: true }}>
+                  <div className={styles.sortDropdown}>
                     {sortOptions.map((option) => (
                       <div
                         key={option}
                         tabIndex={0}
-                        aria-label={`${sortDescriptions[option]}`}
                         className={`${styles.sortOption} ${sortOption === option ? styles.selected : ""}`}
+                        aria-label={sortDescriptions[option]}
                         onClick={() => {
                           setSortOption(option);
                           setShowSortDropdown(false);
@@ -162,6 +283,7 @@ export default function FavouriteSearch({
               )}
             </div>
           </div>
+
         </div>
       </section>
 
@@ -169,8 +291,8 @@ export default function FavouriteSearch({
       {showCategoryModal && (
         <div className={styles.modalOverlay} onClick={() => setShowCategoryModal(false)}>
           <FocusTrap>
-            <div area-label={"close category filter"} className={styles.modal} onClick={(e) => e.stopPropagation()}>
-              <button className={styles.closeIcon} onClick={() => setShowCategoryModal(false)}>
+            <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+              <button className={styles.closeIcon} onClick={() => setShowCategoryModal(false)} aria-label="Close Categories">
                 <X size={22} />
               </button>
               <h2>Select Categories</h2>
@@ -196,8 +318,8 @@ export default function FavouriteSearch({
       {showAccessibilityModal && (
         <div className={styles.modalOverlay} onClick={() => setShowAccessibilityModal(false)}>
           <FocusTrap>
-            <div area-label={"close accessibility filter"} className={styles.modal} onClick={(e) => e.stopPropagation()}>
-              <button className={styles.closeIcon} onClick={() => setShowAccessibilityModal(false)}>
+            <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+              <button className={styles.closeIcon} onClick={() => setShowAccessibilityModal(false)} aria-label="Close Accessibilities">
                 <X size={22} />
               </button>
               <h2>Select Accessibility</h2>
@@ -231,8 +353,8 @@ export default function FavouriteSearch({
       {showTagModal && (
         <div className={styles.modalOverlay} onClick={() => setShowTagModal(false)}>
           <FocusTrap>
-            <div area-label={"close tag filter"} className={styles.modal} onClick={(e) => e.stopPropagation()}>
-              <button className={styles.closeIcon} onClick={() => setShowTagModal(false)} >
+            <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+              <button className={styles.closeIcon} onClick={() => setShowTagModal(false)} aria-label="Close Tags">
                 <X size={22} />
               </button>
               <h2>Select Tags</h2>
@@ -268,6 +390,7 @@ export default function FavouriteSearch({
         selectedTags={tagsState}
         searchQuery={searchQuery}
         sortOption={sortOption}
+        platformOption={platformOption}
         userId={userId}
         deleted={deleted}
         setDeleted={setDeleted}

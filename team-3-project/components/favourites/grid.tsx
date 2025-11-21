@@ -18,6 +18,7 @@ interface Props {
   selectedTags?: string[];
   searchQuery: string;
   sortOption: string;
+  platformOption: string;
   userId: number;
   deleted: number;
   setDeleted: (v: number) => void;
@@ -41,6 +42,7 @@ export default function FavouriteGrid({
   selectedTags = [],
   searchQuery,
   sortOption,
+  platformOption,
   userId,
   deleted,
   setDeleted,
@@ -79,8 +81,18 @@ export default function FavouriteGrid({
       selectedAccessibility.some((type) => gameAccessTypes.includes(type));
     const matchesTags =
       selectedTags.length === 0 || gameTags.some((tag) => selectedTags.includes(tag));
-
-    return matchesSearch && matchesCategory && matchesAccessibility && matchesTags;
+    const matchesPlatform =
+      platformOption === "Both" ||
+      (platformOption === "iOS" && game.apple_available) ||
+      (platformOption === "Android" && game.google_available);
+    
+    return (
+        matchesSearch &&
+        matchesCategory &&
+        matchesAccessibility &&
+        matchesTags &&
+        matchesPlatform
+      );
   });
 
   const sortedGames = [...filteredGames].sort((a, b) => {
@@ -99,7 +111,6 @@ export default function FavouriteGrid({
         return 0;
     }
   });
-
   return (
     <section className={styles.gamesGrid}>
       {sortedGames.length === 0 ? (
@@ -108,38 +119,58 @@ export default function FavouriteGrid({
         sortedGames.map((game) => {
           const gameCategories = game.categories ? game.categories.split(",") : [];
           const gameTags = game.tags ? game.tags.split(",") : [];
-
+          const gameAccessibilities = getAccessTypes(game);
+          const platforms = [
+            game.apple_available ? "iOS" : null,
+            game.google_available ? "Android" : null,
+          ].filter(Boolean);
+  
+          // Construct a descriptive label for screen readers
+          const articleDescription = `
+          ${game.title}. 
+          ${game.average_rating} stars. 
+          Made by: ${game.developer}. 
+          Includes: ${gameAccessibilities.join(", ") || "none"}. 
+          Categories Includes: ${gameCategories.join(", ") || "none"}. 
+          Tags Includes: ${gameTags.join(", ") || "none"}. 
+          Available on: ${platforms.join(", ") || "none"}.
+          `;
+  
           return (
-            <div key={game.game_id} className={styles["container"]}>
+            <article
+              key={game.game_id}
+              className={styles["container"]}
+              aria-label={articleDescription}
+            >
               <Link
                 href={`/games/${game.game_id}`}
-                aria-label={`${game.title} details`}
                 className={styles["results-container"]}
               >
                 <div className={styles["results-thumbnail-container"]}>
                   <Image
                     className={styles["results-thumbnail"]}
+                    aria-hidden={true}
                     src={`/${game.thumbnail}`}
                     width={158}
                     height={158}
                     alt={`${game.title} thumbnail`}
                   />
                 </div>
-
-                <div className={styles["results-details"]}>
+  
+                <div className={styles["results-details"]} aria-hidden={true}>
                   <div className={styles["title-row"]}>
-                    <p className={styles["results-title"]}>{game.title}</p>
-
-                    {/* Move the favourite button here */}
-                    <div>
+                    <p className={styles["results-title"]} aria-hidden={true}>{game.title}</p>
+  
+                    <div aria-hidden={true}>
                       <PlatformTags
                         appleAvailable={game.apple_available}
                         googleAvailable={game.google_available}
                       />
-                      <br/>
+                      <br />
                       <button
                         className={styles["like-button"]}
                         aria-label={`Unlike ${game.title}`}
+                        aria-hidden={false}
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
@@ -150,14 +181,14 @@ export default function FavouriteGrid({
                       </button>
                     </div>
                   </div>
-
-                  <p>{game.developer}</p>
+  
+                  <p aria-hidden={true}>{game.developer}</p>
                   <GameTags
                     gameCategories={game.categories}
                     gameTags={game.tags}
                   />
-                  <div>
-                    <StarRating rating={game.average_rating} reviews={game.review_count || 0} />
+                  <div aria-hidden={true}>
+                    <StarRating aria-hidden={true} rating={game.average_rating} reviews={game.review_count || 0} />
                     <DisabilityTags
                       cognitive={game.cognitive_accessible}
                       hearing={game.hearing_accessible}
@@ -168,10 +199,10 @@ export default function FavouriteGrid({
                   </div>
                 </div>
               </Link>
-            </div>
+            </article>
           );
         })
       )}
     </section>
-  );
+  );  
 }
