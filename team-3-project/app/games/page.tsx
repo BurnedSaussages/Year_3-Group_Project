@@ -1,6 +1,5 @@
 import FilterBox from "@/components/games/filterBox";
 import ResultsList from "@/components/games/resultsList";
-import SearchTags from "@/components/games/tags/searchTags";
 import {getGameOverviews} from "@/app/lib/data";
 import styles from "@/styles/games.module.css";
 import React from "react";
@@ -14,16 +13,17 @@ export default async function Page({ searchParams, }: {
 }) {
     // gets search results from the database
     // currently just gets all the games, as there isn't any search/filter functionality yet
-    const disability = await searchParams.then(value => value.disability?.toString());
+    const disability = await searchParams.then(value => value.disability?.toString().toLowerCase());
     const results = await getGameOverviews(disability);
     console.log(await searchParams);
     return (
         <>
             <div className={styles["games-page"]}>
-                <h1 className={styles["search-heading"]}>{results.length} results found</h1>
-                <SearchTags disability={disability}/>
                 <FilterBox disabilityFilter={disability!=null ? disability.toString() : undefined}/>
-                <ResultsList results={results} />
+                <div className={styles["flex-container"]}>
+                    <h1 className={styles["search-heading"]}>{results.length} results found</h1>
+                    <ResultsList results={results} />
+                </div>
             </div>
         </>
     );
