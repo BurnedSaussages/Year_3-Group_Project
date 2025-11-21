@@ -13,10 +13,10 @@
   --results: #f0f0f0;
   --results-hover: #e0e0e0;
 
-  --blue-main:#2563EB;
-  --purple-main:#9333EA;
-  --blue-light:#79A3FF;
-  --purple-light:#B36BF4;
+  --blue-main: #2563EB;
+  --purple-main: #9333EA;
+  --blue-light: #79A3FF;
+  --purple-light: #B36BF4;
 
   --like: #ef4444;
   --star: #eab308;
@@ -24,25 +24,25 @@
   --dimming: rgba(20, 20, 20, 0.6);
 
   /* text colours that meets contrast requirements with the faded background colours */
-  --visual-text:#1c398e;
-  --cognitive-text:#59168b;
-  --speech-text:#861043;
-  --hearing-text:#0d542b;
-  --mobility-text:#7e2a0c;
-  --visual-faded:#DBEAFE;
-  --cognitive-faded:#F3E8FF;
-  --speech-faded:#FFE8FA;
-  --hearing-faded:#DCFCE7;
-  --mobility-faded:#FFEDD5;
+  --visual-text: #1c398e;
+  --cognitive-text: #59168b;
+  --speech-text: #861043;
+  --hearing-text: #0d542b;
+  --mobility-text: #7e2a0c;
+  --visual-faded: #DBEAFE;
+  --cognitive-faded: #F3E8FF;
+  --speech-faded: #FFE8FA;
+  --hearing-faded: #DCFCE7;
+  --mobility-faded: #FFEDD5;
   
-  --ios-text:#1c398e;
-  --ios-faded:#bedbff;
-  --android-text:#0d542b;
+  --ios-text: #1c398e;
+  --ios-faded: #bedbff;
+  --android-text: #0d542b;
   --android-faded: #b9f8cf;
-  --category-text:#004D39;
-  --category-faded:#A4F4CF;
-  --other-text:#0b4f4a;
-  --other-faded:#96f7e4;
+  --category-text: #004D39;
+  --category-faded: #A4F4CF;
+  --other-text: #0b4f4a;
+  --other-faded: #96f7e4;
 
   --header: rgba(0,0,0,0.1);
   --font-sans: Arial, Helvetica, sans-serif;
