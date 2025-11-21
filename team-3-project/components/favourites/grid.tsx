@@ -130,11 +130,19 @@ export default function FavouriteGrid({
       selectedAccessibility.some((type) => gameAccessTypes.includes(type));
     const matchesTags =
       selectedTags.length === 0 || gameTags.some((tag) => selectedTags.includes(tag));
-    const matchesPlatform =
-      platformOption === "Both" ||
-      (platformOption === "iOS" && game.apple_available) ||
-      (platformOption === "Android" && game.google_available);
-
+    const matchesPlatform = (() => {
+      switch (platformOption) {
+        case "iOS":
+          return game.apple_available;
+        case "Android":
+          return game.google_available;
+        case "Both":
+          return game.apple_available && game.google_available;
+        case "Either":
+        default:
+          return true;
+      }
+    })();
     return matchesSearch && matchesCategory && matchesAccessibility && matchesTags && matchesPlatform;
   });
 

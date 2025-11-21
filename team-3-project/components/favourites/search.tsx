@@ -109,7 +109,7 @@ export default function FavouriteSearch({
   const [categoriesState, setCategoriesState] = useState<string[]>([]);
   const [accessibilityState, setAccessibilityState] = useState<string[]>([]);
   const [tagsState, setTagsState] = useState<string[]>([]);
-  const platformOptions = ["iOS", "Android", "Both"];
+  const platformOptions = ["iOS", "Android", "Both", "Either"];
   const sortOptions = ["A–Z", "Z–A", "Newest", "Oldest", "Highest Rated"];  
   const sortDescriptions: Record<string, string> = {
     "A–Z": "Ascending alphabetical",
