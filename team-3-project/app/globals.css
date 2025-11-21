@@ -9,6 +9,9 @@
   --text-secondary-opp: #9ca3af;
   --border-color: #f3f4f6;
   --header-shadow: rgba(0,0,0,0.1);
+  --background-secondary: #f5fafb;
+  --card-background: #ffffff;
+  --card-background-hover: #eeeeee;
 
   --blue-main:#2563EB;
   --purple-main:#9333EA;
@@ -27,13 +30,13 @@
   --mobility-faded:#FFEDD5;
 
   /* text colours that meets contrast requirements with the faded background colours */
-  --visual-text:#1c398e;
-  --cognitive-text:#59168b;
-  --speech-text:#861043;
-  --hearing-text:#0d542b;
-  --mobility-text:#7e2a0c;
+  --visual-text: #1c398e;
+  --cognitive-text: #59168b;
+  --speech-text: #861043;
+  --hearing-text: #0d542b;
+  --mobility-text: #7e2a0c;
 
-  --star:#FACC15;
+  --star: #FACC15;
 
   --header: rgba(0,0,0,0.1);
   --font-sans: Arial, Helvetica, sans-serif;
@@ -55,6 +58,9 @@
     --hero-text: #000000;
     --border-color: #2c2c2c;
     --header-shadow: rgba(3, 0, 0, 0.15);
+    --background-secondary: #1a1a1a;
+    --card-background: #262626;
+    --card-background-hover: #363636;
   }
 }
 

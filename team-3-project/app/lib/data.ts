@@ -54,6 +54,6 @@ function constructFilterQuery(disabilityFilter?: string): string {
             }
         }
     }
-    query = query.concat(";");
+    query = query.concat(" ORDER BY average_rating DESC;");
     return query;
 }
