@@ -60,6 +60,7 @@ export default function Header() {
     { command: ["Go to Home", "Home", "Go home", "Home Page", "Homepage"], callback: () => router.push("/") },
     { command: ["Go to Games", "Games", "Go games", "Game Page"], callback: () => router.push("/games") },
     { command: ["Go to About", "About", "Go about", "About Page"], callback: () => router.push("/about") },
+    { command: ["Go to Admin", "Admin", "Go admin", "Admin Page"], callback: () => router.push("/admin") },
     
     // Mobile menu commands
     { command: ["Open menu", "Show menu"], callback: () => !menuOpen && setMenuOpen(true) },
@@ -153,6 +154,9 @@ export default function Header() {
               Your Games
             </Link>
           )}
+          <Link href="/admin" className={styles["nav-link"]} aria-label="Admin">
+            Admin
+          </Link>
           <Link href="/games" className={styles["nav-link"]} aria-label="Games">
             Games
           </Link>

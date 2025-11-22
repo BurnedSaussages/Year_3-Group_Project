@@ -24,7 +24,7 @@ export type Categories = {
     date_created: Date,
 }
 
-export type Tags = {
+export type Tag = {
     tag_id: number,
     name: string,
     date_created: Date,
