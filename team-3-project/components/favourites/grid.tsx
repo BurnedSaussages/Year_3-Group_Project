@@ -9,7 +9,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { HeartIcon } from "lucide-react";
@@ -19,6 +19,7 @@ import DisabilityTags from "@/components/games/disabilityTags";
 import StarRating from "@/components/games/starRating";
 import styles from "@/styles/games.module.css";
 import { GameOverview } from "@/app/lib/definitions";
+import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 
 /**
  * Props for FavouriteGrid component.
@@ -114,7 +115,32 @@ export default function FavouriteGrid({
     } catch (err) {
       console.error("Error unliking game:", err);
     }
-  };
+  }  
+
+  const unlikeRef = React.useRef<((id: number) => void) | null>(null);
+
+  useEffect(() => {
+    unlikeRef.current = handleUnlike;
+  }, [handleUnlike]);
+  
+  const commands = React.useMemo(() => [{
+    command: ["unlike *", "remove favourite *"],
+    callback: (spokenName: string) => {
+      const match = gameList.find(
+        g => g.title.toLowerCase() === spokenName.toLowerCase()
+      );
+      if (match && unlikeRef.current) unlikeRef.current(match.game_id);
+    },
+  }], [gameList]);
+  
+  const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
+  
+  useEffect(() => {
+    if (browserSupportsSpeechRecognition) {
+      SpeechRecognition.startListening({ continuous: true });
+    }
+  }, [browserSupportsSpeechRecognition]);
+  
 
   // Filter games based on search, categories, accessibility, tags, and platform
   const filteredGames = gameList.filter((game) => {

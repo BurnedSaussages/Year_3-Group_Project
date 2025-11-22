@@ -167,8 +167,6 @@ export default function FavouriteSearch({
     /**
    * Toggles selections and popups.
    */
-
-
   const toggleSelection = (value: string, list: string[], setList: (v: string[]) => void) => {
     setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
   };
@@ -294,7 +292,7 @@ export default function FavouriteSearch({
                       <div
                         key={option}
                         tabIndex={0}
-                        className={`${styles.sortOption} ${platformOption === option ? styles.selected : ""}`}
+                        className={`${styles.sortOption} ${platformOption === option ? styles.sortSelected : ""}`}
                         onClick={() => {
                           setPlatformOption(option);
                           setShowPlatformDropdown(false);
@@ -334,7 +332,7 @@ export default function FavouriteSearch({
                       <div
                         key={option}
                         tabIndex={0}
-                        className={`${styles.sortOption} ${sortOption === option ? styles.selected : ""}`}
+                        className={`${styles.sortOption} ${sortOption === option ? styles.sortSelected : ""}`}
                         aria-label={sortDescriptions[option]}
                         onClick={() => {
                           setSortOption(option);

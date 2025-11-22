@@ -189,8 +189,8 @@
     background: var(--purple-light);
   }
   
-  .selected {
-    background: var(--purple-main) !important;
+  .sortSelected {
+    background: var(--purple-dark) !important;
     color: var(--background);
   }  
 
@@ -437,37 +437,62 @@
     gap: 1rem;
     justify-content: center;
   }
-  
+
   .circleOption {
-    background: var(--background);
+    background: var(--purple-light);
     border-radius: 50%;
-    padding: 1rem;
-    width: 90px;
-    height: 90px;
+    width: 120px;
+    height: 95px;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    color: var(--purple-main);
+    color: var(--foreground);
     font-size: var(--font-size-text);
+    font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s ease;
+    user-select: none;
+    transition:
+      background 0.25s ease,
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
   }
   
   .circleOption:hover {
-    background: var(--purple-light);
-    color: var(--background);
+    background: var(--purple-very-light);
+    color: var(--foreground);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+  }
+  
+  .circleOption:active {
+    transform: scale(0.97);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
   }
   
   .selected {
-    background: var(--purple-main);
+    background: var(--purple-dark);
     color: var(--background);
-    transform: scale(1.05);
+    transform: scale(1.07);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
   }
-  
-  .filterButton {
-    background: var(--purple-main);
+
+  .selected:hover {
+    background: var(--purple-very-dark);
     color: var(--background);
+    transform: scale(1.07);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  .circleOption:focus-visible {
+    outline: 3px solid var(--purple-main);
+    outline-offset: 4px;
+  }  
+
+  .filterButton {
+    background: var(--purple-light);
+    color: var(--foreground);
     padding: 0.6rem 1rem;
     border: none;
     border-radius: 9999px;
@@ -535,7 +560,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    z-index: 9999;
+    z-index: 75;
     max-height: 250px;
     overflow-y: auto;
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
