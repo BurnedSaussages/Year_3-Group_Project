@@ -55,7 +55,6 @@ export async function getGameDetails(): Promise<Game[]> {
 
     return games as Game[];
   } catch (err) {
-    console.error("Error fetching game details:", err);
     throw err;
   } finally {
     if (conn) conn.release();

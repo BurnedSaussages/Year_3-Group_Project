@@ -133,7 +133,7 @@ export default function Header() {
 
         {/* Logo and brand name */}
         <Link
-          tabIndex={1}
+          tabIndex={0}
           href="/"
           className={styles["logo-section"]}
           aria-label="Home page"

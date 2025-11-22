@@ -19,11 +19,11 @@ INSERT INTO games (
     cognitive_rating, hearing_rating, motor_rating, speech_rating, vision_rating
 ) VALUES
 ('A Blind Legend', 'Dowino', 'An audio action-adventure where you play as a blind knight.',
- '2023-02-12', 'https://apple.com/a_blind_legend', 'https://play.google.com/a_blind_legend', 'A Blind Legend.png',
+ '2023-02-12', null, 'https://play.google.com/a_blind_legend', 'A Blind Legend.png',
  FALSE, FALSE, FALSE, FALSE, TRUE,
  3, 2, 4, 1, 5),
 ('Blind Arcade', 'Audiogames Inc.', 'A collection of mini audio-based games for accessibility.',
- '2022-11-05', 'https://apple.com/blind_arcade', 'https://play.google.com/blind_arcade', 'Blind Arcade.png',
+ '2022-11-05', 'https://apple.com/blind_arcade', null, 'Blind Arcade.png',
  FALSE, FALSE, FALSE, FALSE, TRUE,
  2, 3, 4, 1, 5),
 ('Blind Drive', 'Mobility Games', 'Driving game fully adapted with audio cues and haptics.',
@@ -213,6 +213,7 @@ INSERT INTO favourites (game_id, user_id, date_added) VALUES
 (14, 1, NOW()),
 (18, 1, NOW()),
 (21, 1, NOW()),
+(27, 1, NOW()),
 (1, 2, NOW()),
 (3, 2, NOW()),
 (6, 2, NOW()),
@@ -297,11 +298,11 @@ INSERT INTO categories (name) VALUES
 ('Word');
 
 INSERT INTO tags (name) VALUES
-('Visual Impairment'),
-('Hearing Impairment'),
-('Mobility Impairment'),
-('Cognitive Impairment'),
-('Speech Impairment');
+('Multiplayer'),
+('Singleplayer'),
+('Offline'),
+('Online'),
+('Cheese Related');
 
 INSERT INTO game_categories (game_id, category_id) VALUES
 (1, 1),
