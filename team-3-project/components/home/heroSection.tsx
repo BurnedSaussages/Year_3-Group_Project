@@ -96,15 +96,9 @@ const HeroSection: FC = (): JSX.Element => {
    */
   const handleFilterClick = (filterType: string): void => {
     router.push(
-        `/games?query=${encodeURIComponent(searchText)}&disability=${encodeURIComponent(filterType)}`
+      `/games?query=${encodeURIComponent(searchText)}&filter=${encodeURIComponent(filterType)}`
     );
   };
-  // preserving the original filter handler
-  // const handleFilterClick = (filterType: string): void => {
-  //   router.push(
-  //     `/games?query=${encodeURIComponent(searchText)}&filter=${encodeURIComponent(filterType)}`
-  //   );
-  // };
 
   return (
     <section className={styles["hero-section"]}>
@@ -139,35 +133,35 @@ const HeroSection: FC = (): JSX.Element => {
               className={`${styles["filter-btn"]} ${styles["filter-btn-visual"]}`}
               onClick={() => handleFilterClick("Vision")}
             >
-              <div className={styles["filter-icon"]}><EyeIcon color="var(--visual)" /></div>
+              <div className={styles["filter-icon"]}><EyeIcon color="var(--visual-text)" /></div>
               Visual
             </button>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-hearing"]}`}
               onClick={() => handleFilterClick("Hearing")}
             >
-              <div className={styles["filter-icon"]}><EarIcon color="var(--hearing)" /></div>
+              <div className={styles["filter-icon"]}><EarIcon color="var(--hearing-text)" /></div>
               Hearing
             </button>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-mobility"]}`}
               onClick={() => handleFilterClick("Motor")}
             >
-              <div className={styles["filter-icon"]}><HandIcon color="var(--mobility)" /></div>
+              <div className={styles["filter-icon"]}><HandIcon color="var(--mobility-text)" /></div>
               Mobility
             </button>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-cognitive"]}`}
               onClick={() => handleFilterClick("Cognitive")}
             >
-              <div className={styles["filter-icon"]}><BrainIcon color="var(--cognitive)" /></div>
+              <div className={styles["filter-icon"]}><BrainIcon color="var(--cognitive-text)" /></div>
               Cognitive
             </button>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-speech"]}`}
               onClick={() => handleFilterClick("Speech")}
             >
-              <div className={styles["filter-icon"]}><SpeechIcon color="var(--speech)" /></div>
+              <div className={styles["filter-icon"]}><SpeechIcon color="var(--speech-text)" /></div>
               Speech
             </button>
           </div>

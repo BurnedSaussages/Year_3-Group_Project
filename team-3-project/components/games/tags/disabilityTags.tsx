@@ -28,19 +28,19 @@ const DisabilityTags: React.FC<DisabilityTagsProps> = ({cognitive, hearing, moto
     return (
         <ul className={styles["tag-list"]}>
             {cognitive ? <li key="Cognitive" className={styles["tag-list-item"]}>
-                <Tag name="Cognitive" tagType="cognitive-tag" icon={<BrainIcon color="var(--cognitive)" className={styles["icon"]}/>}/>
+                <Tag name="Cognitive" tagType="cognitive-tag" icon={<BrainIcon color="var(--cognitive-text)" className={styles["icon"]}/>}/>
             </li> : null}
             {hearing ? <li key="Hearing" className={styles["tag-list-item"]}>
-                <Tag name="Hearing" tagType="hearing-tag" icon={<EarIcon color="var(--hearing)" className={styles["icon"]}/>}/>
+                <Tag name="Hearing" tagType="hearing-tag" icon={<EarIcon color="var(--hearing-text)" className={styles["icon"]}/>}/>
             </li> : null}
             {motor ? <li key="Motor" className={styles["tag-list-item"]}>
-                <Tag name="Motor" tagType="motor-tag" icon={<HandIcon color="var(--mobility)" className={styles["icon"]}/>}/>
+                <Tag name="Motor" tagType="motor-tag" icon={<HandIcon color="var(--mobility-text)" className={styles["icon"]}/>}/>
             </li> : null}
             {speech ? <li key="Speech" className={styles["tag-list-item"]}>
-                <Tag name="Speech" tagType="speech-tag" icon={<SpeechIcon color="var(--speech)" className={styles["icon"]}/>}/>
+                <Tag name="Speech" tagType="speech-tag" icon={<SpeechIcon color="var(--speech-text)" className={styles["icon"]}/>}/>
             </li> : null}
             {vision ? <li key="Vision" className={styles["tag-list-item"]}>
-                <Tag name="Vision" tagType="vision-tag" icon={<EyeIcon color="var(--visual)" className={styles["icon"]}/>}/>
+                <Tag name="Vision" tagType="vision-tag" icon={<EyeIcon color="var(--visual-text)" className={styles["icon"]}/>}/>
             </li> : null}
         </ul>
     );

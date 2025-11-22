@@ -8,12 +8,24 @@
   .hero-section {
     box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
     padding-bottom: 80px;
-    background: var(--blue-light);
+    background: var(--blue-main);
     background: linear-gradient(
       135deg,
-      var(--blue-light),
-      var(--purple-light)
+      var(--blue-main),
+      var(--purple-main)
     );
+  }
+  @media (prefers-color-scheme: dark) {
+    .hero-section {
+      box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
+      padding-bottom: 80px;
+      background: var(--blue-light);
+      background: linear-gradient(
+        135deg,
+        var(--blue-dark),
+        var(--purple-dark)
+      );
+    }
   }
   
   .hero-container {
@@ -86,7 +98,7 @@
   
   .search-input:focus {
     outline: none;
-    border-color: var(--blue-main);
+    border-color: var(--blue-dark);
   }
   
   .search-btn {
@@ -94,7 +106,7 @@
     right: 12px;
     top: 50%;
     transform: translateY(-50%);
-    background-color: var(--blue-main);
+    background-color: var(--blue-dark);
     color: var(--background);
     padding: 0 32px;
     height: 40px;
@@ -106,7 +118,7 @@
   }
   
   .search-btn:hover {
-    background-color: var(--blue-main);
+    background-color: var(--blue-very-dark);
   }
   
   /* Filter Buttons */
@@ -137,7 +149,7 @@
   
   .filter-btn-visual {
     background-color: var(--visual-faded);
-    color: var(--visual);
+    color: var(--visual-text);
   }
   
   .filter-btn-visual:hover {
@@ -146,7 +158,7 @@
   
   .filter-btn-hearing {
     background-color: var(--hearing-faded);
-    color: var(--hearing);
+    color: var(--hearing-text);
   }
   
   .filter-btn-hearing:hover {
@@ -155,7 +167,7 @@
   
   .filter-btn-mobility {
     background-color: var(--mobility-faded);
-    color: var(--mobility);
+    color: var(--mobility-text);
   }
   
   .filter-btn-mobility:hover {
@@ -164,7 +176,7 @@
   
   .filter-btn-cognitive {
     background-color: var(--cognitive-faded);
-    color: var(--cognitive);
+    color: var(--cognitive-text);
   }
   
   .filter-btn-cognitive:hover {
@@ -173,7 +185,7 @@
   
   .filter-btn-speech {
     background-color: var(--speech-faded);
-    color: var(--speech);
+    color: var(--speech-text);
   }
   
   .filter-btn-speech:hover {
@@ -259,45 +271,86 @@
   }
   
   .view-all-visual {
-    color: var(--visual);
+    color: var(--visual-text);
   }
   
   .view-all-visual:hover {
-    color: var(--visual);
+    color: var(--visual-text);
   }
   
   .view-all-hearing {
-    color: var(--hearing);
+    color: var(--hearing-text);
   }
   
   .view-all-hearing:hover {
-    color: var(--hearing);
+    color: var(--hearing-text);
   }
   
   .view-all-mobility {
-    color: var(--mobility);
+    color: var(--mobility-text);
   }
   
   .view-all-mobility:hover {
-    color: var(--mobility);
+    color: var(--mobility-text);
   }
   
   .view-all-cognitive {
-    color: var(--cognitive);
+    color: var(--cognitive-text);
   }
   
   .view-all-cognitive:hover {
-    color: var(--cognitive);
+    color: var(--cognitive-text);
   }
   
   .view-all-speech {
-    color: var(--speech);
+    color: var(--speech-text);
   }
   
   .view-all-speech:hover {
-    color: var(--speech);
+    color: var(--speech-text);
   }
-  
+  @media (prefers-color-scheme: dark) {
+
+    .view-all-visual {
+      color: var(--visual-faded);
+    }
+    
+    .view-all-visual:hover {
+      color: var(--visual-faded);
+    }
+    
+    .view-all-hearing {
+      color: var(--hearing-faded);
+    }
+    
+    .view-all-hearing:hover {
+      color: var(--hearing-faded);
+    }
+    
+    .view-all-mobility {
+      color: var(--mobility-faded);
+    }
+    
+    .view-all-mobility:hover {
+      color: var(--mobility-faded);
+    }
+    
+    .view-all-cognitive {
+      color: var(--cognitive-faded);
+    }
+    
+    .view-all-cognitive:hover {
+      color: var(--cognitive-faded);
+    }
+    
+    .view-all-speech {
+      color: var(--speech-faded);
+    }
+    
+    .view-all-speech:hover {
+      color: var(--speech-faded);
+    }
+  }
   /* Games Grid */
   .games-grid {
     display: grid;
