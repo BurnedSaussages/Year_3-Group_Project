@@ -10,28 +10,45 @@
   --border-color: #f3f4f6;
   --header-shadow: rgba(0,0,0,0.1);
 
-  --blue-main:#2563EB;
-  --purple-main:#9333EA;
-  --blue-light:#79A3FF;
-  --purple-light:#B36BF4;
+  --results: #f0f0f0;
+  --results-hover: hsl(0, 0%, 88%);
 
-  --visual:#2563EB;
-  --cognitive:#9333EA;
-  --speech:#D81DAF;
-  --hearing:#16A34A;
-  --mobility:#EA580C;
-  --visual-faded:#DBEAFE;
-  --cognitive-faded:#F3E8FF;
-  --speech-faded:#FFE8FA;
-  --hearing-faded:#DCFCE7;
-  --mobility-faded:#FFEDD5;
+  --blue-very-dark: #132a6d;
+  --purple-very-dark: #3f0d65;
+  --blue-dark: #1c398e;
+  --purple-dark: #59168b;
+  --blue-main: #2563EB;
+  --purple-main: #9333EA;
+  --blue-light: #79A3FF;
+  --purple-light: #CA90FD;
+  --blue-very-light: #98b9ff;
+  --purple-very-light: #dab0ff;
+
+  --like: #ef4444;
+  --star: #eab308;
+
+  --dimming: rgba(20, 20, 20, 0.6);
 
   /* text colours that meets contrast requirements with the faded background colours */
-  --visual-text:#1c398e;
-  --cognitive-text:#59168b;
-  --speech-text:#861043;
-  --hearing-text:#0d542b;
-  --mobility-text:#7e2a0c;
+  --visual-text: #1c398e;
+  --cognitive-text: #59168b;
+  --speech-text: #861043;
+  --hearing-text: #0d542b;
+  --mobility-text: #7e2a0c;
+  --visual-faded: #DBEAFE;
+  --cognitive-faded: #F3E8FF;
+  --speech-faded: #FFE8FA;
+  --hearing-faded: #DCFCE7;
+  --mobility-faded: #FFEDD5;
+  
+  --ios-text: #1c398e;
+  --ios-faded: #bedbff;
+  --android-text: #0d542b;
+  --android-faded: #b9f8cf;
+  --category-text: #004D39;
+  --category-faded: #A4F4CF;
+  --other-text: #0b4f4a;
+  --other-faded: #96f7e4;
 
   --header: rgba(0,0,0,0.1);
   --font-sans: Arial, Helvetica, sans-serif;
@@ -41,6 +58,7 @@
   --font-size-title:26px;
   --font-size-text:16px;
   --font-size-description:12px;
+  
 }
 
 /* Dark mode overrides */
@@ -52,7 +70,22 @@
     --text-secondary: #9ca3af;
     --hero-text: #000000;
     --border-color: #2c2c2c;
-    --header-shadow: rgba(3, 0, 0, 0.15);
+    --header-shadow: rgba(255, 255, 255, 0.15);
+
+    
+    --blue-very-light: #132a6d;
+    --purple-very-light: #3f0d65;
+    --blue-light: #1c398e;
+    --purple-light: #59168b;
+    --blue-dark: #79A3FF;
+    --purple-dark: #CA90FD;
+    --blue-very-dark: #98b9ff;
+    --purple-very-dark: #dab0ff;
+
+    --results: #262626;
+    --results-hover: #404040;
+
+    --dimming: rgba(255, 255, 255, 0.15);
   }
 }
 
