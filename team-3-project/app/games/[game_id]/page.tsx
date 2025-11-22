@@ -7,7 +7,7 @@
  * - Accessibility support badges
  * - Store links (Apple App Store and Google Play)
  * - User ratings (overall and by accessibility category)
- * - Full game description (including accessibility information)
+ * - Full game description
  * - Accessibility details (tags)
  *
  * Data is fetched from the MariaDB database via API route.
@@ -22,6 +22,7 @@ import GameInfo from '@/components/games/details-page/gameInfo';
 import Ratings from '@/components/games/details-page/ratings';
 import Description from '@/components/games/details-page/description';
 import AccessibilityDetails from '@/components/games/details-page/accessibilityDetails';
+import { useVoiceCommands } from '@/components/games/details-page/useVoiceCommands';
 import Loading from '@/components/games/details-page/loading';
 import Error from '@/components/games/details-page/error';
 
@@ -72,6 +73,12 @@ export default function Page() {
     const [gameData, setGameData] = useState<GameData | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+
+    // Initialize voice commands (must be called unconditionally)
+    useVoiceCommands({
+        hasAppStoreLink: !!gameData?.apple_link,
+        hasGooglePlayLink: !!gameData?.google_link
+    });
 
     /**
      * Fetches game data from the API when component mounts or gameId changes

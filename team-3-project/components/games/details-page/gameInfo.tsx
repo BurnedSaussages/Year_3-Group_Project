@@ -2,7 +2,7 @@
  * Game Info Component
  *
  * Displays the main game information including thumbnail image, title, metadata, and accessibility badges.
- * Positioned on the left side of the top section on the game details page.
+ *
  */
 
 import React from 'react';
