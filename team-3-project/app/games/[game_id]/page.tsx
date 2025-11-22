@@ -1,0 +1,188 @@
+/**
+ * Games Details Page
+ * Route: /games/[game_id]
+ *
+ * Displays detailed information about a specific game including:
+ * - Game thumbnail, title, developer, categories, and metadata
+ * - Accessibility support badges
+ * - Store links (Apple App Store and Google Play)
+ * - User ratings (overall and by accessibility category)
+ * - Full game description
+ * - Accessibility details (tags)
+ *
+ * Data is fetched from the MariaDB database via API route.
+ */
+
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
+import styles from '@/styles/game-details.module.css';
+import GameInfo from '@/components/games/details-page/gameInfo';
+import Ratings from '@/components/games/details-page/ratings';
+import Description from '@/components/games/details-page/description';
+import AccessibilityDetails from '@/components/games/details-page/accessibilityDetails';
+import { useVoiceCommands } from '@/components/games/details-page/useVoiceCommands';
+import Loading from '@/components/games/details-page/loading';
+import Error from '@/components/games/details-page/error';
+
+/**
+ * Interface for game data returned from the API
+ */
+interface GameData {
+    title: string;
+    thumbnail: string;
+    developer: string;
+    description: string;
+    categories: string | null;
+    apple_link: string | null;
+    google_link: string | null;
+    vision_accessible: boolean;
+    hearing_accessible: boolean;
+    speech_accessible: boolean;
+    motor_accessible: boolean;
+    cognitive_accessible: boolean;
+    vision_rating: number | null;
+    hearing_rating: number | null;
+    speech_rating: number | null;
+    motor_rating: number | null;
+    cognitive_rating: number | null;
+    overall_rating: number | null;
+    vision_review_count: number;
+    hearing_review_count: number;
+    speech_review_count: number;
+    motor_review_count: number;
+    cognitive_review_count: number;
+    total_review_count: number;
+    tags: string[];
+}
+
+/**
+ * Game Detail Page Component
+ *
+ * Fetches game data based on the game_id URL parameter and displays it in a structured layout.
+ * Handles loading and error states appropriately.
+ *
+ * @returns the game details page with all game information
+ */
+export default function Page() {
+    const params = useParams();
+    const gameId = params?.game_id as string;
+
+    // State for game data
+    const [gameData, setGameData] = useState<GameData | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    // Initialize voice commands (must be called unconditionally)
+    useVoiceCommands({
+        hasAppStoreLink: !!gameData?.apple_link,
+        hasGooglePlayLink: !!gameData?.google_link
+    });
+
+    /**
+     * Fetches game data from the API when component mounts or gameId changes
+     */
+    useEffect(() => {
+        const fetchGameData = async () => {
+            try {
+                setLoading(true);
+                setError(null);
+
+                const response = await fetch(`/api/games/${gameId}`);
+
+                if (!response.ok) {
+                    const errorMessage = response.status === 404
+                        ? 'Game not found'
+                        : 'Failed to fetch game data';
+                    setError(errorMessage);
+                    return;
+                }
+
+                const data = await response.json();
+                setGameData(data);
+            } catch (err) {
+                setError(String(err) || 'An error occurred');
+                console.error('Error fetching game:', err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        if (gameId) {
+            fetchGameData();
+        }
+    }, [gameId]);
+
+    /**
+     * Update page title based on state
+     */
+    useEffect(() => {
+        if (gameData) {
+            document.title = `${gameData.title} - Access Play`;
+        } else if (loading) {
+            document.title = 'Loading... - Access Play';
+        } else if (error) {
+            document.title = 'Error - Access Play';
+        }
+    }, [gameData, loading, error]);
+
+    // Loading state
+    if (loading) {
+        return <Loading />;
+    }
+
+    // Error state
+    if (error || !gameData) {
+        return <Error message={error} />;
+    }
+
+    // Main content
+    return (
+        <main className={styles.main}>
+            <div className={styles.container}>
+                {/* Top Section - Game Info and Ratings Side by Side */}
+                <div className={styles.topSection}>
+                    <GameInfo
+                        title={gameData.title}
+                        thumbnail={gameData.thumbnail}
+                        developer={gameData.developer}
+                        categories={gameData.categories}
+                        appleLink={gameData.apple_link}
+                        googleLink={gameData.google_link}
+                        visionAccessible={gameData.vision_accessible}
+                        hearingAccessible={gameData.hearing_accessible}
+                        speechAccessible={gameData.speech_accessible}
+                        motorAccessible={gameData.motor_accessible}
+                        cognitiveAccessible={gameData.cognitive_accessible}
+                    />
+
+                    <Ratings
+                        visionRating={gameData.vision_rating}
+                        hearingRating={gameData.hearing_rating}
+                        speechRating={gameData.speech_rating}
+                        motorRating={gameData.motor_rating}
+                        cognitiveRating={gameData.cognitive_rating}
+                        overallRating={gameData.overall_rating}
+                        visionReviewCount={gameData.vision_review_count}
+                        hearingReviewCount={gameData.hearing_review_count}
+                        speechReviewCount={gameData.speech_review_count}
+                        motorReviewCount={gameData.motor_review_count}
+                        cognitiveReviewCount={gameData.cognitive_review_count}
+                        totalReviewCount={gameData.total_review_count}
+                    />
+                </div>
+
+                {/* Bottom Section - Description */}
+                <Description
+                    description={gameData.description}
+                />
+
+                {/* Bottom Section - Accessibility Details */}
+                <AccessibilityDetails
+                    tags={gameData.tags}
+                />
+            </div>
+        </main>
+    );
+}

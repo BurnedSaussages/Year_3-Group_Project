@@ -36,11 +36,8 @@ export type GameCardProps = {
 const GameCard: React.FC<GameCardProps> = ({ image, title, description, id }) => {
   return (
     <Link
-      href={{
-        pathname: "/review",
-        query: { id: id }, // Pass the game ID via query params
-      }}
-      className={styles["game-card"]}
+        href={`/games/${id}`}
+        className={styles["game-card"]}
     >
       <div className={ styles["game-image-wrapper"]}>
         <img src={`/${image}`} alt={`${title} game thumbnail`} className={styles["game-image"]} />
