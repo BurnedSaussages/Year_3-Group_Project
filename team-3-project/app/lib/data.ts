@@ -1,7 +1,7 @@
 // https://mariadb.com/docs/connectors/mariadb-connector-nodejs/getting-started-with-the-node-js-connector
 
 import mariadb from 'mariadb';
-import { GameOverview } from './definitions';
+import { Categories, GameOverview, GameReports, ReplyReports, ReviewReports, Tags } from './definitions';
 
 const pool = mariadb.createPool({
     host: process.env.DB_HOST,
@@ -49,13 +49,11 @@ export async function getFavourites(userId: number): Promise<number[]> {
     }
 }
 
-export async function getCategories(): Promise<{ category_id: number; name: string }[]> {
+export async function getCategories() {
     let conn;
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<{ category_id: number; name: string }[]>(
-            "SELECT category_id, name FROM categories"
-        );
+        const rows = await conn.query<Array<Categories>>("SELECT UNIQUE * FROM categories");
         conn.end();
         return rows;
     } catch (err) {
@@ -64,13 +62,50 @@ export async function getCategories(): Promise<{ category_id: number; name: stri
     }
 }
 
-export async function getTags(): Promise<{ tag_id: number; name: string }[]> {
+export async function getTags() {
     let conn;
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<{ tag_id: number; name: string }[]>(
-            "SELECT tag_id, name FROM tags"
-        );
+        const rows = await conn.query<Array<Tags>>("SELECT UNIQUE * FROM tags");
+        conn.end();
+        return rows;
+    } catch (err) {
+        if (conn) conn.end();
+        throw err;
+    }
+}
+
+export async function getGameReports() {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<Array<GameReports>>("SELECT UNIQUE * FROM reported_games");
+        conn.end();
+        return rows;
+    } catch (err) {
+        if (conn) conn.end();
+        throw err;
+    }
+}
+
+export async function getReviewReports() {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<Array<ReviewReports>>("SELECT UNIQUE * FROM reported_reviews");
+        conn.end();
+        return rows;
+    } catch (err) {
+        if (conn) conn.end();
+        throw err;
+    }
+}
+
+export async function getReplyReports() {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<Array<ReplyReports>>("SELECT UNIQUE * FROM reported_reply");
         conn.end();
         return rows;
     } catch (err) {

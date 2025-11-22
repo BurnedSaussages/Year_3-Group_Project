@@ -1,3 +1,3 @@
 export default function Page() {
-    return <p>Reviews</p>;
+    return <p>Reports</p>;
 }

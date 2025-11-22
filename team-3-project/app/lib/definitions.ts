@@ -17,3 +17,40 @@ export type GameOverview = {
     categories: string,
     tags: string
 }
+
+export type Categories = {
+    category_id: number,
+    name: string,
+    date_created: Date,
+}
+
+export type Tags = {
+    tag_id: number,
+    name: string,
+    date_created: Date,
+}
+
+export type GameReports = {
+    reported_game_id: number,
+    game_id: number,
+    user_id: number,
+    date_reported: number,
+    reson: string,
+    status: string,
+}
+
+export type ReviewReports = {
+    reported_reply_id: number,
+    reply_id: number,
+    user_id: number,
+    date_reported: number,
+    status: string,
+}
+
+export type ReplyReports = {
+    reported_review_id: number,
+    review_id: number,
+    user_id: number,
+    date_reported: number,
+    status: string,
+}
