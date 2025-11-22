@@ -49,12 +49,20 @@ const Ratings: React.FC<RatingsProps> = ({
     // Use the overall rating from the database, or calculate if not provided
     const displayOverallRating = Number(overallRating) || 0;
 
+    // Format individual rating for screen reader
+    const formatRating = (rating: number | null, category: string) => {
+        return rating !== null ? `${category}: ${Number(rating).toFixed(1)}` : `${category}: no rating`;
+    };
+
+    // Average and individual ratings for aria label
+    const ratingsLabel = `User Rating. Average rating: ${displayOverallRating.toFixed(1)} out of 5 stars, based on ${totalReviewCount} reviews. Individual ratings: ${formatRating(visionRating, 'Vision')}, ${formatRating(hearingRating, 'Hearing')}, ${formatRating(speechRating, 'Speech')}, ${formatRating(motorRating, 'Motor')}, ${formatRating(cognitiveRating, 'Cognitive')}`;
+
     return (
-        <section
+        <div
             id="ratings-section"
             className={styles.ratingsCard}
-            aria-labelledby="ratings-title"
-            tabIndex={-1}
+            aria-label={ratingsLabel}
+            tabIndex={0}
         >
             <h2 id="ratings-title" className={styles.sectionTitle}>User Rating</h2>
 
@@ -121,7 +129,7 @@ const Ratings: React.FC<RatingsProps> = ({
                     </div>
                 </div>
             </div>
-        </section>
+        </div>
     );
 };
 

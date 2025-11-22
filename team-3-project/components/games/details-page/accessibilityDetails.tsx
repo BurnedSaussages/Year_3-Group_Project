@@ -18,12 +18,14 @@ interface AccessibilityDetailsProps {
  * @returns Accessibility details section with tags displayed as a simple bullet list
  */
 export default function AccessibilityDetails({ tags }: AccessibilityDetailsProps) {
+    const tagsText = tags.length > 0 ? tags.join(', ') : 'none available';
+
     return (
-        <section
+        <div
             id="accessibility-details-section"
             className={styles.bottomSection}
-            aria-labelledby="accessibility-details-title"
-            tabIndex={-1}
+            aria-label={`Accessibility Details: ${tagsText}`}
+            tabIndex={0}
         >
             <h2 id="accessibility-details-title" className={styles.sectionTitle}>
                 Accessibility Details
@@ -39,6 +41,6 @@ export default function AccessibilityDetails({ tags }: AccessibilityDetailsProps
                     No accessibility details available for this game.
                 </p>
             )}
-        </section>
+        </div>
     );
 }

@@ -60,11 +60,23 @@ const GameInfo: React.FC<GameInfoProps> = ({
                                                motorAccessible,
                                                cognitiveAccessible
                                            }) => {
+    // Build accessibility support list for screen reader
+    const accessibilitySupport = [
+        visionAccessible && 'Vision',
+        hearingAccessible && 'Hearing',
+        speechAccessible && 'Speech',
+        motorAccessible && 'Motor',
+        cognitiveAccessible && 'Cognitive'
+    ].filter(Boolean).join(', ');
+
+    const gameInfoLabel = `${title}. Accessibility support: ${accessibilitySupport || 'none listed'}. Developer: ${developer}. Category: ${categories || 'none specified'}.`;
+
     return (
         <div
             id="game-info-section"
             className={styles.card}
-            tabIndex={-1}
+            aria-label={gameInfoLabel}
+            tabIndex={0}
         >
             {/* Game Thumbnail - Left side */}
             {thumbnail && (
