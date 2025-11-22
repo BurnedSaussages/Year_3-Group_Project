@@ -27,8 +27,8 @@ export async function GET(
         // Get connection from pool
         conn = await pool.getConnection();
 
-        // Query game data with ratings from view
-        const rows = await conn.query(
+        // Query 1: Get game data with ratings from games table
+        const gameRows = await conn.query(
             `SELECT
                  g.game_id,
                  g.title,
@@ -42,20 +42,13 @@ export async function GET(
                  g.speech_accessible,
                  g.motor_accessible,
                  g.cognitive_accessible,
-                 grs.avg_vision_rating as vision_rating,
-                 grs.avg_hearing_rating as hearing_rating,
-                 grs.avg_speech_rating as speech_rating,
-                 grs.avg_motor_rating as motor_rating,
-                 grs.avg_cognitive_rating as cognitive_rating,
-                 grs.vision_review_count,
-                 grs.hearing_review_count,
-                 grs.speech_review_count,
-                 grs.motor_review_count,
-                 grs.cognitive_review_count,
-                 grs.total_review_count,
-                 GROUP_CONCAT(c.name SEPARATOR ', ') as categories
+                 g.vision_rating,
+                 g.hearing_rating,
+                 g.speech_rating,
+                 g.motor_rating,
+                 g.cognitive_rating,
+                 GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') as categories
              FROM games g
-                 LEFT JOIN game_ratings_summary grs ON g.game_id = grs.game_id
                  LEFT JOIN game_categories gc ON g.game_id = gc.game_id
                  LEFT JOIN categories c ON gc.category_id = c.category_id
              WHERE g.game_id = ?
@@ -64,16 +57,47 @@ export async function GET(
         );
 
         // Check if game exists
-        if (!Array.isArray(rows) || rows.length === 0) {
+        if (!Array.isArray(gameRows) || gameRows.length === 0) {
             return NextResponse.json(
                 { error: 'Game not found' },
                 { status: 404 }
             );
         }
 
-        const game = rows[0];
+        const game = gameRows[0];
 
-        // Calculate overall rating
+        // Query 2: Get review counts only from reviews table
+        const reviewRows = await conn.query(
+            `SELECT
+                 COUNT(vision_rating) as vision_review_count,
+                 COUNT(hearing_rating) as hearing_review_count,
+                 COUNT(speech_rating) as speech_review_count,
+                 COUNT(motor_rating) as motor_review_count,
+                 COUNT(cognitive_rating) as cognitive_review_count,
+                 COUNT(review_id) as total_review_count
+             FROM reviews
+             WHERE game_id = ?`,
+            [gameId]
+        );
+
+        const reviewData = reviewRows[0] || {};
+
+        // Query 3: Get tags for the game
+        const tagRows = await conn.query(
+            `SELECT t.name
+             FROM tags t
+             INNER JOIN game_tags gt ON t.tag_id = gt.tag_id
+             WHERE gt.game_id = ?
+             ORDER BY t.name`,
+            [gameId]
+        );
+
+        // Extract tag names into an array
+        const tags = Array.isArray(tagRows)
+            ? tagRows.map((row: { name: string }) => row.name)
+            : [];
+
+        // Calculate overall rating from games table ratings
         const ratings = [
             game.vision_rating,
             game.hearing_rating,
@@ -86,16 +110,37 @@ export async function GET(
             ? ratings.reduce((sum, r) => sum + Number(r), 0) / ratings.length
             : null;
 
-        // Return game data
+        // Return combined data
         return NextResponse.json({
-            ...game,
+            game_id: game.game_id,
+            title: game.title,
+            thumbnail: game.thumbnail,
+            developer: game.developer,
+            description: game.description,
+            apple_link: game.apple_link,
+            google_link: game.google_link,
+            vision_accessible: game.vision_accessible,
+            hearing_accessible: game.hearing_accessible,
+            speech_accessible: game.speech_accessible,
+            motor_accessible: game.motor_accessible,
+            cognitive_accessible: game.cognitive_accessible,
+            categories: game.categories,
+            // Ratings from games table
+            vision_rating: game.vision_rating,
+            hearing_rating: game.hearing_rating,
+            speech_rating: game.speech_rating,
+            motor_rating: game.motor_rating,
+            cognitive_rating: game.cognitive_rating,
             overall_rating: overallRating,
-            vision_review_count: Number(game.vision_review_count) || 0,
-            hearing_review_count: Number(game.hearing_review_count) || 0,
-            speech_review_count: Number(game.speech_review_count) || 0,
-            motor_review_count: Number(game.motor_review_count) || 0,
-            cognitive_review_count: Number(game.cognitive_review_count) || 0,
-            total_review_count: Number(game.total_review_count) || 0
+            // Review counts from reviews table
+            vision_review_count: Number(reviewData.vision_review_count) || 0,
+            hearing_review_count: Number(reviewData.hearing_review_count) || 0,
+            speech_review_count: Number(reviewData.speech_review_count) || 0,
+            motor_review_count: Number(reviewData.motor_review_count) || 0,
+            cognitive_review_count: Number(reviewData.cognitive_review_count) || 0,
+            total_review_count: Number(reviewData.total_review_count) || 0,
+            // Tags from tags/game_tags tables
+            tags: tags
         }, { status: 200 });
 
     } catch (error) {

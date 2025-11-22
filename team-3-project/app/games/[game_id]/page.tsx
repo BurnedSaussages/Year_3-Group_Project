@@ -8,6 +8,7 @@
  * - Store links (Apple App Store and Google Play)
  * - User ratings (overall and by accessibility category)
  * - Full game description (including accessibility information)
+ * - Accessibility details (tags)
  *
  * Data is fetched from the MariaDB database via API route.
  */
@@ -20,6 +21,9 @@ import styles from '@/styles/game-details.module.css';
 import GameInfo from '@/components/games/details-page/gameInfo';
 import Ratings from '@/components/games/details-page/ratings';
 import Description from '@/components/games/details-page/description';
+import AccessibilityDetails from '@/components/games/details-page/accessibilityDetails';
+import Loading from '@/components/games/details-page/loading';
+import Error from '@/components/games/details-page/error';
 
 /**
  * Interface for game data returned from the API
@@ -49,6 +53,7 @@ interface GameData {
     motor_review_count: number;
     cognitive_review_count: number;
     total_review_count: number;
+    tags: string[];
 }
 
 /**
@@ -58,10 +63,6 @@ interface GameData {
  * Handles loading and error states appropriately.
  *
  * @returns the game details page with all game information
- *
- * @example
- * // Accessed via URL: /games/1
- * // Displays information for game with ID 1
  */
 export default function Page() {
     const params = useParams();
@@ -94,7 +95,7 @@ export default function Page() {
                 const data = await response.json();
                 setGameData(data);
             } catch (err) {
-                setError(err instanceof Error ? err.message : 'An error occurred');
+                setError(String(err) || 'An error occurred');
                 console.error('Error fetching game:', err);
             } finally {
                 setLoading(false);
@@ -106,36 +107,27 @@ export default function Page() {
         }
     }, [gameId]);
 
+    /**
+     * Update page title based on state
+     */
+    useEffect(() => {
+        if (gameData) {
+            document.title = `${gameData.title} - Access Play`;
+        } else if (loading) {
+            document.title = 'Loading... - Access Play';
+        } else if (error) {
+            document.title = 'Error - Access Play';
+        }
+    }, [gameData, loading, error]);
+
     // Loading state
     if (loading) {
-        return (
-            <main className={styles.main}>
-                <div className={styles.container}>
-                    <div className={styles.card}>
-                        <div className={styles.loading}>
-                            <div className={styles.spinner}></div>
-                            <p>Loading game...</p>
-                        </div>
-                    </div>
-                </div>
-            </main>
-        );
+        return <Loading />;
     }
 
     // Error state
     if (error || !gameData) {
-        return (
-            <main className={styles.main}>
-                <div className={styles.container}>
-                    <div className={styles.card}>
-                        <div className={styles.error}>
-                            <h1 className={styles.title}>Error</h1>
-                            <p className={styles.errorMessage}>{error}</p>
-                        </div>
-                    </div>
-                </div>
-            </main>
-        );
+        return <Error message={error} />;
     }
 
     // Main content
@@ -177,6 +169,11 @@ export default function Page() {
                 {/* Bottom Section - Description */}
                 <Description
                     description={gameData.description}
+                />
+
+                {/* Bottom Section - Accessibility Details */}
+                <AccessibilityDetails
+                    tags={gameData.tags}
                 />
             </div>
         </main>
