@@ -21,7 +21,7 @@ export default function AccessibilityDetails({ tags }: AccessibilityDetailsProps
     const tagsText = tags.length > 0 ? tags.join(', ') : 'none available';
 
     return (
-        <div
+        <section
             id="accessibility-details-section"
             className={styles.bottomSection}
             aria-label={`Accessibility Details: ${tagsText}`}
@@ -41,6 +41,6 @@ export default function AccessibilityDetails({ tags }: AccessibilityDetailsProps
                     No accessibility details available for this game.
                 </p>
             )}
-        </div>
+        </section>
     );
 }

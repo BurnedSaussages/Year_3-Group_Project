@@ -22,7 +22,7 @@ interface DescriptionProps {
  */
 export default function Description({ description }: DescriptionProps) {
     return (
-        <div
+        <section
             id="description-section"
             className={styles.bottomSection}
             aria-label={`Description: ${description}`}
@@ -34,6 +34,6 @@ export default function Description({ description }: DescriptionProps) {
             <p className={styles.sectionContent}>
                 {description}
             </p>
-        </div>
+        </section>
     );
 }

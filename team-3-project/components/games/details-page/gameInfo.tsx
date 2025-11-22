@@ -72,7 +72,7 @@ const GameInfo: React.FC<GameInfoProps> = ({
     const gameInfoLabel = `${title}. Accessibility support: ${accessibilitySupport || 'none listed'}. Developer: ${developer}. Category: ${categories || 'none specified'}.`;
 
     return (
-        <div
+        <section
             id="game-info-section"
             className={styles.card}
             aria-label={gameInfoLabel}
@@ -151,7 +151,7 @@ const GameInfo: React.FC<GameInfoProps> = ({
                     </a>
                 </div>
             </div>
-        </div>
+        </section>
     );
 };
 

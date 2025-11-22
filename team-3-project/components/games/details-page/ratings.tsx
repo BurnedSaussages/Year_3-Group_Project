@@ -58,7 +58,7 @@ const Ratings: React.FC<RatingsProps> = ({
     const ratingsLabel = `User Rating. Average rating: ${displayOverallRating.toFixed(1)} out of 5 stars, based on ${totalReviewCount} reviews. Individual ratings: ${formatRating(visionRating, 'Vision')}, ${formatRating(hearingRating, 'Hearing')}, ${formatRating(speechRating, 'Speech')}, ${formatRating(motorRating, 'Motor')}, ${formatRating(cognitiveRating, 'Cognitive')}`;
 
     return (
-        <div
+        <section
             id="ratings-section"
             className={styles.ratingsCard}
             aria-label={ratingsLabel}
@@ -129,7 +129,7 @@ const Ratings: React.FC<RatingsProps> = ({
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
     );
 };
 
