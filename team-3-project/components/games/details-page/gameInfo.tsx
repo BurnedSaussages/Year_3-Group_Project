@@ -61,7 +61,11 @@ const GameInfo: React.FC<GameInfoProps> = ({
                                                cognitiveAccessible
                                            }) => {
     return (
-        <div className={styles.card}>
+        <div
+            id="game-info-section"
+            className={styles.card}
+            tabIndex={-1}
+        >
             {/* Game Thumbnail - Left side */}
             {thumbnail && (
                 <div className={styles.imageContainer}>
@@ -78,7 +82,11 @@ const GameInfo: React.FC<GameInfoProps> = ({
 
             {/* Game Info - Right side */}
             <div className={styles.content}>
-                <h1 className={styles.title}>
+                <h1
+                    id="game-title"
+                    className={styles.title}
+                    tabIndex={-1}
+                >
                     {title}
                 </h1>
 

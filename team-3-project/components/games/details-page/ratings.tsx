@@ -50,8 +50,13 @@ const Ratings: React.FC<RatingsProps> = ({
     const displayOverallRating = Number(overallRating) || 0;
 
     return (
-        <div className={styles.ratingsCard}>
-            <h2 className={styles.sectionTitle}>User Rating</h2>
+        <section
+            id="ratings-section"
+            className={styles.ratingsCard}
+            aria-labelledby="ratings-title"
+            tabIndex={-1}
+        >
+            <h2 id="ratings-title" className={styles.sectionTitle}>User Rating</h2>
 
             <div className={styles.ratingsContent}>
                 {/* Overall Rating - Left Side */}
@@ -116,7 +121,7 @@ const Ratings: React.FC<RatingsProps> = ({
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
     );
 };
 

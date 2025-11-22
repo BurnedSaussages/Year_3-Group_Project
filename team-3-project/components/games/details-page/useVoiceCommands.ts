@@ -1,7 +1,9 @@
 /**
  * Custom hook for voice commands on Game Details Page
  *
- * Handles voice interactions for clicking store buttons (App Store, Google Play)
+ * Handles voice interactions for:
+ * - Clicking store buttons (App Store, Google Play)
+ * - Navigating to text sections (for screen reader users)
  */
 
 import { useEffect, useCallback } from 'react';
@@ -46,13 +48,44 @@ export function useVoiceCommands({ hasAppStoreLink, hasGooglePlayLink }: UseVoic
     }, [hasGooglePlayLink]);
 
     /**
+     * Focus on a section by its ID so screen readers can read the content
+     */
+    const focusSection = useCallback((sectionId: string) => {
+        const section = document.getElementById(sectionId);
+        if (section) {
+            section.scrollIntoView({ behavior: 'smooth' });
+            section.focus();
+        }
+    }, []);
+
+    /**
      * Voice commands for the game details page
      */
     const commands = [
+        // Store button commands
         { command: 'click app store', callback: clickAppStore },
         { command: 'open app store', callback: clickAppStore },
         { command: 'click google play', callback: clickGooglePlay },
         { command: 'open google play', callback: clickGooglePlay },
+
+        // Section navigation commands (for screen reader users)
+        { command: 'get game info', callback: () => focusSection('game-info-section') },
+        { command: 'get game information', callback: () => focusSection('game-info-section') },
+        { command: 'get description', callback: () => focusSection('description-section') },
+        { command: 'get ratings', callback: () => focusSection('ratings-section') },
+        { command: 'get user ratings', callback: () => focusSection('ratings-section') },
+        { command: 'get accessibility', callback: () => focusSection('accessibility-details-section') },
+        { command: 'get accessibility details', callback: () => focusSection('accessibility-details-section') },
+
+        { command: 'go to game info', callback: () => focusSection('game-info-section') },
+        { command: 'go to game information', callback: () => focusSection('game-info-section') },
+        { command: 'go to description', callback: () => focusSection('description-section') },
+        { command: 'go to ratings', callback: () => focusSection('ratings-section') },
+        { command: 'go to user ratings', callback: () => focusSection('ratings-section') },
+        { command: 'go to accessibility', callback: () => focusSection('accessibility-details-section') },
+        { command: 'go to accessibility details', callback: () => focusSection('accessibility-details-section') },
+
+
     ];
 
     const { browserSupportsSpeechRecognition, listening } = useSpeechRecognition({ commands });

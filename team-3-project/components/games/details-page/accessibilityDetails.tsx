@@ -19,7 +19,12 @@ interface AccessibilityDetailsProps {
  */
 export default function AccessibilityDetails({ tags }: AccessibilityDetailsProps) {
     return (
-        <section className={styles.bottomSection} aria-labelledby="accessibility-details-title">
+        <section
+            id="accessibility-details-section"
+            className={styles.bottomSection}
+            aria-labelledby="accessibility-details-title"
+            tabIndex={-1}
+        >
             <h2 id="accessibility-details-title" className={styles.sectionTitle}>
                 Accessibility Details
             </h2>

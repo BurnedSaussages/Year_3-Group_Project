@@ -16,22 +16,24 @@ interface DescriptionProps {
 }
 
 /**
- * @returns a section with the game description
  *
- * @example
- * <Description
- *   description="Experience a revolutionary audio game that takes you on an epic journey..."
- * />
+ * @param description - The game's description text
+ * @returns Description section with the game's full description
  */
-const Description: React.FC<DescriptionProps> = ({ description }) => {
+export default function Description({ description }: DescriptionProps) {
     return (
-        <div className={styles.bottomSection}>
-            <h2 className={styles.sectionTitle}>Description</h2>
-            <div className={styles.sectionContent}>
-                <p>{description}</p>
-            </div>
-        </div>
+        <section
+            id="description-section"
+            className={styles.bottomSection}
+            aria-labelledby="description-title"
+            tabIndex={-1}
+        >
+            <h2 id="description-title" className={styles.sectionTitle}>
+                Description
+            </h2>
+            <p className={styles.sectionContent}>
+                {description}
+            </p>
+        </section>
     );
-};
-
-export default Description;
+}
