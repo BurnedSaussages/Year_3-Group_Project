@@ -1,0 +1,128 @@
+.page {
+    padding: 60px 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  
+  /* ----------------------- */
+  /* HEADER */
+  /* ----------------------- */
+  .headerContainer {
+    margin-bottom: 50px;
+    text-align: left;
+  }
+  
+  .title {
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    letter-spacing: -0.5px;
+  }
+  
+  .subtitle {
+    margin-top: 10px;
+    font-size: 18px;
+    color: var(--text-secondary);
+  }
+  
+  /* ----------------------- */
+  /* GRID */
+  /* ----------------------- */
+  
+  .grid {
+    margin-top: 40px;
+    display: grid;
+    gap: 32px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+  
+  /* ----------------------- */
+  /* CARD */
+  /* ----------------------- */
+  
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 32px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(12px);
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  /* Gradient accent on hover */
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: linear-gradient(
+      135deg,
+      var(--purple-light),
+      var(--blue-light)
+    );
+    transition: opacity 0.3s ease;
+    z-index: 0;
+  }
+  
+  .card:hover::before {
+    opacity: 0.4;
+  }
+  
+  .card:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    border-color: var(--purple-main);
+  }
+  
+  .label {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    z-index: 1;
+  }
+  
+  .iconWrapper {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--purple-faded);
+    color: var(--purple-dark);
+    font-size: 24px;
+    z-index: 1;
+    transition: transform 0.2s ease;
+  }
+  
+  .card:hover .iconWrapper {
+    transform: scale(1.1);
+  }
+  
+  /* Dark Mode */
+  @media (prefers-color-scheme: dark) {
+    .card {
+      background: rgba(0,0,0,0.4);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+    }
+    .card::before {
+      opacity: 0;
+    }
+    .card:hover::before {
+      opacity: 0.2;
+    }
+    .iconWrapper {
+      background: var(--purple-light);
+      color: white;
+    }
+  }
+  
