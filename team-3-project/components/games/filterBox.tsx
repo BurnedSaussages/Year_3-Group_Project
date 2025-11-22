@@ -7,16 +7,17 @@ import styles from "@/styles/games.module.css";
 
 const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
 
-interface FilterBoxProps {disabilityFilter?: string}
-export default function FilterBox({disabilityFilter}: FilterBoxProps) {
+interface FilterBoxProps { className?: string; disabilityFilter?: string; }
+export default function FilterBox({className="desktop",disabilityFilter}: FilterBoxProps) {
     const router = useRouter();
     async function applyFilters(formData: FormData) {
         const query = constructSearchQuery(formData);
         console.log(query);
         router.push(`/games?query=&disability=${query}`);
     }
+    const style: string = className==="mobile" ? "mobile_filters" : "filters-container";
     return (
-        <Form action={applyFilters} className={styles["filters-container"]}>
+        <Form id="filter-box" action={applyFilters} className={styles[style]}>
             <h2 className={styles["filters-heading"]}>Search Filters</h2>
             <p className={styles["filters-title"]}>Disability Category</p>
             <ul>
