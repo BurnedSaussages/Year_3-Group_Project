@@ -38,6 +38,24 @@
     font-weight: 600;
 }
 
+.checkbox {
+    display: flex;
+}
+.checkbox:hover * {
+    cursor: pointer;
+}
+/* https://www.geeksforgeeks.org/css/how-to-set-checkbox-size-in-html-css/ */
+.checkbox input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    align-self: center;
+}
+.checkbox label {
+    padding-left: 4px;
+    user-select: none;
+    align-self: center;
+}
+
 .results-list {
     width: 100%;
     background: var(--background-secondary);

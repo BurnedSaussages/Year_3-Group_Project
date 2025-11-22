@@ -1,4 +1,5 @@
 import React, {ChangeEvent, useState} from "react";
+import styles from "@/styles/games.module.css";
 
 interface CheckboxProps {id: string; text: string, defaultChecked?: boolean}
 
@@ -15,9 +16,9 @@ const Checkbox: React.FC<CheckboxProps> = ({id, text, defaultChecked=false}) => 
         e.currentTarget.form?.requestSubmit();
     }
     return (
-        <div className="m-1">
+        <div className={styles["checkbox"]}>
             <input type="checkbox" id={id} name={id} defaultChecked={defaultChecked} onChange={e => checkHandler(e)}/>
-            <label htmlFor={id} className="pl-1 select-none ">{text}</label>
+            <label htmlFor={id}>{text}</label>
         </div>
     );
 }
