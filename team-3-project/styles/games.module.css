@@ -255,6 +255,9 @@
         width: 128px;
         padding: 12px;
     }
+    .games-page {
+        flex-direction: column;
+    }
 }
 .title-row {
     display: flex;

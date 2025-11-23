@@ -4,12 +4,31 @@ import { useRouter } from "next/navigation";
 import Form from "next/form";
 import Checkbox from "@/components/games/checkbox";
 import styles from "@/styles/games.module.css";
+import {useEffect, useState} from "react";
 
 const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
 
 interface FilterBoxProps { className?: string; disabilityFilter?: string; }
 export default function FilterBox({className="desktop",disabilityFilter}: FilterBoxProps) {
     const router = useRouter();
+    // https://www.geeksforgeeks.org/reactjs/react-onresize-event/
+    const [filtersVisible, setFiltersVisible] = useState("block");
+    useEffect(() => {
+        // https://developer.mozilla.org/en-US/docs/Web/API/Window/matchMedia
+        const mediaQueryList = window.matchMedia("(width >= 768px)");
+        function handleResize(mql: any) {
+            if (mql.matches) {
+                setFiltersVisible("block");
+            } else {
+                setFiltersVisible("none");
+            }
+        }
+        handleResize(mediaQueryList);
+        mediaQueryList.addEventListener("change", handleResize);
+        return () => {
+            mediaQueryList.removeEventListener("change", handleResize);
+        }
+    }, []);
     async function applyFilters(formData: FormData) {
         const query = constructSearchQuery(formData);
         console.log(query);
@@ -17,7 +36,7 @@ export default function FilterBox({className="desktop",disabilityFilter}: Filter
     }
     const style: string = className==="mobile" ? "mobile_filters" : "filters-container";
     return (
-        <Form id="filter-box" action={applyFilters} className={styles[style]}>
+        <Form id="filter-box" action={applyFilters} className={`${styles[style]}`} style={{ display: filtersVisible }}>
             <h2 className={styles["filters-heading"]}>Search Filters</h2>
             <p className={styles["filters-title"]}>Disability Category</p>
             <ul>
