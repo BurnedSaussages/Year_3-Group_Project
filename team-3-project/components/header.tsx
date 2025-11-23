@@ -78,13 +78,6 @@ export default function Header() {
     }
   }, [browserSupportsSpeechRecognition]);
 
-  const adminLinks = [
-    { name: "User Home", path: "/" },
-    { name: "Manage Admins", path: "/admin/manage-admins" },
-    { name: "About", path: "/about" },
-    { name: "Account Details", path: "/account" },
-  ];
-
   return (
     <header className={styles.header} role="banner">
       {/* Main navigation container */}
@@ -124,14 +117,22 @@ export default function Header() {
 
         {/* Desktop navigation links */}
         <div className={styles["nav-links"]}>
-          {isOnAdminPages ? (
-            // Admin page specific links
-            adminLinks.map((link) => (
-              <Link key={link.name} href={link.path} className={styles["nav-link"]} aria-label={link.name}>
-                {link.name}
+        {isOnAdminPages ? (
+          // Admin navigation
+          <>
+            <Link href="/" className={styles["nav-link"]} aria-label="User Home">User Home</Link>
+            <Link href="/admin/manage-admins" className={styles["nav-link"]} aria-label="Manage Admins">Manage Admins</Link>
+            <Link href="/about" className={styles["nav-link"]} aria-label="About">About</Link>
+
+            {/* Profile Section (Admin Pages Also) */}
+            <div className={styles["profile-section"]}>
+              <Link href="/account" className={styles["nav-link"]} aria-label="Account details">Account Details</Link>
+              <Link href="/account" aria-label="Profile Picture">
+                <img src="/default.png" alt="User profile" className={styles["profile-pic"]} />
               </Link>
-            ))
-          ) : guest ? (
+            </div>
+          </>
+        ) : guest ? (
             // Guest navigation
             <>
               <Link href="/games" className={styles["nav-link"]} aria-label="Games">Games</Link>
@@ -175,12 +176,12 @@ export default function Header() {
       {menuOpen && (
         <div id="mobile-menu" className={styles["mobile-menu"]} role="menu" aria-label="Mobile navigation">
           {isOnAdminPages ? (
-            // Admin-specific mobile links
-            adminLinks.map((link) => (
-              <Link key={link.name} href={link.path} className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>
-                {link.name}
-              </Link>
-            ))
+            <>
+              <Link href="/" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>User Home</Link>
+              <Link href="/admin/manage-admins" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Manage Admins</Link>
+              <Link href="/about" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>About</Link>
+              <Link href="/account" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Account Details</Link>
+            </>
           ) : guest ? (
             // Guest mobile menu
             <>
