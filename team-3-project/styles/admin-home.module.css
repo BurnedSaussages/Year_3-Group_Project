@@ -21,7 +21,7 @@ html, body {
 }
   
 .title {
-    font-size: 48px;
+    font-size: var(--font-size-extra-large);
     font-weight: 700;
     color: var(--text-primary);
     margin: 0;
@@ -30,7 +30,7 @@ html, body {
 
 .subtitle {
     margin-top: 10px;
-    font-size: 18px;
+    font-size: var(--font-size-text);
     color: var(--text-secondary);
 }
   
@@ -83,7 +83,7 @@ html, body {
 }
 
 .label {
-    font-size: 20px;
+    font-size: var(--font-size-hero-text);
     font-weight: 600;
     color: var(--text-primary);
     z-index: 1;
@@ -98,7 +98,7 @@ html, body {
     justify-content: center;
     background: var(--purple-faded);
     color: var(--purple-dark);
-    font-size: 24px;
+    font-size: var(--font-size-title);
     z-index: 1;
     transition: transform 0.2s ease;
 }
