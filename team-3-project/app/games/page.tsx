@@ -13,7 +13,7 @@ export default async function Page() {
     return (
         <>
             <h1 className={styles["search-heading"]}>{results.length} results found</h1>
-            <ResultsList results={results} />
+            <ResultsList results={results} isAdmin={""} />
         </>
     );
 }

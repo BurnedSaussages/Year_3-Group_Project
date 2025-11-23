@@ -12,7 +12,7 @@ type GameTitleID = { title: string; id: number; }
 /**
  * Props for the ResultsList component
  */
-interface ResultsListProps { results: GameOverview[] }
+interface ResultsListProps { results: GameOverview[], isAdmin: string }
 
 /**
  * The list of SearchResults shown to the user on the Games page. Users can use voice commands ("Click" or "Go to") to
@@ -24,7 +24,7 @@ interface ResultsListProps { results: GameOverview[] }
  * @param {GameOverview[]} results - the list of games from the database
  * @returns a list element containing all of the SearchResult components
  */
-const ResultsList: React.FC<ResultsListProps> = ({results}) => {
+const ResultsList: React.FC<ResultsListProps> = ({results, isAdmin}) => {
     const router = useRouter();
     // using Fuse to find the game title that most closely matches what the user said
     const fuse = getFuse(results);
@@ -61,7 +61,7 @@ const ResultsList: React.FC<ResultsListProps> = ({results}) => {
         <ul>
             {results.map((game: GameOverview) => (
                 <li key={game.game_id}>
-                    <SearchResult game={game}/>
+                    <SearchResult game={game} isAdmin={isAdmin}/>
                 </li>
             ))}
         </ul>

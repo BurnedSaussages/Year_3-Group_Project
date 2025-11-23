@@ -25,6 +25,8 @@ interface GameInfoProps {
     speechAccessible: boolean;
     motorAccessible: boolean;
     cognitiveAccessible: boolean;
+    isAdmin: boolean;
+    id: string;
 }
 
 /**
@@ -58,7 +60,9 @@ const GameInfo: React.FC<GameInfoProps> = ({
                                                hearingAccessible,
                                                speechAccessible,
                                                motorAccessible,
-                                               cognitiveAccessible
+                                               cognitiveAccessible,
+                                               isAdmin,
+                                               id,
                                            }) => {
     // Build accessibility support list for screen reader
     const accessibilitySupport = [
@@ -68,6 +72,7 @@ const GameInfo: React.FC<GameInfoProps> = ({
         motorAccessible && 'Motor',
         cognitiveAccessible && 'Cognitive'
     ].filter(Boolean).join(', ');
+
 
     const gameInfoLabel = `${title}. Accessibility support: ${accessibilitySupport || 'none listed'}. Developer: ${developer}. Category: ${categories || 'none specified'}.`;
 
@@ -149,6 +154,17 @@ const GameInfo: React.FC<GameInfoProps> = ({
                     >
                         <span className={styles.storeButtonText}>Google Play</span>
                     </a>
+                    {isAdmin && (
+                        <div className={styles.adminActions}>
+                            <a
+                                href={`/admin/games/${id}/edit`}
+                                className={styles.editButton}
+                                aria-label="Edit this game"
+                            >
+                                Edit Game
+                            </a>
+                        </div>
+                    )}
                 </div>
             </div>
         </section>

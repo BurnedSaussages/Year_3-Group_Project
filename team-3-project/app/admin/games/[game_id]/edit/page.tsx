@@ -1,3 +1,3 @@
 export default function Page() {
-    return <p>Edit tags</p>;
+    return <p>Edit game</p>;
 }

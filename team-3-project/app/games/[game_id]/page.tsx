@@ -66,6 +66,7 @@ interface GameData {
  * @returns the game details page with all game information
  */
 export default function Page() {
+    const isAdmin = false
     const params = useParams();
     const gameId = params?.game_id as string;
 
@@ -155,6 +156,8 @@ export default function Page() {
                         speechAccessible={gameData.speech_accessible}
                         motorAccessible={gameData.motor_accessible}
                         cognitiveAccessible={gameData.cognitive_accessible}
+                        isAdmin={isAdmin}
+                        id={gameId}
                     />
 
                     <Ratings

@@ -441,3 +441,38 @@
         font-size: 2rem;
     }
 }
+
+.editButton {
+    display: inline-block;
+    background-color: var(--button-bg, var(--results-hover));
+    color: var(--foreground);
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 0.375rem; /* Consistent rounded corners */
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.1s ease, color 0.2s ease;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.2));
+}
+
+.editButton:hover {
+    background-color: var(--button-hover, var(--results));
+    color: var(--foreground-hover, var(--foreground));
+}
+
+.editButton:active {
+    transform: scale(0.95);
+}
+
+.editButton:focus-visible {
+    outline: 3px solid var(--focus-ring, #facc15);
+    outline-offset: 3px;
+}
+
+.editButton[aria-disabled="true"] {
+    background-color: var(--disabled-bg, #ccc);
+    color: var(--disabled-text, #666);
+    cursor: not-allowed;
+    border: 1px solid #ccc;
+}
+

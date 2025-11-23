@@ -13,7 +13,7 @@ import styles from "@/styles/games.module.css";
 /**
  * Props for the SearchResult component
  */
-interface SearchResultProps { game: GameOverview }
+interface SearchResultProps { game: GameOverview, isAdmin: string }
 
 /**
  * SearchResult represents a game on the search page. The entire component is a link, to make it easy to navigate via
@@ -27,9 +27,9 @@ interface SearchResultProps { game: GameOverview }
  * @example
  * <SearchResult game={exampleGame} />
  */
-const SearchResult: React.FC<SearchResultProps> = ({ game }) => {
+const SearchResult: React.FC<SearchResultProps> = ({ game, isAdmin }) => {
     return (
-        <Link href={`/games/${game.game_id}`} aria-label={`${game.title} details`} className={styles["container"]}>
+        <Link href={`${isAdmin}/games/${game.game_id}`} aria-label={`${game.title} details`} className={styles["container"]}>
             <div className={styles["results-container"]}>
                 <div className={styles["results-thumbnail-container"]}>
                     <Image
