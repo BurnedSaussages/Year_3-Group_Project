@@ -25,6 +25,7 @@ import AccessibilityDetails from '@/components/games/details-page/accessibilityD
 import { useVoiceCommands } from '@/components/games/details-page/useVoiceCommands';
 import Loading from '@/components/games/details-page/loading';
 import Error from '@/components/games/details-page/error';
+import Reviews from "@/components/games/details-page/reviews";
 
 /**
  * Interface for game data returned from the API
@@ -141,7 +142,7 @@ export default function Page() {
     return (
         <main className={styles.main}>
             <div className={styles.container}>
-                {/* Top Section - Game Info and Ratings Side by Side */}
+                {/* Game Info and Ratings Sections */}
                 <div className={styles.topSection}>
                     <GameInfo
                         title={gameData.title}
@@ -173,15 +174,19 @@ export default function Page() {
                     />
                 </div>
 
-                {/* Bottom Section - Description */}
+                {/* Description Section */}
                 <Description
                     description={gameData.description}
                 />
 
-                {/* Bottom Section - Accessibility Details */}
+                {/* Accessibility Details section */}
                 <AccessibilityDetails
                     tags={gameData.tags}
                 />
+
+                {/* Reviews Section*/}
+                <Reviews
+                    gameId={gameId} />
             </div>
         </main>
     );

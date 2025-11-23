@@ -172,3 +172,25 @@ CREATE VIEW IF NOT EXISTS game_ratings_summary AS SELECT
 FROM games g
          LEFT JOIN reviews r ON g.game_id = r.game_id
 GROUP BY g.game_id;
+
+# ####################################################################################################
+
+-- View to combine reviews with user information
+
+CREATE VIEW review_details AS
+SELECT
+    r.review_id,
+    r.game_id,
+    r.user_id,
+    r.review_text,
+    r.date_created,
+    r.cognitive_rating,
+    r.hearing_rating,
+    r.motor_rating,
+    r.speech_rating,
+    r.vision_rating,
+    r.likes as helpful_count,
+    u.username,
+    u.profile_picture
+FROM reviews r
+         INNER JOIN users u ON r.user_id = u.user_id;

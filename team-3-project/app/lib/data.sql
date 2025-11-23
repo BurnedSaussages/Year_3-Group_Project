@@ -1,16 +1,16 @@
 USE project_database;
 
 INSERT INTO users (user_id, username, email, password, role, profile_picture) VALUES
-(1, 'alice123', 'alice@example.com', 'Password1!', 'ADMIN', NULL),
-(2, 'bob_the_gamer', 'bob@example.com', 'GamerBob2025', 'USER', NULL),
-(3, 'carol89', 'carol@example.com', 'CarolPass99', 'USER', NULL),
-(4, 'daveplays', 'dave@example.com', 'DaveRocks!42', 'USER', NULL),
-(5, 'eve_the_dev', 'eve@example.com', 'EveDev#2025', 'USER', NULL),
-(6, 'frankie', 'frank@example.com', 'Frank!321', 'USER', NULL),
-(7, 'grace_gamer', 'grace@example.com', 'GraceWins77', 'USER', NULL),
-(8, 'henry_h', 'henry@example.com', 'HenRy-88', 'USER', NULL),
-(9, 'isa_plays', 'isabel@example.com', 'IsaPlay$55', 'USER', NULL),
-(10, 'jack_the_quick', 'jack@example.com', 'QuickJack!9', 'USER', NULL);
+(1, 'alice123', 'alice@example.com', 'Password1!', 'ADMIN', '/profile-pictures/7ubXtqvI_400x400.jpg'),
+(2, 'bob_the_gamer', 'bob@example.com', 'GamerBob2025', 'USER', '/profile-pictures/7ubXtqvI_400x400.jpg'),
+(3, 'carol89', 'carol@example.com', 'CarolPass99', 'USER', '/profile-pictures/b9XXDPTT_400x400.jpg'),
+(4, 'daveplays', 'dave@example.com', 'DaveRocks!42', 'USER', '/profile-pictures/Kb_HYdgS_400x400.jpg'),
+(5, 'eve_the_dev', 'eve@example.com', 'EveDev#2025', 'USER', '/profile-pictures/L-fJASKG_400x400.jpg'),
+(6, 'frankie', 'frank@example.com', 'Frank!321', 'USER', '/profile-pictures/oh7K0PuX_400x400.jpg'),
+(7, 'grace_gamer', 'grace@example.com', 'GraceWins77', 'USER', '/profile-pictures/P4_R5uvZ_400x400.jpg'),
+(8, 'henry_h', 'henry@example.com', 'HenRy-88', 'USER', '/profile-pictures/R6PiobLQ_400x400.jpg'),
+(9, 'isa_plays', 'isabel@example.com', 'IsaPlay$55', 'USER', '/profile-pictures/c2c3d23c592772cafa4bad0d64d51416.jpg'),
+(10, 'jack_the_quick', 'jack@example.com', 'QuickJack!9', 'USER', '/profile-pictures/raven.png');
 
 
 INSERT INTO games (

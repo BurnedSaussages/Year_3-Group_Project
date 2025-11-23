@@ -1,0 +1,104 @@
+/* Bottom section container (shared with other sections) */
+.bottomSection {
+    background-color: var(--results);
+    border-radius: 1rem;
+    box-shadow: 0 1px 3px var(--header-shadow);
+    border: 1px solid var(--border-color);
+    padding: 2rem;
+}
+
+.sectionTitle {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 1rem 0;
+}
+
+.sectionContent {
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+/* Individual Review Item */
+.reviewItem {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+/* Dark mode border */
+@media (prefers-color-scheme: dark) {
+    .reviewItem {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+}
+
+.reviewItem:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+/* Review Header - Profile Picture and User Info */
+.reviewHeader {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.profilePictureContainer {
+    width: 40px;
+    height: 40px;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.profilePicture {
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.reviewMeta {
+    display: flex;
+    flex-direction: column;
+}
+
+.reviewUsername {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.reviewDate {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+/* Review Text Content */
+.reviewText {
+    margin: 0;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .bottomSection {
+        padding: 1.5rem;
+    }
+
+    .profilePictureContainer {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+@media (max-width: 480px) {
+    .bottomSection {
+        padding: 1rem;
+    }
+
+    .sectionTitle {
+        font-size: 1.25rem;
+    }
+}
