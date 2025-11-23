@@ -49,9 +49,14 @@ export default function Header() {
   /**
    * Add admin-specific voice commands only when we're on the admin page.
    */
+  if (isAdmin) {
+    commands.push(
+      { command: ["Go to Admin", "Admin", "Go admin", "Admin Page"], callback: () => router.push("/admin") }
+    )
+  }
   if (isAdminPage) {
     commands.push(
-      { command: ["Go to Admin", "Admin", "Go admin", "Admin Page"], callback: () => router.push("/admin") },
+      { command: ["Go to Non Admin", "Non Admin", "Go Non Admin", "Leave Admin", "Exit Admin"], callback: () => router.push("/") },
       { command: ["Go to Games", "Admin Games", "Admin Game Page"], callback: () => router.push("/admin/games") },
       { command: ["Go to Categories", "Admin Categories", "Categories", "Category Page"], callback: () => router.push("/admin/categories") },
       { command: ["Go to Tags", "Admin Tags", "Tags", "Tag Page"], callback: () => router.push("/admin/tags") },
@@ -82,7 +87,7 @@ export default function Header() {
   }, [browserSupportsSpeechRecognition]);
 
   const adminLinks = [
-    { name: "Home", path: "/" },
+    { name: "Non-admin", path: "/" },
     { name: "Games", path: "/admin/games" },
     { name: "Categories", path: "/admin/categories" },
     { name: "Tags", path: "/admin/tags" },
