@@ -66,7 +66,6 @@ interface GameData {
  * @returns the game details page with all game information
  */
 export default function Page() {
-    const isAdmin = true;
     const params = useParams();
     const gameId = params?.game_id as string;
 
@@ -143,6 +142,16 @@ export default function Page() {
         <main className={styles.main}>
             <div className={styles.container}>
                 {/* Top Section - Game Info and Ratings Side by Side */}
+                <div className={styles.adminActions}>
+                    <a
+                        href={`/admin/games/${gameId}/edit`}
+                        className={styles.editButton}
+                        aria-label="Edit this game"
+                    >
+                        Edit Game
+                    </a>
+                </div>
+
                 <div className={styles.topSection}>
                     <GameInfo
                         title={gameData.title}
@@ -156,8 +165,6 @@ export default function Page() {
                         speechAccessible={gameData.speech_accessible}
                         motorAccessible={gameData.motor_accessible}
                         cognitiveAccessible={gameData.cognitive_accessible}
-                        isAdmin={isAdmin}
-                        id={gameId}
                     />
 
                     <Ratings
