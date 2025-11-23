@@ -25,13 +25,19 @@
     background: var(--blue-main);
     border-radius: 0.375rem;
 }
-/*.filter-button:hover {*/
-/*    background: var(--blue-light);*/
-/*}*/
+.filter-button:hover {
+    background: var(--blue-light);
+}
 
 .flex-container {
     display: flex;
     flex-direction: column;
+    width: 100%;
+}
+
+.flex-row-container {
+    display: flex;
+    flex-direction: row;
     width: 100%;
 }
 
@@ -52,6 +58,7 @@
 .filters-heading {
     font-size: 1.25rem;
     font-weight: 700;
+    width: 100%;
 }
 .filters-title {
     font-weight: 600;
@@ -217,32 +224,13 @@
     display: inline;
 }
 
-/* not needed without the filter tags but saving the css in case it's useful in the future */
-.close-icon {
-    margin-top: 4px;
-    margin-left: 4px;
-    width: 16px;
-    height: 16px;
-}
-
-.mobile-filters {
-    position: absolute;
-    top: 150px;
-    left: 0;
-    width: 100%;
-    background-color: var(--background);
-    border-top: 1px solid var(--border-color);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 1rem 0;
-    animation: slideDown 0.25s ease;
-    z-index: 10;
+.close-filter-icon,
+.apply-filter-button {
+    display: none;
 }
 
 @media (max-width: 768px) {
-    .filters-container, .results-tag, .star-reviews {
+    .results-tag, .star-reviews {
         display: none;
     }
     .filter-button {
@@ -257,6 +245,46 @@
     }
     .games-page {
         flex-direction: column;
+    }
+    .filters-container {
+        display: none;
+        position: absolute;
+        top: 80px;
+        width: 85%;
+        /*height: 80%;*/
+        border: 2px solid;
+        border-color: var(--blue-main);
+    }
+    .filters-heading {
+        font-size: 2rem;
+    }
+    .filters-title {
+        font-size: 1.75rem;
+    }
+    .checkbox input[type="checkbox"] {
+        width: 24px;
+        height: 24px;
+    }
+    .checkbox label {
+        font-size: 1.5rem;
+        padding: 4px 8px;
+    }
+    .close-filter-icon {
+        display: block;
+        width: 44px;
+        height: 44px;
+        justify-self: end;
+        align-self: center;
+    }
+    .apply-filter-button {
+        display: block;
+        width: 100%;
+        font-size: 1.2rem;
+        /*font-weight: 600;*/
+        margin-top: 8px;
+        padding: 8px 16px;
+        background: var(--blue-main);
+        border-radius: 0.375rem;
     }
 }
 .title-row {
