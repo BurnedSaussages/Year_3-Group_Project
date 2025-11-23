@@ -5,6 +5,10 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 First, run the development server:
 
 ```bash
+npm install react-email @react-email/components @react-email/render
+# or
+yarn add react-email @react-email/components @react-email/render
+npm install mariadb
 npm run dev
 # or
 yarn dev
