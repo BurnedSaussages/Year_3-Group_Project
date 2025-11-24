@@ -4,6 +4,7 @@ import SearchHeading from "@/components/games/searchHeading";
 import ResultsList from "@/components/games/resultsList";
 import {getGameOverviews} from "@/app/lib/data";
 import styles from "@/styles/games.module.css";
+import GamePageContent from "@/components/games/gamePageContent";
 
 /**
  * Games Page currently only displays the list of all games, but will eventually allow users to filter and search as well
@@ -18,14 +19,6 @@ export default async function Page({ searchParams, }: {
     const results = await getGameOverviews(disability);
     console.log(await searchParams);
     return (
-        <>
-            <div className={styles["games-page"]}>
-                <FilterBox disabilityFilter={disability!=null ? disability.toString() : undefined}/>
-                <div id="games-page-background" className={styles["flex-container"]}>
-                    <SearchHeading totalResults={results.length}/>
-                    <ResultsList results={results} />
-                </div>
-            </div>
-        </>
+        <GamePageContent results={results} disabilityFilter={disability?.toString()}/>
     );
 }
