@@ -131,6 +131,61 @@ export async function removeFavourite(userId: number, gameId: number) {
     }
 }  
 
+export async function deleteItem(id: number, type: string) {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+            if (type === "categories") {
+        await conn.query("DELETE FROM categories WHERE category_id = ?", [id]);
+        } else if (type === "tags") {
+            await conn.query("DELETE FROM tags WHERE tag_id = ?", [id]);
+        }
+        return true;
+    } catch (err) {
+        console.error(err);
+        return false;
+    } finally {
+        if (conn) conn.release();
+    }
+}
+  
+export async function updateItem(id: number, name: string, type: string) {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        if (type === "categories") {
+            await conn.query("UPDATE categories SET name = ? WHERE category_id = ?", [name, id]);
+        } else if (type === "tags") {
+            await conn.query("UPDATE tags SET name = ? WHERE tag_id = ?", [name, id]);
+        }
+        return true;
+    } catch (err) {
+        console.error(err);
+        return false;
+    } finally {
+        if (conn) conn.release();
+    }
+}
+  
+export async function createItem(name: string, type: string) {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        if (type === "categories") {
+        const result = await conn.query<{ insertId: number }>("INSERT INTO categories (name, date_created) VALUES (?, NOW())", [name]);
+        return { category_id: result.insertId, name, date_created: new Date().toISOString() };
+        } else if (type === "tags") {
+        const result = await conn.query<{ insertId: number }>("INSERT INTO tags (name, date_created) VALUES (?, NOW())", [name]);
+        return { tag_id: result.insertId, name, date_created: new Date().toISOString() };
+        }
+    } catch (err) {
+        console.error(err);
+        return null;
+    } finally {
+        if (conn) conn.release();
+    }
+}
+  
 export default pool;
 
 // getGameOverviews().then(() => {
