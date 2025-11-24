@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
+import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 import styles from "@/styles/admin-management.module.css";
 
 export type AdminItem = {
   name: string;
   date_created: string;
-  [key: string]: any; // tag_id / category_id etc.
+  [key: string]: any;
 };
 
 type Props = {
@@ -23,12 +24,78 @@ export default function ManageAdmin({ title, idKey, items: initialItems, type }:
   const [newName, setNewName] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
+  const modalRef = useRef<HTMLDivElement>(null);
+
   const filteredItems = useMemo(() =>
     items
       .filter(i => i.name.toLowerCase().includes(searchQuery.toLowerCase()))
       .sort((a, b) => a.name.localeCompare(b.name)),
     [items, searchQuery]
   );
+  
+  const commands: any[] = [
+    { command: ["search *", "search for *"], callback: (query: string) => { if (!showAddModal && !editing) setSearchQuery(query); } },
+    { command: ["add", "create"], callback: () => { if (showAddModal) addItem(); else setShowAddModal(true); } },
+    { command: ["cancel"], callback: () => { if (showAddModal) setShowAddModal(false); else if (editing) setEditing(null); } },
+    { command: ["name *"], callback: (text: string) => { if (showAddModal) setNewName(text); } },
+    { command: ["save"], callback: () => { if (editing) saveEdit(); } },
+    { command: ["delete"], callback: () => { if (editing) deleteCurrent(); } },
+    { command: ["edit name *", "rename *", "type *"], callback: (text: string) => { if (editing) setNewName(text); } },
+    ...items.map(item => ({ command: [`click ${item.name.toLowerCase()}`, `edit ${item.name.toLowerCase()}`], callback: () => { setEditing(item); setNewName(item.name); } }))
+  ];
+
+  const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
+  
+  useEffect(() => {
+    if (browserSupportsSpeechRecognition) {
+      SpeechRecognition.startListening({ continuous: true });
+    }
+  }, [browserSupportsSpeechRecognition]);
+    
+  useEffect(() => {
+    if (!showAddModal && !editing) return;
+
+    const modal = modalRef.current;
+    if (!modal) return;
+
+    const focusableSelectors = [
+      'a[href]',
+      'button',
+      'textarea',
+      'input',
+      'select',
+      '[tabindex]:not([tabindex="-1"])'
+    ];
+    const focusableEls = Array.from(modal.querySelectorAll<HTMLElement>(focusableSelectors.join(',')));
+    const firstEl = focusableEls[0];
+    const lastEl = focusableEls[focusableEls.length - 1];
+
+    firstEl?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setEditing(null);
+        setShowAddModal(false);
+      }
+      if (e.key === "Tab") {
+        if (focusableEls.length === 0) return;
+        if (e.shiftKey) {
+          if (document.activeElement === firstEl) {
+            e.preventDefault();
+            lastEl.focus();
+          }
+        } else {
+          if (document.activeElement === lastEl) {
+            e.preventDefault();
+            firstEl.focus();
+          }
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [showAddModal, editing]);
 
   const saveEdit = async () => {
     if (!editing) return;
@@ -85,8 +152,18 @@ export default function ManageAdmin({ title, idKey, items: initialItems, type }:
           placeholder={`Search ${title.toLowerCase()}...`}
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
+          aria-label={`Search ${title}`}
         />
-        <button className={styles.addButton} onClick={() => { setShowAddModal(true); setNewName(""); }}>+</button>
+        <button
+          className={styles.addButton}
+          onClick={() => {
+            setShowAddModal(true);
+            setNewName("");
+          }}
+          aria-label={`Add new ${title}`}
+        >
+          +
+        </button>
       </div>
 
       <div className={styles.list}>
@@ -95,10 +172,19 @@ export default function ManageAdmin({ title, idKey, items: initialItems, type }:
           <div 
             key={item[idKey]} 
             className={styles.listItem} 
+            tabIndex={0}
+            role="button"
             onClick={() => {
               setEditing(item);
               setNewName(item.name);
             }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                setEditing(item);
+                setNewName(item.name);
+              }
+            }}
+            aria-label={`Edit ${item.name}`}
           >
             <div className={styles.itemName}>{item.name}</div>
             <div className={styles.itemDate}>{item.date_created}</div>
@@ -109,9 +195,20 @@ export default function ManageAdmin({ title, idKey, items: initialItems, type }:
       {/* Edit Modal */}
       {editing && (
         <div className={styles.modalOverlay}>
-          <div className={styles.modal}>
-            <h2>Edit</h2>
-            <input className={styles.input} value={newName} onChange={e => setNewName(e.target.value)} />
+          <div
+            className={styles.modal}
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-modal-title"
+          >
+            <h2 id="edit-modal-title">Edit</h2>
+            <input
+              className={styles.input}
+              value={newName}
+              onChange={e => setNewName(e.target.value)}
+              aria-label="Item name"
+            />
             <div className={styles.modalButtons}>
               <button className={styles.deleteButton} onClick={deleteCurrent}>Delete</button>
               <button className={styles.button} onClick={() => setEditing(null)}>Cancel</button>
@@ -124,9 +221,20 @@ export default function ManageAdmin({ title, idKey, items: initialItems, type }:
       {/* Add Modal */}
       {showAddModal && (
         <div className={styles.modalOverlay}>
-          <div className={styles.modal}>
-            <h2>Add</h2>
-            <input className={styles.input} value={newName} onChange={e => setNewName(e.target.value)} />
+          <div
+            className={styles.modal}
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="add-modal-title"
+          >
+            <h2 id="add-modal-title">Add</h2>
+            <input
+              className={styles.input}
+              value={newName}
+              onChange={e => setNewName(e.target.value)}
+              aria-label="Item name"
+            />
             <div className={styles.modalButtons}>
               <button className={styles.button} onClick={() => setShowAddModal(false)}>Cancel</button>
               <button className={styles.button} onClick={addItem}>Add</button>
