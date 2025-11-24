@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { deleteItem } from "@/app/lib/data";
 
-export async function DELETE(req: NextRequest, { params }: { params: { type: string; id: string } }) {
-  const { type, id } = params;
+export async function DELETE( req: NextRequest ) {
+  const { type, id } = await req.json();
 
   const numericId = parseInt(id, 10);
   if (isNaN(numericId)) return NextResponse.json({ success: false, error: "Invalid ID" }, { status: 400 });

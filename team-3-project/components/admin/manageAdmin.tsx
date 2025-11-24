@@ -13,7 +13,7 @@ type Props = {
   title: string;
   idKey: string;
   items: AdminItem[];
-  type: string; // "tags" | "categories"
+  type: string; 
 };
 
 export default function ManageAdmin({ title, idKey, items: initialItems, type }: Props) {
@@ -32,10 +32,10 @@ export default function ManageAdmin({ title, idKey, items: initialItems, type }:
 
   const saveEdit = async () => {
     if (!editing) return;
-    const res = await fetch(`/api/admin/${type}`, {
+    const res = await fetch(`/api/admin/edit`, { 
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: editing[idKey], name: newName }),
+      body: JSON.stringify({ type: type, id: editing[idKey], name: newName }),
     });
     const data = await res.json();
     if (data.success) {
@@ -49,7 +49,11 @@ export default function ManageAdmin({ title, idKey, items: initialItems, type }:
     const confirmed = confirm(`Delete "${editing.name}"?`);
     if (!confirmed) return;
 
-    const res = await fetch(`/api/admin/${type}/${editing[idKey]}`, { method: "DELETE" });
+    const res = await fetch(`/api/admin/delete`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type:type, id:editing[idKey] })
+    });
     const data = await res.json();
     if (data.success) {
       setItems(prev => prev.filter(i => i[idKey] !== editing[idKey]));
@@ -58,10 +62,10 @@ export default function ManageAdmin({ title, idKey, items: initialItems, type }:
   };
 
   const addItem = async () => {
-    const res = await fetch(`/api/admin/${type}`, {
+    const res = await fetch(`/api/admin/create`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: newName }),
+      body: JSON.stringify({ type:type, name: newName }),
     });
     const data = await res.json();
     if (data.success && data.item) {
@@ -82,7 +86,7 @@ export default function ManageAdmin({ title, idKey, items: initialItems, type }:
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
         />
-        <button className={styles.addButton} onClick={() => setShowAddModal(true)}>+</button>
+        <button className={styles.addButton} onClick={() => { setShowAddModal(true); setNewName(""); }}>+</button>
       </div>
 
       <div className={styles.list}>
