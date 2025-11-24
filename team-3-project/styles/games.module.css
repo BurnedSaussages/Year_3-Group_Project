@@ -3,6 +3,9 @@
     width: 100%;
     background: var(--background-secondary);
 }
+.dialog-background {
+    filter: none;
+}
 
 .heading-container {
     display: flex;
@@ -22,6 +25,7 @@
     align-self: end;
     margin-right: 32px;
     padding: 8px 16px;
+    font-weight: 600;
     background: var(--blue-main);
     border-radius: 0.375rem;
 }
@@ -45,8 +49,9 @@
     width: 100%;
 }
 
+.hidden-filters { display: none; }
+.shown-filters { display: block; }
 .filters-container {
-    display: block;
     background-color: var(--card-background);
     margin: 16px 0 16px 32px;
     padding: 16px;
@@ -247,13 +252,13 @@
         flex-direction: column;
     }
     .filters-container {
-        display: none;
-        position: absolute;
+        position: fixed;
         top: 80px;
         width: 85%;
-        /*height: 80%;*/
+        overflow: auto;
         border: 2px solid;
         border-color: var(--blue-main);
+        z-index: 1;
     }
     .filters-heading {
         font-size: 2rem;
@@ -280,11 +285,14 @@
         display: block;
         width: 100%;
         font-size: 1.2rem;
-        /*font-weight: 600;*/
+        font-weight: 600;
         margin-top: 8px;
         padding: 8px 16px;
         background: var(--blue-main);
         border-radius: 0.375rem;
+    }
+    .dialog-background {
+        filter: blur(var(--blur-xs));
     }
 }
 .title-row {

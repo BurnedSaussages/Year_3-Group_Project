@@ -1,28 +1,27 @@
 "use client";
 
+import {useEffect, useState} from "react";
 import { useRouter } from "next/navigation";
 import Form from "next/form";
 import Checkbox from "@/components/games/checkbox";
-import styles from "@/styles/games.module.css";
-import {useEffect, useState} from "react";
 import CloseIcon from "@/components/icons/closeIcon";
-import {showHideFilters} from "@/components/games/searchHeading";
+import styles from "@/styles/games.module.css";
 
 const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
 
-interface FilterBoxProps { className?: string; disabilityFilter?: string; }
-export default function FilterBox({className="desktop",disabilityFilter}: FilterBoxProps) {
+interface FilterBoxProps { disabilityFilter?: string; }
+export default function FilterBox({disabilityFilter}: FilterBoxProps) {
     const router = useRouter();
     // https://www.geeksforgeeks.org/reactjs/react-onresize-event/
-    const [filtersVisible, setFiltersVisible] = useState("block");
+    const [filtersType, setFiltersType] = useState("main-filters");
     useEffect(() => {
         // https://developer.mozilla.org/en-US/docs/Web/API/Window/matchMedia
         const mediaQueryList = window.matchMedia("(width >= 768px)");
         function handleResize(mql: any) {
             if (mql.matches) {
-                setFiltersVisible("block");
+                showHideFilters("show")
             } else {
-                setFiltersVisible("none");
+                showHideFilters("hide");
             }
         }
         handleResize(mediaQueryList);
@@ -36,12 +35,11 @@ export default function FilterBox({className="desktop",disabilityFilter}: Filter
         console.log(query);
         router.push(`/games?query=&disability=${query}`);
     }
-    const style: string = className==="mobile" ? "mobile_filters" : "filters-container";
     return (
-        <Form id="filter-box" action={applyFilters} className={`${styles[style]}`} style={{ display: filtersVisible }}>
+        <Form id="filter-box" action={applyFilters} className={`${styles["filters-container"]} ${styles["shown-filters"]}`}>
             <div className={styles["flex-row-container"]}>
                 <h2 className={styles["filters-heading"]}>Search Filters</h2>
-                <button onClick={() => showHideFilters("none")}><CloseIcon className={styles["close-filter-icon"]} color="var(--blue-main)"/></button>
+                <button onClick={() => showHideFilters("hide")}><CloseIcon className={styles["close-filter-icon"]} color="var(--blue-main)"/></button>
             </div>
             <div className={styles["filters-content"]}>
                 <p className={styles["filters-title"]}>Disability Category</p>
@@ -53,7 +51,7 @@ export default function FilterBox({className="desktop",disabilityFilter}: Filter
                     ))}
                 </ul>
             </div>
-            <button onClick={() => showHideFilters("none")} className={styles["apply-filter-button"]}>Apply Filters</button>
+            <button onClick={() => showHideFilters("hide")} className={styles["apply-filter-button"]}>Apply Filters</button>
         </Form>
     );
 }
@@ -77,4 +75,19 @@ function toSentenceCase(words: string): string {
     let x = words.slice(0, 1).toUpperCase();
     let y = words.slice(1).toLowerCase();
     return x+y;
+}
+
+export function showHideFilters(showHide?: string) {
+    const filterBox = document.getElementById("filter-box");
+    const pageBackground = document.getElementById("games-page-background");
+    if (showHide=="hide") {
+        filterBox?.classList.replace(styles["shown-filters"], styles["hidden-filters"]);
+        pageBackground?.classList.remove(styles["dialog-background"]);
+    } else if (showHide=="show") {
+        filterBox?.classList.replace(styles["hidden-filters"], styles["shown-filters"]);
+        pageBackground?.classList.add(styles["dialog-background"]);
+    } else if (filterBox?.classList.contains(styles["hidden-filters"])) {
+        filterBox?.classList.replace(styles["hidden-filters"], styles["shown-filters"]);
+        pageBackground?.classList.add(styles["dialog-background"]);
+    }
 }

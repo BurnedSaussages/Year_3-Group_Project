@@ -1,9 +1,9 @@
+import React from "react";
 import FilterBox from "@/components/games/filterBox";
+import SearchHeading from "@/components/games/searchHeading";
 import ResultsList from "@/components/games/resultsList";
 import {getGameOverviews} from "@/app/lib/data";
 import styles from "@/styles/games.module.css";
-import React from "react";
-import SearchHeading from "@/components/games/searchHeading";
 
 /**
  * Games Page currently only displays the list of all games, but will eventually allow users to filter and search as well
@@ -21,7 +21,7 @@ export default async function Page({ searchParams, }: {
         <>
             <div className={styles["games-page"]}>
                 <FilterBox disabilityFilter={disability!=null ? disability.toString() : undefined}/>
-                <div className={styles["flex-container"]}>
+                <div id="games-page-background" className={styles["flex-container"]}>
                     <SearchHeading totalResults={results.length}/>
                     <ResultsList results={results} />
                 </div>

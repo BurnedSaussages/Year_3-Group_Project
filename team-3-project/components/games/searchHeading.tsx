@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import {showHideFilters} from "@/components/games/filterBox";
 import styles from "@/styles/games.module.css";
 
 interface SearchHeadingProps { totalResults: number; }
@@ -14,12 +15,3 @@ const SearchHeading: React.FC<SearchHeadingProps> = ({ totalResults }) => {
     );
 }
 export default SearchHeading;
-
-export function showHideFilters(newDisplay?: string) {
-    const x = document.getElementById("filter-box");
-    const display = x?.style.display;
-    x?.style.setProperty("display",
-        newDisplay!=undefined ? newDisplay : display=="block" ? "none" : "block"
-    );
-    console.log(x?.style);
-}
