@@ -9,6 +9,7 @@
  * - User ratings (overall and by accessibility category)
  * - Full game description
  * - Accessibility details (tags)
+ * - Game reviews
  *
  * Data is fetched from the MariaDB database via API route.
  */
@@ -142,8 +143,10 @@ export default function Page() {
     return (
         <main className={styles.main}>
             <div className={styles.container}>
-                {/* Game Info and Ratings Sections */}
+
                 <div className={styles.topSection}>
+
+                    {/* Game Info Section */}
                     <GameInfo
                         title={gameData.title}
                         thumbnail={gameData.thumbnail}
@@ -158,6 +161,7 @@ export default function Page() {
                         cognitiveAccessible={gameData.cognitive_accessible}
                     />
 
+                    {/* Ratings Section */}
                     <Ratings
                         visionRating={gameData.vision_rating}
                         hearingRating={gameData.hearing_rating}
