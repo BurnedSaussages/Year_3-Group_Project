@@ -57,6 +57,10 @@ interface GameData {
     tags: string[];
 }
 
+interface PageProps {
+    isAdmin: string;
+}
+
 /**
  * Game Detail Page Component
  *
@@ -65,7 +69,8 @@ interface GameData {
  *
  * @returns the game details page with all game information
  */
-export default function Page() {
+export default function Page({ isAdmin = "" }: PageProps) {
+    console.log(`is admin = ${isAdmin}`)
     const params = useParams();
     const gameId = params?.game_id as string;
 
@@ -142,6 +147,17 @@ export default function Page() {
         <main className={styles.main}>
             <div className={styles.container}>
                 {/* Top Section - Game Info and Ratings Side by Side */}
+                {isAdmin == "/admin" && (
+                    <div className={styles.adminActions}>
+                        <a
+                            href={`/admin/games/${gameId}/edit`}
+                            className={styles.editButton}
+                            aria-label="Edit this game"
+                        >
+                            Edit Game
+                        </a>
+                    </div>
+                )}
                 <div className={styles.topSection}>
                     <GameInfo
                         title={gameData.title}

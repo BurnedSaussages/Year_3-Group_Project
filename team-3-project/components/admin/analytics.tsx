@@ -46,17 +46,16 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
     const currentIndex = views.indexOf(view);
     const prevIndex = (currentIndex - 1 + views.length) % views.length;
     setView(views[prevIndex]);
-    setFilter(null); // NEW reset filter
+    setFilter(null);
   };
 
   const handleNext = () => {
     const currentIndex = views.indexOf(view);
     const nextIndex = (currentIndex + 1) % views.length;
     setView(views[nextIndex]);
-    setFilter(null); // NEW reset filter
+    setFilter(null);
   };
 
-  // NEW — accessibility filter function
   const filterByAccessibility = (game: GameOverview): boolean => {
     if (!filter) return true;
     switch (filter) {
@@ -69,10 +68,9 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
     }
   };
   
-  // --- MOST LIKED GAMES ---
   const mostLikedGames = useMemo(() => {
     return [...games]
-      .filter(filterByAccessibility) // NEW
+      .filter(filterByAccessibility)
       .sort((a, b) => {
         const likesA = reviews.filter(r => r.game_id === a.game_id).reduce((sum, r) => sum + r.likes, 0);
         const likesB = reviews.filter(r => r.game_id === b.game_id).reduce((sum, r) => sum + r.likes, 0);
@@ -86,7 +84,6 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
       }));
   }, [games, reviews, filter]);
 
-  // --- MOST REPORTED GAMES ---
   const mostReportedGames = useMemo(() => {
     const reportCounts: { [id: number]: number } = {};
     gameReports.forEach(r => {
@@ -96,7 +93,7 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
     return Object.entries(reportCounts)
       .map(([id, count]) => {
         const game = games.find(g => g.game_id === Number(id));
-        if (!game || !filterByAccessibility(game)) return null; // NEW FILTER
+        if (!game || !filterByAccessibility(game)) return null;
         return { label: game.title, value: count, id: game.game_id };
       })
       .filter(Boolean)
@@ -104,7 +101,6 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
       .slice(0, 10);
   }, [gameReports, games, filter]);
 
-  // --- MOST REPORTED USERS ---
   const mostReportedUsers = useMemo(() => {
     const userCounts: { [id: number]: number } = {};
     gameReports.forEach(r => userCounts[r.user_id] = (userCounts[r.user_id] || 0) + 1);
@@ -125,7 +121,6 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
     return [];
   }, [view, mostLikedGames, mostReportedGames, mostReportedUsers]);
 
-  // NEW — Button handler
   const handleFilterClick = (type: AccessibilityFilter) => {
     setFilter(prev => (prev === type ? null : type));
   };
@@ -133,7 +128,6 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
   return (
     <div className={styles.card}>
 
-      {/* HEADER WITH ARROWS */}
       <div className={styles.header}>
         <button onClick={handlePrev} className={styles.arrowButton}>
           <ArrowLeft className="w-5 h-5 text-white"/>
@@ -144,54 +138,40 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
         </button>
       </div>
 
-      {/* NEW — FILTER BUTTONS (ONLY FOR GAME VIEWS) */}
       {(view === "mostLikedGames" || view === "mostReportedGames") && (
         <div className={styles["filter-buttons"]}>
-
           <button
             className={`${styles["filter-btn"]} ${styles["filter-btn-visual"]} ${filter === "Visual" ? styles.active : ""}`}
-            onClick={() => handleFilterClick("Visual")}
-          >
+            onClick={() => handleFilterClick("Visual")}>
             <div className={styles["filter-icon"]}><EyeIcon color="var(--visual-text)"/></div>
             Visual
           </button>
-
           <button
             className={`${styles["filter-btn"]} ${styles["filter-btn-hearing"]} ${filter === "Hearing" ? styles.active : ""}`}
-            onClick={() => handleFilterClick("Hearing")}
-          >
+            onClick={() => handleFilterClick("Hearing")}>
             <div className={styles["filter-icon"]}><EarIcon color="var(--hearing-text)"/></div>
             Hearing
           </button>
-
           <button
             className={`${styles["filter-btn"]} ${styles["filter-btn-mobility"]} ${filter === "Mobility" ? styles.active : ""}`}
-            onClick={() => handleFilterClick("Mobility")}
-          >
+            onClick={() => handleFilterClick("Mobility")}>
             <div className={styles["filter-icon"]}><HandIcon color="var(--mobility-text)"/></div>
             Mobility
           </button>
-
           <button
             className={`${styles["filter-btn"]} ${styles["filter-btn-cognitive"]} ${filter === "Cognitive" ? styles.active : ""}`}
-            onClick={() => handleFilterClick("Cognitive")}
-          >
+            onClick={() => handleFilterClick("Cognitive")}>
             <div className={styles["filter-icon"]}><BrainIcon color="var(--cognitive-text)"/></div>
             Cognitive
           </button>
-
           <button
             className={`${styles["filter-btn"]} ${styles["filter-btn-speech"]} ${filter === "Speech" ? styles.active : ""}`}
-            onClick={() => handleFilterClick("Speech")}
-          >
+            onClick={() => handleFilterClick("Speech")}>
             <div className={styles["filter-icon"]}><SpeechIcon color="var(--speech-text)"/></div>
             Speech
           </button>
-
         </div>
       )}
-
-      {/* CHART */}
       <ResponsiveContainer width="100%" height={400}>
         <BarChart data={chartData} margin={{ top: 20, right: 30, left: 0, bottom: 20 }}>
           <defs>
@@ -207,8 +187,7 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
             contentStyle={{ backgroundColor: "var(--background)", boxShadow: "none", borderRadius: 8, padding: "8px 12px" }}
             labelStyle={{ color: "var(--text-secondary)", fontSize: 14 }}
             itemStyle={{ color: "var(--text-primary)", fontSize: 14 }}
-          />
-          
+          />  
           <Bar 
             dataKey="value"
             fill="url(#barGradient)"
