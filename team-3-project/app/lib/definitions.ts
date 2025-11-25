@@ -35,11 +35,11 @@ export type GameReports = {
     game_id: number,
     user_id: number,
     date_reported: number,
-    reson: string,
+    reason: string,
     status: string,
 }
 
-export type ReviewReports = {
+export type ReplyReports = {
     reported_reply_id: number,
     reply_id: number,
     user_id: number,
@@ -47,7 +47,7 @@ export type ReviewReports = {
     status: string,
 }
 
-export type ReplyReports = {
+export type ReviewReports = {
     reported_review_id: number,
     review_id: number,
     user_id: number,
@@ -62,4 +62,27 @@ export type User = {
     password: string;
     role: string;
     profile_picture: string;
+}
+
+export type Review = {
+    review_id: number;
+    game_id: number;
+    user_id: number;
+    date_created: string;
+    cognitive_rating: number | null;
+    hearing_rating: number | null;
+    motor_rating: number | null;
+    speech_rating: number | null;
+    vision_rating: number | null;
+    review_text: string | null;
+    likes: number;
+}
+
+export type ReviewReply = {
+    review_reply_id: number;
+    review_id: number;
+    user_id: number;
+    date_created: string;
+    review_text: string;
+    likes: number;
 }

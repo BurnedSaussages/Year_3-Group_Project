@@ -1,7 +1,7 @@
 // https://mariadb.com/docs/connectors/mariadb-connector-nodejs/getting-started-with-the-node-js-connector
 
 import mariadb from 'mariadb';
-import { Categories, GameOverview, GameReports, ReplyReports, ReviewReports, Tag, User } from './definitions';
+import { Categories, GameOverview, GameReports, ReplyReports, Review, ReviewReply, ReviewReports, Tag, User } from './definitions';
 
 const pool = mariadb.createPool({
     host: process.env.DB_HOST,
@@ -197,6 +197,139 @@ export async function createItem(name: string, type: string) {
         if (conn) conn.release();
     }
 }
+  
+export async function getReviews(): Promise<Review[]> {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<Array<Review>>("SELECT UNIQUE * FROM reviews");
+        conn.end();
+        return rows;
+    } catch (err) {
+        if (conn) conn.end();
+        throw err;
+    }
+}
+
+export async function getReviewById(reviewId: number): Promise<Review | null> {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<Array<Review>>("SELECT UNIQUE * FROM reviews WHERE review_id = ?", [reviewId]);
+        conn.end();
+        return rows[0] || null;
+    } catch (err) {
+        if (conn) conn.end();
+        throw err;
+    }
+}
+
+export async function getReviewReplies(): Promise<ReviewReply[]> {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<Array<ReviewReply>>("SELECT UNIQUE * FROM review_replies");
+        conn.end();
+        return rows;
+    } catch (err) {
+        if (conn) conn.end();
+        throw err;
+    }
+}
+
+export async function getRepliesByReviewId(reviewId: number): Promise<ReviewReply[]> {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<Array<ReviewReply>>("SELECT UNIQUE * FROM review_replies where review_id = ?", [reviewId]);
+        conn.end();
+        return rows;
+    } catch (err) {
+        if (conn) conn.end();
+        throw err;
+    }
+}
+
+export async function getRepliesByReplyId(replyId: number): Promise<ReviewReply[]> {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<Array<ReviewReply>>("SELECT UNIQUE * FROM review_replies where review_reply_id = ?", [replyId]);
+        conn.end();
+        return rows;
+    } catch (err) {
+        if (conn) conn.end();
+        throw err;
+    }
+}
+
+export async function updateReportStatus(
+    type: "game" | "review" | "reply",
+    id: number,
+    status: "DISMISSED" | "REMOVED"
+  ) {
+    let conn;
+    try {
+      conn = await pool.getConnection();
+      let table: string;
+      let idColumn: string;
+    
+      switch (type) {
+        case "game":
+          table = "reported_games";
+          idColumn = "reported_game_id";
+          break;
+        case "review":
+          table = "reported_reviews";
+          idColumn = "reported_review_id";
+          break;
+        case "reply":
+          table = "reported_reply";
+          idColumn = "reported_reply_id";
+          break;
+      }
+      await conn.query(`UPDATE ${table} SET status = ? WHERE ${idColumn} = ?`, [
+        status,
+        id,
+      ]);
+  
+      return true;
+    } catch (err) {
+      console.error(err);
+      return false;
+    } finally {
+      if (conn) conn.release();
+    }
+  }
+  
+export async function removeItemByType(
+    type: "game" | "review" | "reply",
+    id: number
+  ) {
+    let conn;
+    try {
+      conn = await pool.getConnection();
+      switch (type) {
+        case "game":
+          await conn.query("DELETE FROM games WHERE game_id = ?", [id]);
+          break;
+        case "review":
+          await conn.query("DELETE FROM reviews WHERE review_id = ?", [id]);
+          break;
+        case "reply":
+          await conn.query("DELETE FROM review_replies WHERE review_reply_id = ?", [
+            id,
+          ]);
+          break;
+      }
+      return true;
+    } catch (err) {
+      console.error(err);
+      return false;
+    } finally {
+      if (conn) conn.release();
+    }
+  }
   
 export default pool;
 

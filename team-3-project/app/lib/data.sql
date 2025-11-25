@@ -203,9 +203,26 @@ INSERT INTO reviews (game_id, user_id, date_created, cognitive_rating, hearing_r
 (29, 7, NOW(), 1, 1, 1, 1, 1, 'Excellent game to improve concentration!', 2),
 (29, 8, NOW(), 1, 1, 1, 1, 1, 'Challenging and engaging.', 1);
 
+INSERT INTO review_replies (review_id, user_id, review_text, likes) VALUES
+(0, 1, 'Thanks for the detailed review! Glad you enjoyed the audio cues.', 2),
+(0, 2, 'I agree, the haptic feedback really helps with navigation!', 1),
+(1, 3, 'This collection is really fun for beginners.', 0),
+(2, 5, 'Yes, controls take some practice but it is worth it!', 3),
+(3, 6, 'Planning moves is so much easier with the audio cues!', 2),
+(4, 1, 'Glad you enjoyed the puzzles!', 1),
+(5, 7, 'The haptic feedback is a game-changer for accessibility.', 2),
+(6, 4, 'Great driving experience, especially for visually impaired players.', 1),
+(7, 3, 'Strategy planning feels intuitive with audio enhancements.', 0),
+(8, 5, 'Sign language support is excellent, really improves accessibility.', 3),
+(9, 6, 'Sports gameplay is fun and inclusive with vibration feedback.', 2),
+(10, 9, 'Cooking challenges are well-designed and easy to follow.', 1),
+(11, 1, 'Cognitive challenges are engaging and help improve focus.', 2),
+(12, 4, 'Simple puzzles, perfect for quick sessions.', 0),
+(13, 7, 'Voice control works well, adds an extra layer of accessibility.', 2),
+(14, 8, 'Eye-tracking takes some practice but is very responsive.', 1);
 
 INSERT INTO favourites (game_id, user_id, date_added) VALUES
-(0, 1, NOW()),
+(1, 1, NOW()),
 (2, 1, NOW()),
 (5, 1, NOW()),
 (7, 1, NOW()),
@@ -253,29 +270,29 @@ INSERT INTO favourites (game_id, user_id, date_added) VALUES
 
 INSERT INTO reported_reviews (review_id, user_id, date_reported, status) VALUES
 (0, 2, NOW(), 'PENDING'),
-(5, 3, NOW(), 'DISMISSED'),
-(10, 1, NOW(), 'DISMISSED'),
+(5, 3, NOW(), 'PENDING'),
+(10, 1, NOW(), 'PENDING'),
 (15, 4, NOW(), 'PENDING'),
-(20, 6, NOW(), 'DISMISSED'),
+(20, 6, NOW(), 'PENDING'),
 (25, 7, NOW(), 'PENDING');
 
 
 INSERT INTO reported_reply (reply_id, user_id, date_reported, status) VALUES
 (0, 3, NOW(), 'PENDING'),
-(4, 2, NOW(), 'DISMISSED'),
-(7, 5, NOW(), 'DISMISSED'),
+(4, 2, NOW(), 'PENDING'),
+(7, 5, NOW(), 'PENDING'),
 (10, 1, NOW(), 'PENDING'),
-(14, 6, NOW(), 'DISMISSED'),
-(18, 7, NOW(), 'PENDING');
+(12, 6, NOW(), 'PENDING'),
+(14, 7, NOW(), 'PENDING');
 
 
 INSERT INTO reported_games (game_id, user_id, date_reported, reason, status) VALUES
-(0, 2, NOW(), 'Contains inappropriate language', 'PENDING'),
-(2, 5, NOW(), 'Glitches make it unplayable', 'UPDATED'),
+(1, 2, NOW(), 'Contains inappropriate language', 'PENDING'),
+(2, 5, NOW(), 'Glitches make it unplayable', 'PENDING'),
 (5, 1, NOW(), 'Accessibility features not working properly', 'PENDING'),
-(8, 3, NOW(), 'Inaccurate game description', 'DISMISSED'),
+(8, 3, NOW(), 'Inaccurate game description', 'PENDING'),
 (10, 4, NOW(), 'Too many ads', 'PENDING'),
-(13, 6, NOW(), 'Bug in tutorial level', 'UPDATED');
+(13, 6, NOW(), 'Bug in tutorial level', 'PENDING');
 
 
 INSERT INTO categories (name) VALUES

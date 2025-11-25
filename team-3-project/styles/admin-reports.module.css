@@ -1,4 +1,12 @@
 /* admin-reports.module.css */
+body, html {
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: sans-serif;
+  min-height: 100vh;
+}
 
 .container {
   padding: 16px;

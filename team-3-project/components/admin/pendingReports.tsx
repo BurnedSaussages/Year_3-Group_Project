@@ -1,7 +1,17 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { GameReports, ReviewReports, ReplyReports, User, GameOverview } from "@/app/lib/definitions";
-import styles from '@/styles/admin-reports.module.css'
+import {
+  GameReports,
+  ReviewReports,
+  ReplyReports,
+  User,
+  GameOverview,
+  ReviewReply,
+  Review,
+} from "@/app/lib/definitions";
+import styles from "@/styles/admin-reports.module.css";
+import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
+import Fuse from "fuse.js";
 
 type Props = {
   pendingGameReports: GameReports[];
@@ -9,22 +19,22 @@ type Props = {
   pendingReplyReports: ReplyReports[];
   users: User[];
   games: GameOverview[];
+  replies: ReviewReply[];
+  reviews: Review[];
 };
 
 // Type guards
-function isReviewReport(report: ReviewReports | ReplyReports): report is ReviewReports {
-  return (report as ReviewReports).reply_id !== undefined;
-}
-
 function isReplyReport(report: ReviewReports | ReplyReports): report is ReplyReports {
-  return (report as ReplyReports).review_id !== undefined;
+  return (report as ReplyReports).reply_id !== undefined;
 }
 
-type ModalData = {
-  type: "game" | "user";
-  report: GameReports | ReviewReports | ReplyReports;
-  extra?: any;
-} | null;
+function isReviewReport(report: ReviewReports | ReplyReports): report is ReviewReports {
+  return (report as ReviewReports).review_id !== undefined;
+}
+
+type ModalData =
+  | { type: "game"; report: GameReports }
+  | { type: "user"; report: ReviewReports | ReplyReports };
 
 export default function PendingReports({
   pendingGameReports,
@@ -32,13 +42,68 @@ export default function PendingReports({
   pendingReplyReports,
   users,
   games,
+  reviews,
+  replies,
 }: Props) {
   const [showGames, setShowGames] = useState(true);
   const [showUsers, setShowUsers] = useState(true);
-  const [modal, setModal] = useState<ModalData>(null);
+  const [modal, setModal] = useState<ModalData | null>(null);
+  const gameListRef = useRef<HTMLDivElement>(null);
+  const userListRef = useRef<HTMLDivElement>(null);  
+  const [gameReports, setGameReports] = useState(pendingGameReports);
+  const [reviewReports, setReviewReports] = useState(pendingReviewReports);
+  const [replyReports, setReplyReports] = useState(pendingReplyReports);
+
   const modalRef = useRef<HTMLDivElement>(null);
 
-  // Focus trap
+  const userFuse = new Fuse(users, { keys: ["username"], threshold: 0.4 });
+
+  const commands: any[] = [
+    { 
+      command: ["open *"], 
+      callback: (itemName: string) => { 
+        // First try games
+        const game = games.find(g => g.title.toLowerCase() === itemName.toLowerCase());
+        if (game) { 
+          const report = pendingGameReports.find(r => r.game_id === game.game_id); 
+          if (report) openModal("game", report); 
+          return; 
+        }
+  
+        // Fuzzy search users
+        const results = userFuse.search(itemName);
+        if (results.length > 0) {
+          const user = results[0].item;
+          const userReport = [...pendingReviewReports, ...pendingReplyReports].find(r => r.user_id === user.user_id);
+          if (userReport) openModal("user", userReport);
+        }
+      } 
+    },
+    { command: ["close"], callback: () => { closeModal(); } },
+    { command: ["dismiss", "dismissed"], callback: () => { handleDismiss(); } },
+    { command: ["remove"], callback: () => { handleRemove(); } },
+    { command: ["check game reports", "show game reports"], callback: () => { setShowGames(prev => !prev); } },
+    { command: ["check user reports", "show user reports"], callback: () => { setShowUsers(prev => !prev); } },
+  ];  
+
+  const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
+  
+  useEffect(() => {
+    if (browserSupportsSpeechRecognition) {
+      SpeechRecognition.startListening({ continuous: true });
+    }
+  }, [browserSupportsSpeechRecognition]);
+    
+
+  const focusFirstReport = (type: "game" | "user") => {
+    let container = type === "game" ? gameListRef.current : userListRef.current;
+    if (!container) return;
+  
+    const firstCard = container.querySelector<HTMLElement>("[role='button']");
+    if (firstCard) firstCard.focus();
+  };
+  
+  // Focus trap for modal
   useEffect(() => {
     if (!modal) return;
 
@@ -51,9 +116,10 @@ export default function PendingReports({
     const last = focusable[focusable.length - 1];
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setModal(null);
-      }
+      if (e.key === "Escape") { 
+        setModal(null)
+        focusFirstReport("user");
+      };
       if (e.key === "Tab") {
         if (document.activeElement === last && !e.shiftKey) {
           e.preventDefault();
@@ -70,27 +136,111 @@ export default function PendingReports({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [modal]);
 
-  // Handlers
   const openModal = (type: "game" | "user", report: GameReports | ReviewReports | ReplyReports) => {
-    setModal({ type, report });
+    setModal(type === "game" ? { type, report: report as GameReports } : { type, report: report as ReviewReports | ReplyReports });
   };
 
-  const closeModal = () => setModal(null);
-
-  const handleDismiss = () => {
-    console.log("Dismiss clicked", modal);
-    closeModal();
+  const closeModal = () => { 
+    setModal(null) 
+    focusFirstReport("user");
   };
 
-  const handleRemove = () => {
-    console.log("Remove clicked", modal);
-    closeModal();
+  const handleDismiss = async () => {
+    if (!modal) return;
+
+    let reportType: "game" | "review" | "reply";
+    let reportId: number;
+
+    if (modal.type === "game") {
+      reportType = "game";
+      reportId = (modal.report as GameReports).reported_game_id;
+    } else if (isReviewReport(modal.report)) {
+      reportType = "review";
+      reportId = (modal.report as ReviewReports).reported_review_id;
+    } else {
+      reportType = "reply";
+      reportId = (modal.report as ReplyReports).reported_reply_id;
+    }
+
+    try {
+      await fetch("/api/admin/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: reportType, id: reportId, status: "DISMISS" }),
+      });
+
+      if (reportType === "game") setGameReports(prev => prev.filter(r => r.reported_game_id !== reportId));
+      else if (reportType === "review") setReviewReports(prev => prev.filter(r => r.reported_review_id !== reportId));
+      else setReplyReports(prev => prev.filter(r => r.reported_reply_id !== reportId));
+
+      setModal(null);
+      if (reportType === "game") focusFirstReport("game");
+      else focusFirstReport("user");
+      } catch (err) {
+    console.error(err);
+  }
+};
+
+  const handleRemove = async () => {
+    if (!modal) return;
+
+    let reportType: "game" | "review" | "reply";
+    let reportId: number; // reported_*_id
+    let itemId: number;   // actual item id
+
+    if (modal.type === "game") {
+      reportType = "game";
+      reportId = (modal.report as GameReports).reported_game_id;
+      itemId = (modal.report as GameReports).game_id;
+    } else if (isReviewReport(modal.report)) {
+      reportType = "review";
+      reportId = (modal.report as ReviewReports).reported_review_id;
+      itemId = (modal.report as ReviewReports).review_id;
+    } else {
+      reportType = "reply";
+      reportId = (modal.report as ReplyReports).reported_reply_id;
+      itemId = (modal.report as ReplyReports).reply_id;
+    }
+
+    try {
+      await fetch("/api/admin/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: reportType, id: itemId, status: "REMOVE_ITEM" }),
+      });
+
+      await fetch("/api/admin/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: reportType, id: reportId, status: "REMOVE" }),
+      });
+
+      if (reportType === "game") setGameReports(prev => prev.filter(r => r.reported_game_id !== reportId));
+      else if (reportType === "review") setReviewReports(prev => prev.filter(r => r.reported_review_id !== reportId));
+      else setReplyReports(prev => prev.filter(r => r.reported_reply_id !== reportId));
+
+      setModal(null);
+      if (reportType === "game") focusFirstReport("game");
+      else focusFirstReport("user");
+      } catch (err) {
+      console.error(err);
+    }
   };
+
+  const getUserReportContent = (report: ReviewReports | ReplyReports) => {
+    if (isReviewReport(report)) {
+      const review = reviews.find(r => r.review_id === report.review_id);
+      return review?.review_text || "Content not found.";
+    } else {
+      const reply = replies.find(r => r.review_reply_id === report.reply_id);
+      return reply?.review_text || "Content not found.";
+    }
+  };
+
   return (
     <div className={styles.container}>
       <h1 className={styles.pageTitle}>Pending Reports</h1>
-  
-      {/* Checkboxes */}
+
       <div className={styles.reportFilters}>
         <label>
           <input type="checkbox" checked={showGames} onChange={() => setShowGames(!showGames)} />
@@ -101,25 +251,30 @@ export default function PendingReports({
           Show User Reports
         </label>
       </div>
-  
-      {/* Game Reports */}
+
       {showGames && (
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Game Reports</h2>
-          {pendingGameReports.length === 0 && <p className={styles.noResults}>No pending game reports.</p>}
-          <div className={styles.reportGrid}>
-            {pendingGameReports.map(report => {
+          {gameReports.length === 0 && <p className={styles.noResults}>No pending game reports.</p>}
+          <div className={styles.reportGrid} ref={gameListRef}>
+            {gameReports.map(report => {
               const game = games.find(g => g.game_id === report.game_id);
               if (!game) return null;
               return (
-                <div key={report.reported_game_id} className={styles.reportCard} onClick={() => openModal("game", report)}>
-                  <img src={`/${game.thumbnail}`} alt={game.title} className={styles.reportImage} />
+                <div
+                  key={report.reported_game_id}
+                  className={styles.reportCard}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Game report for ${game.title}. Reason: ${report.reason}. Click to open details.`}
+                  onClick={() => openModal("game", report)}
+                  onKeyDown={(e) => { if(e.key === "Enter") openModal("game", report) }}
+                >
+                  <img src={`/${game.thumbnail}`} alt={`${game.title} thumbnail`} className={styles.reportImage} />
                   <div className={styles.reportInfo}>
                     <p className={styles.title}>{game.title}</p>
-                    <p className={styles.reason}>Reported reason: {report.reson}</p>
-                    <p className={styles.date}>
-                      Date reported: {new Date(report.date_reported).toLocaleDateString("en-GB")}
-                    </p>
+                    <p className={styles.reason}>Reported reason: {report.reason}</p>
+                    <p className={styles.date}>{new Date(report.date_reported).toLocaleDateString("en-GB")}</p>
                   </div>
                 </div>
               );
@@ -127,31 +282,31 @@ export default function PendingReports({
           </div>
         </section>
       )}
-  
-      {/* User Reports */}
+
       {showUsers && (
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>User Reports</h2>
-          {pendingReviewReports.length + pendingReplyReports.length === 0 && <p className={styles.noResults}>No pending user reports.</p>}
-          <div className={styles.reportGrid}>
-            {[...pendingReviewReports, ...pendingReplyReports].map(report => {
+          {reviewReports.length + replyReports.length === 0 && <p className={styles.noResults}>No pending user reports.</p>}
+          <div className={styles.reportGrid} ref={userListRef}>
+            {[...reviewReports, ...replyReports].map(report => {
               const user = users.find(u => u.user_id === report.user_id);
               if (!user) return null;
-  
-              let reportType: string;
-              let reportId: number;
-  
-              if (isReviewReport(report)) {
-                reportType = "reply";
-                reportId = report.reply_id;
-              } else if (isReplyReport(report)) {
-                reportType = "review";
-                reportId = report.review_id;
-              } else return null;
-  
+
+              const reportType = isReviewReport(report) ? "review" : "reply";
+              const reportId = isReviewReport(report) ? report.reported_review_id : report.reported_reply_id;
+              const contentPreview = getUserReportContent(report);
+
               return (
-                <div key={`${user.user_id}-${reportId}`} className={styles.reportCard} onClick={() => openModal("user", report)}>
-                  <img src={`/${user.profile_picture || "default.png"}`} alt={user.username} className={styles.userImage} />
+                <div
+                  key={`${reportType}-${user.user_id}-${reportId}`}
+                  className={styles.reportCard}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`User report from ${user.username}. Reported ${reportType}: ${contentPreview}. Click to open details.`}
+                  onClick={() => openModal("user", report)}
+                  onKeyDown={(e) => { if(e.key === "Enter") openModal("user", report) }}
+                >
+                  <img src={`/${user.profile_picture || "default.png"}`} alt={`${user.username} profile picture`} className={styles.userImage} />
                   <div className={styles.reportInfo}>
                     <p className={styles.title}>{user.username}</p>
                     <p className={styles.reason}>Reported {reportType}</p>
@@ -163,25 +318,44 @@ export default function PendingReports({
           </div>
         </section>
       )}
-  
-      {/* Modal */}
+
       {modal && (
         <div className={styles.modalOverlay}>
-          <div className={styles.modal} ref={modalRef} role="dialog" aria-modal="true">
-            <h3 className={styles.modalTitle}>{modal.type === "game" ? "Game Report" : "User Report"}</h3>
-  
-            {modal.type === "game" && "reson" in modal.report && (
-              <p className={styles.modalText}><strong>Reason:</strong> {modal.report.reson}</p>
-            )}
-  
+          <div
+            className={styles.modal}
+            ref={modalRef}
+          >
+            <h3 id="modal-title" className={styles.modalTitle}>
+              {modal.type === "game" ? "Game Report" : "User Report"}
+            </h3>
+
+            <div id="modal-description">
+              {modal.type === "game" && "reason" in modal.report && (
+                <p tabIndex={0} className={styles.modalText}>
+                  <strong>Reason:</strong> {modal.report.reason}
+                </p>
+              )}
+              {modal.type === "user" && (
+                <p tabIndex={0} className={styles.modalText}>
+                  <strong>Reported Content:</strong> {getUserReportContent(modal.report)}
+                </p>
+              )}
+            </div>
+
             <div className={styles.modalButtons}>
-              <button className={styles.cancelButton} onClick={closeModal}>Cancel</button>
-              <button className={styles.dismissButton} onClick={handleDismiss}>Dismiss</button>
-              <button className={styles.removeButton} onClick={handleRemove}>Remove</button>
+              <button className={styles.cancelButton} onClick={closeModal} aria-label="Cancel and close modal">
+                Cancel
+              </button>
+              <button className={styles.dismissButton} onClick={handleDismiss} aria-label="Dismiss this report">
+                Dismiss
+              </button>
+              <button className={styles.removeButton} onClick={handleRemove} aria-label="Remove the reported item and mark report as removed">
+                Remove
+              </button>
             </div>
           </div>
         </div>
       )}
     </div>
-  );  
+  );
 }
