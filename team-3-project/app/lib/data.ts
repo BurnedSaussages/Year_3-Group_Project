@@ -1,7 +1,7 @@
 // https://mariadb.com/docs/connectors/mariadb-connector-nodejs/getting-started-with-the-node-js-connector
 
 import mariadb from 'mariadb';
-import { Categories, GameOverview, GameReports, ReplyReports, ReviewReports, Tag } from './definitions';
+import { Categories, GameOverview, GameReports, ReplyReports, ReviewReports, Tag, User } from './definitions';
 
 const pool = mariadb.createPool({
     host: process.env.DB_HOST,
@@ -26,6 +26,18 @@ export async function getGameOverviews() {
         conn = await pool.getConnection();
         const rows = await conn.query<Array<GameOverview>>("SELECT UNIQUE * FROM game_overviews");
         // console.log(rows);
+        conn.end();
+        return rows;
+    } catch (err) {
+        throw err;
+    }
+}
+
+export async function getUsers() {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<Array<User>>("SELECT UNIQUE * FROM users");
         conn.end();
         return rows;
     } catch (err) {

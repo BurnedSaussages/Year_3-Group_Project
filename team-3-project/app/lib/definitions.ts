@@ -54,3 +54,12 @@ export type ReplyReports = {
     date_reported: number,
     status: string,
 }
+
+export type User = {
+    user_id: number;
+    username: string;
+    email: string;
+    password: string;
+    role: string;
+    profile_picture: string;
+}
