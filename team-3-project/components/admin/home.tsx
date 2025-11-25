@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Gamepad2, Tags, FolderTree, FileWarning } from "lucide-react";
+import { Gamepad2, Tags, FolderTree, FileWarning, BarChart } from "lucide-react";
 import styles from "../../styles/admin-home.module.css";
 import { useRouter } from "next/navigation";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
@@ -42,6 +42,7 @@ export default function AdminDashboard({ games, categories, tag, reports }: Admi
     { command: ["View Categories"], callback: () => router.push("/admin/categories") },
     { command: ["View Tags"], callback: () => router.push("/admin/tags") },
     { command: ["View Reports"], callback: () => router.push("/admin/reports") },
+    { command: ["View Analytics"], callback: () => router.push("/admin/analytics") },
   ];
 
   const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
@@ -62,6 +63,7 @@ export default function AdminDashboard({ games, categories, tag, reports }: Admi
     { label: "View Categories", href: "/admin/categories", icon: <FolderTree />, count: categories.length },
     { label: "View Tags", href: "/admin/tags", icon: <Tags />, count: tag.length },
     { label: "View Reports", href: "/admin/reports", icon: <FileWarning />, count: reports },
+    { label: "View Analytics", href: "/admin/analytics", icon: <BarChart />, count: "—" },
   ];
 
   return (

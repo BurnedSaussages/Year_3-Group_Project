@@ -35,11 +35,10 @@ html, body {
 }
   
 .grid {
-    margin-top: 24px;
     display: grid;
-    gap: 32px;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-}
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+}  
   
 .card {
     display: flex;
