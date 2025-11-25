@@ -4,7 +4,6 @@
  * Displays user reviews for a specific game.
  * Fetches reviews from the database and displays them in a simple list.
  *
- * @param gameId - The ID of the game to display reviews for
  */
 
 'use client';
@@ -12,7 +11,7 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import styles from '@/styles/game-reviews.module.css';
-import { formatRelativeTime } from '@/app/utils/dateUtils';
+import { formatRelativeTime } from '@/app/lib/utils/formatDate';
 import { ReviewsLoading, ReviewsError, ReviewsEmpty } from '@/components/games/details-page/reviewsStates';
 import ReviewStarRating from '@/components/games/details-page/reviewStarRating';
 
@@ -45,6 +44,8 @@ interface ReviewsProps {
  * Reviews Component
  *
  * Fetches and displays all reviews for a game
+ *
+ * @param gameId - The ID of the game to display reviews for
  */
 export default function Reviews({ gameId }: ReviewsProps) {
     // State for reviews data
@@ -52,7 +53,29 @@ export default function Reviews({ gameId }: ReviewsProps) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [expandedRating, setExpandedRating] = useState<Set<number>>(new Set());
+    const [displayCount, setDisplayCount] = useState(3); // Show 3 reviews initially
 
+    // Ref to store review element references for focus management
+    const reviewRefs = React.useRef<(HTMLDivElement | null)[]>([]);
+
+    // Number of reviews to load at a time
+    const REVIEWS_PER_LOAD = 3;
+
+    /**
+     * Toggles the expanded state of a review's rating section
+     * https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set
+     */
+    const toggleRatingExpansion = (reviewId: number) => {
+        setExpandedRating(prev => {
+            const newSet = new Set(prev);
+            if (newSet.has(reviewId)) {
+                newSet.delete(reviewId);
+            } else {
+                newSet.add(reviewId);
+            }
+            return newSet;
+        });
+    };
 
     /**
      * Fetches reviews from the API when component mounts
@@ -84,6 +107,22 @@ export default function Reviews({ gameId }: ReviewsProps) {
         }
     }, [gameId]);
 
+    /**
+     * Loads more reviews when button is clicked
+     */
+    const loadMoreReviews = () => {
+        const previousCount = displayCount;
+        setDisplayCount(prev => Math.min(prev + REVIEWS_PER_LOAD, reviews.length));
+
+        // Focus on the first newly loaded review after state updates
+        // https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout
+        setTimeout(() => {
+            if (reviewRefs.current[previousCount]) {
+                reviewRefs.current[previousCount]?.focus();
+            }
+        }, 0);
+    };
+
     // Loading state
     if (loading) {
         return <ReviewsLoading />;
@@ -99,22 +138,6 @@ export default function Reviews({ gameId }: ReviewsProps) {
         return <ReviewsEmpty />;
     }
 
-    /**
-     * Toggles the expanded state of a review's rating section
-     * https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set
-     */
-    const toggleRatingExpansion = (reviewId: number) => {
-        setExpandedRating(prev => {
-            const newSet = new Set(prev);
-            if (newSet.has(reviewId)) {
-                newSet.delete(reviewId);
-            } else {
-                newSet.add(reviewId);
-            }
-            return newSet;
-        });
-    };
-
     // Display reviews
     return (
         <section
@@ -124,9 +147,12 @@ export default function Reviews({ gameId }: ReviewsProps) {
 
             <h2 className={styles.sectionTitle}>Reviews ({reviews.length})</h2>
             <div className={styles.sectionContent}>
-                {reviews.map((review) => (
+                {reviews.slice(0, displayCount).map((review, index) => (
                     <div
                         key={review.review_id}
+                        ref={(el) => {
+                            reviewRefs.current[index] = el;
+                        }}
                         className={styles.reviewItem}
                         aria-label={`Review by ${review.username}, posted ${formatRelativeTime(review.created_at)}. ${review.review_text}`}
                         tabIndex={0}
@@ -167,7 +193,8 @@ export default function Reviews({ gameId }: ReviewsProps) {
                             className={styles.viewRatingButton}
                             // https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded
                             aria-expanded={expandedRating.has(review.review_id)}
-                            aria-controls={`rating-${review.review_id}`} >
+                            aria-controls={`rating-${review.review_id}`}
+                        >
                             {expandedRating.has(review.review_id) ? 'Hide Rating ˄' : 'View Rating ˅'}
                         </button>
 
@@ -176,7 +203,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
                             <div
                                 id={`rating-${review.review_id}`}
                                 className={styles.ratingDetails}
-                                aria-label={`Accessibility ratings: Vision ${review.vision_rating !== null ? `${review.vision_rating.toFixed(1)} out of 5 stars` : 'no rating'}, Hearing ${review.hearing_rating !== null ? `${review.hearing_rating.toFixed(1)} out of 5 stars` : 'no rating'}, Speech ${review.speech_rating !== null ? `${review.speech_rating.toFixed(1)} out of 5 stars` : 'no rating'}, Motor ${review.motor_rating !== null ? `${review.motor_rating.toFixed(1)} out of 5 stars` : 'no rating'}, Cognitive ${review.cognitive_rating !== null ? `${review.cognitive_rating.toFixed(1)} out of 5 stars` : 'no rating'}`}
+                                aria-label={`Accessibility ratings. Vision ${review.vision_rating !== null ? `${review.vision_rating.toFixed(1)} out of 5 stars` : 'no rating'}, Hearing ${review.hearing_rating !== null ? `${review.hearing_rating.toFixed(1)} out of 5 stars` : 'no rating'}, Speech ${review.speech_rating !== null ? `${review.speech_rating.toFixed(1)} out of 5 stars` : 'no rating'}, Motor ${review.motor_rating !== null ? `${review.motor_rating.toFixed(1)} out of 5 stars` : 'no rating'}, Cognitive ${review.cognitive_rating !== null ? `${review.cognitive_rating.toFixed(1)} out of 5 stars` : 'no rating'}`}
                                 tabIndex={0}
                             >
                                 <ReviewStarRating rating={review.vision_rating} accessibility="Vision" />
@@ -189,6 +216,18 @@ export default function Reviews({ gameId }: ReviewsProps) {
 
                     </div>
                 ))}
+
+                {/* Load More button - shows if there are more reviews to display */}
+                {displayCount < reviews.length && (
+                    <button
+                        onClick={loadMoreReviews}
+                        className={styles.loadMoreButton}
+                        aria-label={`Load more reviews.`}
+                    >
+                        Load More Reviews
+                    </button>
+                )}
+
             </div>
         </section>
     );
