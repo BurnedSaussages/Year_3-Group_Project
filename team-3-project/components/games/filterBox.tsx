@@ -39,7 +39,7 @@ export default function FilterBox({disabilityFilter}: FilterBoxProps) {
         <Form id="filter-box" action={applyFilters} className={`${styles["filters-container"]} ${styles["shown-filters"]}`}>
             <div className={styles["flex-row-container"]}>
                 <h2 className={styles["filters-heading"]}>Search Filters</h2>
-                <button onClick={() => showHideFilters("hide")}><CloseIcon className={styles["close-filter-icon"]} color="var(--blue-main)"/></button>
+                <button onClick={() => showHideFilters("hide")}><CloseIcon className={styles["close-filter-icon"]} color="var(--purple-main)"/></button>
             </div>
             <div className={styles["filters-content"]}>
                 <p className={styles["filters-title"]}>Disability Category</p>
