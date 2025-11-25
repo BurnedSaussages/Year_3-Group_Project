@@ -11,7 +11,7 @@ const SearchHeading: React.FC<SearchHeadingProps> = ({ totalResults }) => {
     return (
         <div className={styles["heading-container"]}>
             <h1 className={styles["search-heading"]}>{totalResults} results found</h1>
-            <button onClick={() => showHideFilters()} className={styles["filter-button"]}>
+            <button onClick={() => showHideFilters()} className={`${styles["primary-button"]} ${styles["show-filter-button"]}`}>
                 <FilterIcon color="var(--text-primary)" className={styles["filter-icon"]}/>
                 <p>Filter</p>
             </button>

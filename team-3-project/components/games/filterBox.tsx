@@ -51,7 +51,7 @@ export default function FilterBox({disabilityFilter}: FilterBoxProps) {
                     ))}
                 </ul>
             </div>
-            <button onClick={() => showHideFilters("hide")} className={styles["apply-filter-button"]}>Apply Filters</button>
+            <button onClick={() => showHideFilters("hide")} className={`${styles["primary-button"]} ${styles["apply-filter-button"]}`}>Apply Filters</button>
         </Form>
     );
 }
