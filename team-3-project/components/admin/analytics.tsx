@@ -10,6 +10,7 @@ import EarIcon from "../icons/earIcon";
 import HandIcon from "../icons/handIcon";
 import BrainIcon from "../icons/brainIcon";
 import SpeechIcon from "../icons/speechIcon";
+import { useRouter } from "next/navigation";
 
 interface AnalyticsChartsProps {
   games: GameOverview[];
@@ -31,8 +32,7 @@ type AccessibilityFilter =
 
 export default function AnalyticsCharts({ games, users, gameReports, reviews }: AnalyticsChartsProps) {
   const [view, setView] = useState<ViewType>("mostLikedGames");
-
-  // NEW — filter state
+  const router = useRouter();
   const [filter, setFilter] = useState<AccessibilityFilter>(null);
 
   const views: ViewType[] = ["mostLikedGames", "mostReportedGames", "mostReportedUsers"];
@@ -82,7 +82,7 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
       .map(game => ({
         label: game.title,
         value: reviews.filter(r => r.game_id === game.game_id).reduce((sum, r) => sum + r.likes, 0),
-        thumbnail: game.thumbnail
+        id: game.game_id,  
       }));
   }, [games, reviews, filter]);
 
@@ -97,7 +97,7 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
       .map(([id, count]) => {
         const game = games.find(g => g.game_id === Number(id));
         if (!game || !filterByAccessibility(game)) return null; // NEW FILTER
-        return { label: game.title, value: count, thumbnail: game.thumbnail };
+        return { label: game.title, value: count, id: game.game_id };
       })
       .filter(Boolean)
       .sort((a, b) => (b!.value - a!.value))
@@ -209,7 +209,17 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
             itemStyle={{ color: "var(--text-primary)", fontSize: 14 }}
           />
           
-          <Bar dataKey="value" fill="url(#barGradient)" radius={[6, 6, 0, 0]} fillOpacity={1}/>
+          <Bar 
+            dataKey="value"
+            fill="url(#barGradient)"
+            radius={[6, 6, 0, 0]}
+            onClick={(data) => {
+                if (view !== "mostReportedUsers") {
+                router.push(`/admin/games/${data.id}`);
+                }
+            }}
+            cursor="pointer"
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>
