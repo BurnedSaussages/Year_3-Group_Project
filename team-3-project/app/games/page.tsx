@@ -1,20 +1,18 @@
 import React from "react";
-import FilterBox from "@/components/games/filterBox";
-import SearchHeading from "@/components/games/searchHeading";
-import ResultsList from "@/components/games/resultsList";
-import {getGameOverviews} from "@/app/lib/data";
-import styles from "@/styles/games.module.css";
 import GamePageContent from "@/components/games/gamePageContent";
+import {getGameOverviews} from "@/app/lib/data";
 
 /**
- * Games Page currently only displays the list of all games, but will eventually allow users to filter and search as well
- * @returns number of games found and the list of games
+ * Displays all the games in the database for the user, and allows them to filter the games by disability category. The
+ * actual content of the page is defined in the GamePageContent component, which handles the client-side rendering and
+ * voice controls.
+ * @param {Promise} searchParams - the search query and the disability filter(s) taken from the URL
+ * @returns fully rendered games page
  * */
 export default async function Page({ searchParams, }: {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
     // gets search results from the database
-    // currently just gets all the games, as there isn't any search/filter functionality yet
     const disability = await searchParams.then(value => value.disability?.toString().toLowerCase());
     const results = await getGameOverviews(disability);
     console.log(await searchParams);

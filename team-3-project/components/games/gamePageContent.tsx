@@ -10,12 +10,32 @@ import ResultsList from "@/components/games/resultsList";
 import {GameOverview} from "@/app/lib/definitions";
 import styles from "@/styles/games.module.css";
 
+/**
+ * Utility type to get the game's id from a Fuse.js search
+ */
 type GameTitleID = { title: string; id: number; }
+
+/**
+ * Utility type to get the filter's checkbox from a Fuse.js search
+ */
 type FilterCheckboxID = { name: string; checkboxID: string; }
+
+/**
+ * List of disabilities for the filters to use
+ */
 const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
 
+/**
+ * Props for the GamePageContent component
+ */
 interface GamePageContentProps { results: GameOverview[], disabilityFilter?: string }
 
+/**
+ * Container component to hold all the client-side logic in one place, including the voice commands. Returns the
+ * following components: FilterBox, SearchHeading, and ResultsList.
+ * @param {GameOverview[]} results - list of games from the database to pass to ResultsList
+ * @param {string?} disabilityFilter - which (if any) disabilities are filtered, to pass to FilterBox
+ */
 const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFilter}) => {
     const router = useRouter();
     // inspired to use Fuse after reading this:
@@ -23,7 +43,7 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFil
     // using Fuse to find the game title that most closely matches what the user said
     const gameFuse = getGameFuse(results);
     const filterFuse = getFilterFuse(disabilities);
-    // setting the voice commands to navigate to the game details page and apply various filters
+    /** setting the voice commands to navigate to the game details page and apply various filters */
     const commands = [
         {command: "Click *", callback: (gameTitle: string) => goToGameDetails(gameTitle)},
         {command: "Go to *", callback: (gameTitle: string) => goToGameDetails(gameTitle)},
@@ -33,7 +53,7 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFil
         },
         {command: "Clear (all) filters", callback: () => router.push("/games?query=&disability=")}
     ];
-    // only starts listening if the browser supports speech recognition
+    /** only starts listening if the browser supports speech recognition */
     const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
     useEffect(() => {
         if (browserSupportsSpeechRecognition) {
@@ -57,6 +77,13 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFil
         }
     }
 
+    /**
+     * Local function to identify the filter checkbox that the user asked for, and clicks it to apply/remove the filter
+     * @param filterName - name of the filter said by the user
+     * @example
+     * // clicks the checkbox with the id "hearingCheckbox"
+     * applyFilter("hearing");
+     */
     function applyFilter(filterName: string) {
         const possibleMatches = filterFuse.search(filterName);
         console.log(filterName);
@@ -93,6 +120,14 @@ function getGameFuse(results: GameOverview[]): Fuse<GameTitleID> {
     return new Fuse<GameTitleID>(titles, {keys: ["title"], threshold: 0.4});
 }
 
+/**
+ * Creates a Fuse instance to return the checkbox id for a specific filter, using the list of disabilities to create a
+ * list of filter names and checkboxes, with the custom FilterCheckboxID type defined at the top of the page.
+ *
+ * This is needed because the voice recognition kept thinking I was saying "here ring" instead of "hearing"
+ * @param {string[]} disabilities - the list of disability categories
+ * @returns {Fuse<FilterCheckboxID>} the Fuse instance that applyFilter() will use to tick the right checkbox
+ */
 function getFilterFuse(disabilities: string[]): Fuse<FilterCheckboxID> {
     let filters: FilterCheckboxID[] = [];
     disabilities.map((disability: string) => filters.push({name: disability, checkboxID: `${disability}Checkbox`}));
