@@ -4,6 +4,7 @@ html, body {
     padding: 0;
     background: var(--background);
 }
+
 .container {
     max-width: 900px;
     margin: 0 auto;

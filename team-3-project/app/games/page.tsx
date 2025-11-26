@@ -1,34 +1,22 @@
-import ResultsList from "@/components/games/resultsList";
+import React from "react";
+import GamePageContent from "@/components/games/gamePageContent";
 import {getGameOverviews} from "@/app/lib/data";
-import styles from "@/styles/games.module.css";
-import Link from "next/link";
-
-interface PageProps {
-    isAdmin: string;
-  }
 
 /**
- * Games Page currently only displays the list of all games, but will eventually allow users to filter and search as well
- * @returns number of games found and the list of games
+ * Displays all the games in the database for the user, and allows them to filter the games by disability category. The
+ * actual content of the page is defined in the GamePageContent component, which handles the client-side rendering and
+ * voice controls.
+ * @param {Promise} searchParams - the search query and the disability filter(s) taken from the URL
+ * @returns fully rendered games page
  * */
-export default async function Page({ isAdmin = "" }: PageProps) {
-    console.log(`is admin = ${isAdmin}`)
+export default async function Page({ searchParams, }: {
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
     // gets search results from the database
-    // currently just gets all the games, as there isn't any search/filter functionality yet
-    const results = await getGameOverviews();
+    const disability = await searchParams.then(value => value.disability?.toString().toLowerCase());
+    const results = await getGameOverviews(disability);
+    console.log(await searchParams);
     return (
-        <>
-            <div className={styles.pageHeader}>
-                <h1 className={styles["search-heading"]}>
-                    {results.length} results found
-                </h1>
-                {isAdmin == "/admin" && (
-                    <Link href="/admin/games/add" className={styles.addButton}>
-                        +
-                    </Link>
-                )}
-            </div>
-            <ResultsList results={results} isAdmin={isAdmin} />
-        </>
+        <GamePageContent results={results} disabilityFilter={disability?.toString()} isAdmin={""}/>
     );
 }

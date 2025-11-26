@@ -34,6 +34,14 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
   const [view, setView] = useState<ViewType>("mostLikedGames");
   const router = useRouter();
   const [filter, setFilter] = useState<AccessibilityFilter>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth <= 600);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   const views: ViewType[] = ["mostLikedGames", "mostReportedGames", "mostReportedUsers"];
   const viewLabels: Record<ViewType, string> = {
@@ -113,7 +121,7 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
         const likesB = reviews.filter(r => r.game_id === b.game_id).reduce((sum, r) => sum + r.likes, 0);
         return likesB - likesA;
       })
-      .slice(0, 10)
+      .slice(0, isMobile ? 5 : 10)
       .map(game => ({
         label: game.title,
         value: reviews.filter(r => r.game_id === game.game_id).reduce((sum, r) => sum + r.likes, 0),
@@ -135,7 +143,7 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
       })
       .filter(Boolean)
       .sort((a, b) => (b!.value - a!.value))
-      .slice(0, 10);
+      .slice(0, isMobile ? 5 : 10);
   }, [gameReports, games, filter]);
 
   const mostReportedUsers = useMemo(() => {
@@ -148,7 +156,7 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
         return { label: user?.username || "Unknown", value: count };
       })
       .sort((a, b) => b.value - a.value)
-      .slice(0, 10);
+      .slice(0, isMobile ? 5 : 10);
   }, [gameReports, users]);
 
   const chartData = useMemo(() => {

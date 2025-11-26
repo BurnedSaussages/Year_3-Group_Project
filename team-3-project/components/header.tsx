@@ -62,7 +62,7 @@ export default function Header() {
   } else if (user) {
     // User-specific voice commands
     commands.push(
-      { command: ["Go to Favourites", "Favourites", "Your Games", "Go to Your Games"], callback: () => router.push("/favourites") },
+      { command: ["Go to Favo(u)rites", "Favo(u)rites", "Your Games", "Go to Your Games"], callback: () => router.push("/favourites") },
       { command: ["Go to Account", "Account", "Account Page"], callback: () => router.push("/account") },
     );
   } else if (guest) {

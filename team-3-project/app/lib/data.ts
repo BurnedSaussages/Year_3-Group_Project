@@ -20,11 +20,15 @@ export async function getConnection() {
     }
 }
 
-export async function getGameOverviews() {
+const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
+
+export async function getGameOverviews(disability?: string) {
     let conn;
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<Array<GameOverview>>("SELECT UNIQUE * FROM game_overviews");
+        const statement = constructFilterQuery(disability);
+        console.log(statement);
+        const rows = await conn.query<Array<GameOverview>>(statement);
         // console.log(rows);
         conn.end();
         return rows;
@@ -336,3 +340,18 @@ export default pool;
 // getGameOverviews().then(() => {
 //     pool.end();
 // });
+
+function constructFilterQuery(disabilityFilter?: string): string {
+    let query = "SELECT * FROM game_overviews";
+    if (disabilityFilter!=null) {
+        for (let disability of disabilities) {
+            if (disabilityFilter.includes(disability.toLowerCase())) {
+                if (!query.includes("WHERE")) { query = query.concat(" WHERE"); }
+                else { query = query.concat(" AND")}
+                query = query.concat(` ${disability}_accessible = TRUE`)
+            }
+        }
+    }
+    query = query.concat(" ORDER BY average_rating DESC;");
+    return query;
+}

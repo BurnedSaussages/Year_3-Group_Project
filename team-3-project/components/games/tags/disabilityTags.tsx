@@ -1,5 +1,5 @@
 import React from "react";
-import Tag from "@/components/games/tag";
+import Tag from "@/components/games/tags/tag";
 import BrainIcon from "@/components/icons/brainIcon";
 import EarIcon from "@/components/icons/earIcon";
 import HandIcon from "@/components/icons/handIcon";

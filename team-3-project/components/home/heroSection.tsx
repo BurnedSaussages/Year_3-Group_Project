@@ -131,35 +131,35 @@ const HeroSection: FC = (): JSX.Element => {
           <div className={styles["filter-buttons"]}>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-visual"]}`}
-              onClick={() => handleFilterClick("Visual Impairment")}
+              onClick={() => handleFilterClick("Vision")}
             >
               <div className={styles["filter-icon"]}><EyeIcon color="var(--visual-text)" /></div>
               Visual
             </button>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-hearing"]}`}
-              onClick={() => handleFilterClick("Hearing Impairment")}
+              onClick={() => handleFilterClick("Hearing")}
             >
               <div className={styles["filter-icon"]}><EarIcon color="var(--hearing-text)" /></div>
               Hearing
             </button>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-mobility"]}`}
-              onClick={() => handleFilterClick("Mobility Impairment")}
+              onClick={() => handleFilterClick("Motor")}
             >
               <div className={styles["filter-icon"]}><HandIcon color="var(--mobility-text)" /></div>
               Mobility
             </button>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-cognitive"]}`}
-              onClick={() => handleFilterClick("Cognitive Impairment")}
+              onClick={() => handleFilterClick("Cognitive")}
             >
               <div className={styles["filter-icon"]}><BrainIcon color="var(--cognitive-text)" /></div>
               Cognitive
             </button>
             <button
               className={`${styles["filter-btn"]} ${styles["filter-btn-speech"]}`}
-              onClick={() => handleFilterClick("Speech Impairment")}
+              onClick={() => handleFilterClick("Speech")}
             >
               <div className={styles["filter-icon"]}><SpeechIcon color="var(--speech-text)" /></div>
               Speech

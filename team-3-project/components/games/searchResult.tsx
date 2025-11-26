@@ -3,10 +3,10 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import PlatformTags from "@/components/games/platformTags";
-import GameTags from "@/components/games/gameTags";
-import DisabilityTags from "@/components/games/disabilityTags";
 import StarRating from "@/components/games/starRating";
+import PlatformTags from "@/components/games/tags/platformTags";
+import GameTags from "@/components/games/tags/gameTags";
+import DisabilityTags from "@/components/games/tags/disabilityTags";
 import {GameOverview} from "@/app/lib/definitions";
 import styles from "@/styles/games.module.css";
 

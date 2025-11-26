@@ -1,13 +1,9 @@
 "use client";
 
-import React, {useEffect} from "react";
-import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
-import {useRouter} from "next/navigation";
-import Fuse from "fuse.js";
+import React from "react";
 import SearchResult from "@/components/games/searchResult";
 import {GameOverview} from "@/app/lib/definitions";
-
-type GameTitleID = { title: string; id: number; }
+import styles from "@/styles/games.module.css";
 
 /**
  * Props for the ResultsList component
@@ -25,40 +21,8 @@ interface ResultsListProps { results: GameOverview[], isAdmin: string }
  * @returns a list element containing all of the SearchResult components
  */
 const ResultsList: React.FC<ResultsListProps> = ({results, isAdmin}) => {
-    const router = useRouter();
-    // using Fuse to find the game title that most closely matches what the user said
-    const fuse = getFuse(results);
-    let titles: GameTitleID[] = [];
-    results.map((game: GameOverview) => titles.push({title: game.title.toLowerCase(), id: game.game_id}));
-    // the only commands needed for this component are clicking the SearchResult to go to the details page
-    const commands = [
-        {command: "Click *", callback: (gameTitle: string) => goToGameDetails(gameTitle)},
-        {command: "Go to *", callback: (gameTitle: string) => goToGameDetails(gameTitle)}
-    ];
-    // only starts listening if the browser supports speech recognition
-    const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
-    useEffect(() => {
-        if (browserSupportsSpeechRecognition) {
-            SpeechRecognition.startListening({ continuous: true });
-        }
-    }, [browserSupportsSpeechRecognition]);
-
-    /**
-     * Local function to find the game title closest to what the user said, and navigates to the correct details page
-     * @param {string} title - name of the game said by the user
-     * @example
-     * // takes the user to /games/5
-     * goToGameDetails("word wizard");
-     */
-    function goToGameDetails(title: string) {
-        const possibleMatches = fuse.search(title);
-        if (possibleMatches.length > 0) {
-            const gameId: number = possibleMatches[0].item.id;
-            router.push(`/games/${gameId}`);
-        }
-    }
     return (
-        <ul>
+        <ul className={styles["results-list"]}>
             {results.map((game: GameOverview) => (
                 <li key={game.game_id}>
                     <SearchResult game={game} isAdmin={isAdmin}/>
@@ -68,18 +32,3 @@ const ResultsList: React.FC<ResultsListProps> = ({results, isAdmin}) => {
     );
 }
 export default ResultsList;
-
-/**
- * Creates a Fuse instance to find games by title, using the results to create a list of titles and ids, with the
- * custom GameTitleID type defined at the top of the page.
- *
- * The Fuse threshold has to be low otherwise it will stop navigation from working (e.g. "Favourites" becomes
- * "Speed Racer" somehow if the threshold is 0.6 or higher)
- * @param {GameOverview[]} results - the entire list of GameOverviews
- * @returns {Fuse<GameTitleID>} the Fuse instance that goToGameDetails() will use to find the right game id
- */
-function getFuse(results: GameOverview[]): Fuse<GameTitleID> {
-    let titles: GameTitleID[] = [];
-    results.map((game: GameOverview) => titles.push({title: game.title.toLowerCase(), id: game.game_id}))
-    return new Fuse<GameTitleID>(titles, {keys: ["title"], threshold: 0.4});
-}
