@@ -13,6 +13,20 @@ import styles from "@/styles/admin-reports.module.css";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 import Fuse from "fuse.js";
 
+/**
+ * Props for the PendingReports admin component.
+ *
+ * Contains all report data and related entities needed to
+ * display and manage pending game, review, and reply reports.
+ *
+ * @property pendingGameReports - List of all unresolved game reports.
+ * @property pendingReviewReports - List of all unresolved review reports.
+ * @property pendingReplyReports - List of all unresolved reply reports.
+ * @property users - Full user list for resolving report authors.
+ * @property games - Full game list for resolving game information.
+ * @property replies - List of all review replies (used to show reported reply content).
+ * @property reviews - List of all user reviews (used to show reported review content).
+ */
 type Props = {
   pendingGameReports: GameReports[];
   pendingReviewReports: ReviewReports[];
@@ -36,6 +50,21 @@ type ModalData =
   | { type: "game"; report: GameReports }
   | { type: "user"; report: ReviewReports | ReplyReports };
 
+/**
+ * Admin interface for handling all pending content reports, including:
+ * - Game reports
+ * - Review reports
+ * - Reply reports
+ *
+ * This component supports:
+ * - Keyboard navigation & focus trapping
+ * - Screen reader labels for accessibility
+ * - Voice commands using the Web Speech API
+ * - Fuzzy search for "open *" commands
+ *
+ * @param props - {@link Props}
+ * @returns JSX component for managing pending reports.
+ */
 export default function PendingReports({
   pendingGameReports,
   pendingReviewReports,

@@ -9,14 +9,30 @@ export type AdminItem = {
   date_created: string;
   [key: string]: any;
 };
-
+/**
+ * Component props for ManageAdmin.
+ *
+ * @property title - Title of the admin management page ("Genres", "Platforms", etc.)
+ * @property idKey - The property name used as the item's unique identifier (e.g. "genre_id").
+ * @property items - Initial collection of items to manage.
+ * @property type - Entity type passed to the backend API ("genre", "platform", etc.)
+ */
 type Props = {
   title: string;
   idKey: string;
   items: AdminItem[];
   type: string; 
 };
-
+/**
+ * Generic admin management item type.
+ *
+ * Represents any manageable entity (genre, platform, tag, etc.)
+ * in the admin panel.
+ *
+ * @property name - Item name displayed in UI.
+ * @property date_created - ISO date string when the item was created.
+ * @property [key: string] - Additional dynamic fields (e.g. database ID).
+ */
 export default function ManageAdmin({ title, idKey, items: initialItems, type }: Props) {
   const [items, setItems] = useState(initialItems);
   const [editing, setEditing] = useState<AdminItem | null>(null);

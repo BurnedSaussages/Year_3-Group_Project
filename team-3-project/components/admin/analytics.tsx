@@ -13,6 +13,14 @@ import BrainIcon from "../icons/brainIcon";
 import SpeechIcon from "../icons/speechIcon";
 import { useRouter } from "next/navigation";
 
+/**
+ * Props for the AnalyticsCharts component.
+ *
+ * @property games - All games available in the system.
+ * @property users - All registered users.
+ * @property gameReports - Reports submitted about games.
+ * @property reviews - All game reviews used to calculate likes.
+ */
 interface AnalyticsChartsProps {
   games: GameOverview[];
   users: User[];
@@ -30,6 +38,18 @@ type AccessibilityFilter =
   | "Speech"
   | null;
 
+/**
+ * Displays analytics charts for the admin dashboard, including:
+ * - Most liked games
+ * - Most reported games
+ * - Most reported users
+ *
+ * Supports accessibility filters, mobile layout adjustments,
+ * keyboard controls, and voice commands for navigation.
+ *
+ * @param props - AnalyticsChartsProps containing games, users, reports, and reviews.
+ * @returns A responsive and interactive chart UI.
+ */
 export default function AnalyticsCharts({ games, users, gameReports, reviews }: AnalyticsChartsProps) {
   const [view, setView] = useState<ViewType>("mostLikedGames");
   const router = useRouter();

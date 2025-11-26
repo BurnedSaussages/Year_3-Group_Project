@@ -5,14 +5,20 @@ import { JSX } from "react";
 /**
  * AdminHome server component.
  *
- * This component fetches all necessary data for the admin dashboard
- * including games, categories, tags, and reports. It then passes
- * the fetched data as props to the client-side AdminDashboard component.
+ * Fetches all necessary data for the admin dashboard, including:
+ * - Game overviews
+ * - Categories
+ * - Tags
+ * - Game, review, and reply reports
  *
- * @returns {Promise<JSX.Element>} The AdminDashboard component with data props.
+ * Data is fetched in parallel to optimize load time and then
+ * passed as props to the client-side `AdminDashboard` component.
+ *
+ * @async
+ * @function AdminHome
+ * @returns {Promise<JSX.Element>} The `AdminDashboard` component with the fetched data.
  */
 export default async function AdminHome(): Promise<JSX.Element> {
-  // Fetch all data in parallel to minimize load time
   const [gameReports, reviewReports, replyReports, games, categories, tags] = await Promise.all([
     getGameReports(),
     getReviewReports(),
@@ -22,10 +28,8 @@ export default async function AdminHome(): Promise<JSX.Element> {
     getTags(),
   ]);
 
-  // Total number of reports (game, review, and reply reports)
   const totalReports = gameReports.length + reviewReports.length + replyReports.length;
 
-  // Render the AdminDashboard with fetched data
   return (
     <AdminDashboard 
       games={games} 

@@ -6,10 +6,24 @@ import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognitio
 import styles from "@/styles/admin-add.module.css";
 import { User } from "@/app/lib/definitions";
 
+/**
+ * Props for the ManageAdmins component.
+ *
+ * @property users - List of all users that can be filtered or assigned roles.
+ */
 interface Props {
   users: User[];
 }
 
+/**
+ * Admin management interface that allows searching, filtering,
+ * and promoting/demoting users between ADMIN and USER roles.
+ *
+ * Includes voice commands for role changes, search, and visibility filters.
+ *
+ * @param props - Contains the list of users to manage.
+ * @returns A UI for managing admin/user roles.
+ */
 export default function ManageAdmins({ users }: Props) {
   const [search, setSearch] = useState("");
   const [showAdmins, setShowAdmins] = useState(true);
