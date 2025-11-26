@@ -13,6 +13,9 @@
   --results: #f0f0f0;
   --results-hover: hsl(0, 0%, 88%);
 
+  --delete: #900000;
+  --delete-hover: #B00000;
+
   --blue-very-dark: #132a6d;
   --purple-very-dark: #3f0d65;
   --blue-dark: #2d54ca;

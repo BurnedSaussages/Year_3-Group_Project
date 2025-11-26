@@ -195,10 +195,10 @@ body, html {
 }
 
 .removeButton {
-  background: #8B0000;
+  background: var(--delete);
   color: #fff;
 }
 
 .removeButton:hover {
-  background: #c9302c;
+  background: var(--delete-hover);
 }
