@@ -9,6 +9,9 @@
   --text-secondary-opp: #9ca3af;
   --border-color: #f3f4f6;
   --header-shadow: rgba(0,0,0,0.1);
+  --background-secondary: #f5fafb;
+  --card-background: #ffffff;
+  --card-background-hover: #eeeeee;
 
   --results: #f0f0f0;
   --results-hover: hsl(0, 0%, 88%);
@@ -40,7 +43,7 @@
   --speech-faded: #FFE8FA;
   --hearing-faded: #DCFCE7;
   --mobility-faded: #FFEDD5;
-  
+
   --ios-text: #1c398e;
   --ios-faded: #bedbff;
   --android-text: #0d542b;
@@ -58,7 +61,7 @@
   --font-size-title:26px;
   --font-size-text:16px;
   --font-size-description:12px;
-  
+
 }
 
 /* Dark mode overrides */
@@ -71,8 +74,10 @@
     --hero-text: #000000;
     --border-color: #2c2c2c;
     --header-shadow: rgba(255, 255, 255, 0.15);
+    --background-secondary: #1a1a1a;
+    --card-background: #262626;
+    --card-background-hover: #363636;
 
-    
     --blue-very-light: #132a6d;
     --purple-very-light: #3f0d65;
     --blue-light: #1c398e;

@@ -1,5 +1,5 @@
 import React from "react";
-import Tag from "@/components/games/tag";
+import Tag from "@/components/games/tags/tag";
 import styles from "@/styles/games.module.css";
 
 /**

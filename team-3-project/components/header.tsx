@@ -70,12 +70,13 @@ export default function Header() {
   ];
 
   // Conditional commands based on login status
+  // "Favo(u)rites" because Fuse.js spells it as "favorites", which breaks the navigation on the Games page, so now the "u" is optional
   if (isLoggedIn) {
     commands.push(
       {
         command: [
           "Go to Your Games",
-          "Go to Favourites",
+          "Go to Favo(u)rites",
           "Favourites",
           "Go Favourites",
           "Your Games",
