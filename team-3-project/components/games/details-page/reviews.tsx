@@ -73,6 +73,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
     const [expandedRating, setExpandedRating] = useState<Set<number>>(new Set());
     const [expandedReplies, setExpandedReplies] = useState<Set<number>>(new Set());
     const [displayCount, setDisplayCount] = useState(3); // Show 3 reviews initially
+    const [sortBy, setSortBy] = useState<'recent' | 'helpful'>('recent');
 
     // Ref to store review element references for focus management
     // https://stackoverflow.com/questions/66963289/useref-typescript-not-assignable-to-type-legacyrefhtmldivelement
@@ -187,6 +188,21 @@ export default function Reviews({ gameId }: ReviewsProps) {
         }, 0);
     };
 
+    /**
+     * Get sorted reviews based on current sort option
+     */
+    const getSortedReviews = () => {
+        const reviewsCopy = [...reviews];
+
+        if (sortBy === 'helpful') {
+            // Sort by helpful_count (most helpful first)
+            return reviewsCopy.sort((a, b) => b.helpful_count - a.helpful_count);
+        }
+
+        // Default: Most recent (already sorted from API by date_created DESC)
+        return reviewsCopy;
+    };
+
     // Loading state
     if (loading) {
         return <ReviewsLoading />;
@@ -203,15 +219,33 @@ export default function Reviews({ gameId }: ReviewsProps) {
     }
 
     // Display reviews
+    const sortedReviews = getSortedReviews();
+
     return (
         <section
             className={styles.bottomSection}
             aria-label={`There are ${reviews.length} reviews.`}
             tabIndex={0}>
 
-            <h2 className={styles.sectionTitle}>Reviews ({reviews.length})</h2>
+            <div className={styles.reviewsHeader}>
+                <h2 className={styles.sectionTitle}>Reviews ({reviews.length})</h2>
+
+                {/* Sort dropdown */}
+                <div className={styles.sortContainer}>
+                    <select
+                        id="sort-reviews"
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value as 'recent' | 'helpful')}
+                        className={styles.sortDropdown}
+                        aria-label="Sort reviews by"
+                    >
+                        <option value="recent">Most Recent</option>
+                        <option value="helpful">Most Helpful</option>
+                    </select>
+                </div>
+            </div>
             <div className={styles.sectionContent}>
-                {reviews.slice(0, displayCount).map((review, index) => (
+                {sortedReviews.slice(0, displayCount).map((review, index) => (
                     <div
                         key={review.review_id}
                         ref={(el) => {
@@ -231,6 +265,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
                                     src={review.profile_picture}
                                     alt={`${review.username}'s profile picture`}
                                     fill
+                                    sizes="(max-width: 768px) 36px, 40px"
                                     className={styles.profilePicture}
                                 />
                             </div>
@@ -346,6 +381,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
                                                             src={reply.profile_picture}
                                                             alt={`${reply.username}'s profile picture`}
                                                             fill
+                                                            sizes="(max-width: 768px) 36px, 40px"
                                                             className={styles.profilePicture}
                                                         />
                                                     </div>

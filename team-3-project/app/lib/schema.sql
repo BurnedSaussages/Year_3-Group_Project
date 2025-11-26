@@ -155,22 +155,52 @@ FROM games g;
 
 # ####################################################################################################
 
--- View to calculate average ratings and review counts per game
-CREATE VIEW IF NOT EXISTS game_ratings_summary AS SELECT
+-- View to count number of reviews.
+CREATE VIEW game_review_counts AS
+SELECT
+    game_id,
+    COUNT(vision_rating) as vision_review_count,
+    COUNT(hearing_rating) as hearing_review_count,
+    COUNT(speech_rating) as speech_review_count,
+    COUNT(motor_rating) as motor_review_count,
+    COUNT(cognitive_rating) as cognitive_review_count,
+    COUNT(review_id) as total_review_count
+FROM reviews
+GROUP BY game_id;
+
+# ####################################################################################################
+--
+CREATE VIEW game_full_details AS
+SELECT
     g.game_id,
-    ROUND(AVG(r.vision_rating), 1) as avg_vision_rating,
-    ROUND(AVG(r.hearing_rating), 1) as avg_hearing_rating,
-    ROUND(AVG(r.speech_rating), 1) as avg_speech_rating,
-    ROUND(AVG(r.motor_rating), 1) as avg_motor_rating,
-    ROUND(AVG(r.cognitive_rating), 1) as avg_cognitive_rating,
-    COUNT(r.vision_rating) as vision_review_count,
-    COUNT(r.hearing_rating) as hearing_review_count,
-    COUNT(r.speech_rating) as speech_review_count,
-    COUNT(r.motor_rating) as motor_review_count,
-    COUNT(r.cognitive_rating) as cognitive_review_count,
-    COUNT(r.review_id) as total_review_count
+    g.title,
+    g.thumbnail,
+    g.developer,
+    g.description,
+    g.apple_link,
+    g.google_link,
+    g.vision_accessible,
+    g.hearing_accessible,
+    g.speech_accessible,
+    g.motor_accessible,
+    g.cognitive_accessible,
+    g.vision_rating,
+    g.hearing_rating,
+    g.speech_rating,
+    g.motor_rating,
+    g.cognitive_rating,
+    GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') as categories,
+    -- Review counts from game_review_counts view
+    COALESCE(grc.vision_review_count, 0) as vision_review_count,
+    COALESCE(grc.hearing_review_count, 0) as hearing_review_count,
+    COALESCE(grc.speech_review_count, 0) as speech_review_count,
+    COALESCE(grc.motor_review_count, 0) as motor_review_count,
+    COALESCE(grc.cognitive_review_count, 0) as cognitive_review_count,
+    COALESCE(grc.total_review_count, 0) as total_review_count
 FROM games g
-         LEFT JOIN reviews r ON g.game_id = r.game_id
+         LEFT JOIN game_categories gc ON g.game_id = gc.game_id
+         LEFT JOIN categories c ON gc.category_id = c.category_id
+         LEFT JOIN game_review_counts grc ON g.game_id = grc.game_id
 GROUP BY g.game_id;
 
 # ####################################################################################################

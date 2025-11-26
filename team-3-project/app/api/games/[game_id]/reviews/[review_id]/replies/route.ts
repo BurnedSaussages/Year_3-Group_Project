@@ -18,6 +18,7 @@ export async function GET(
         const { review_id: reviewId } = await params;
 
         // Validate review_id
+        // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/isNaN
         if (!reviewId || isNaN(Number(reviewId))) {
             return NextResponse.json(
                 { error: 'Invalid review ID' },
@@ -28,7 +29,7 @@ export async function GET(
         // Get connection from pool
         conn = await pool.getConnection();
 
-        // Query: Get all replies for the review from view
+        // Get all replies for the review from view
         const replyRows = await conn.query(
             `SELECT *
              FROM review_reply_details
