@@ -21,12 +21,16 @@ export async function getConnection() {
 }
 
 const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
+const genres = [
+    "action", "adventure", "arcade", "board", "card", "casino", "casual", "educational", "music", "puzzle", "racing",
+    "role playing", "simulation", "sports", "strategy", "trivia", "word"
+];
 
-export async function getGameOverviews(disability?: string) {
+export async function getGameOverviews(disability?: string, genre?: string) {
     let conn;
     try {
         conn = await pool.getConnection();
-        const statement = constructFilterQuery(disability);
+        const statement = constructFilterQuery(disability, genre);
         console.log(statement);
         const rows = await conn.query<Array<GameOverview>>(statement);
         // console.log(rows);
@@ -106,14 +110,23 @@ export default pool;
 //     pool.end();
 // });
 
-function constructFilterQuery(disabilityFilter?: string): string {
+function constructFilterQuery(disabilityFilter?: string, genreFilter?: string): string {
     let query = "SELECT * FROM game_overviews";
     if (disabilityFilter!=null) {
         for (let disability of disabilities) {
             if (disabilityFilter.includes(disability.toLowerCase())) {
                 if (!query.includes("WHERE")) { query = query.concat(" WHERE"); }
-                else { query = query.concat(" AND")}
+                else { query = query.concat(" AND"); }
                 query = query.concat(` ${disability}_accessible = TRUE`)
+            }
+        }
+    }
+    if (genreFilter!=null && genreFilter!=="any") {
+        for (let genre of genres) {
+            if (genreFilter.includes(genre)) {
+                if (!query.includes("WHERE")) { query = query.concat(" WHERE"); }
+                else { query = query.concat(" AND"); }
+                query = query.concat(` categories LIKE '%${genre}%'`);
             }
         }
     }

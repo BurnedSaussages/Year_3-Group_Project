@@ -3,14 +3,16 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Form from "next/form";
-import Checkbox from "@/components/games/checkbox";
-import CloseIcon from "@/components/icons/closeIcon";
 import styles from "@/styles/games.module.css";
 
 /**
  * List of disabilities for the filters to use
  */
 const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
+const genres = [
+    "action", "adventure", "arcade", "board", "card", "casino", "casual", "educational", "music", "puzzle", "racing",
+    "role playing", "simulation", "sports", "strategy", "trivia", "word"
+];
 
 /**
  * Props for the FilterBox component
@@ -61,24 +63,61 @@ export default function FilterBox({disabilityFilter}: FilterBoxProps) {
         router.push(`/games?query=&disability=${query}`);
     }
     return (
-        <Form id="filter-box" action={applyFilters} className={`${styles["filters-container"]} ${styles["shown-filters"]}`}>
-            <div className={styles["flex-row-container"]}>
-                <h2 className={styles["filters-heading"]}>Search Filters</h2>
-                <button aria-hidden={true} aria-label="Close filters" onClick={() => showHideFilters("hide")}><CloseIcon className={styles["close-filter-icon"]} color="var(--purple-main)"/></button>
-            </div>
-            <div className={styles["filters-content"]}>
-                <p className={styles["filters-title"]}>Disability Category</p>
-                <ul>
-                    {disabilities.map((disability: string) => (
-                        <li key={disability}>
-                            <Checkbox id={`${disability}Checkbox`} text={toSentenceCase(disability)} defaultChecked={isFiltered(disability, disabilityFilter)}/>
-                        </li>
-                    ))}
-                </ul>
-            </div>
-            <button onClick={() => showHideFilters("hide")} className={`${styles["primary-button"]} ${styles["apply-filter-button"]}`}>Apply Filters</button>
+        // <Form id="filter-box" action={applyFilters} className={`${styles["filters-container"]} ${styles["shown-filters"]}`}>
+        //     <div className={styles["flex-row-container"]}>
+        //         <h2 className={styles["filters-heading"]}>Search Filters</h2>
+        //         <button aria-hidden={true} aria-label="Close filters" onClick={() => showHideFilters("hide")}><CloseIcon className={styles["close-filter-icon"]} color="var(--purple-main)"/></button>
+        //     </div>
+        //     <div className={styles["filters-content"]}>
+        //         <p className={styles["filters-title"]}>Disability Category</p>
+        //         <ul>
+        //             {disabilities.map((disability: string) => (
+        //                 <li key={disability}>
+        //                     <Checkbox id={`${disability}Checkbox`} text={toSentenceCase(disability)} defaultChecked={isFiltered(disability, disabilityFilter)}/>
+        //                 </li>
+        //             ))}
+        //         </ul>
+        //     </div>
+        //     <button onClick={() => showHideFilters("hide")} className={`${styles["primary-button"]} ${styles["apply-filter-button"]}`}>Apply Filters</button>
+        // </Form>
+        <Form id="filter-box" action="" className={styles["filters-container"]}>
+            <h2 className={styles["filters-heading"]}>Search Filters</h2>
+            <fieldset>
+                <legend className={styles["filters-title"]}>Disability Category</legend>
+                {disabilities.map((disability) => (
+                    <Checkbox key={disability} value={disability}/>
+                ))}
+            </fieldset>
+            <fieldset>
+                <legend className={styles["filters-title"]}>Genre Category</legend>
+                <RadioButton value="any" group="genre" checked={true}/>
+                {genres.map((x: string) => (
+                    <RadioButton key={x} value={x} group="genre"/>
+                ))}
+            </fieldset>
+            <button type="submit">Apply Filters</button>
         </Form>
     );
+}
+
+interface CheckboxProps { value: string; checked?: boolean; }
+function Checkbox({value, checked=false}: CheckboxProps) {
+    return (
+        <div>
+            <input type="checkbox" id={`${value}-checkbox`} defaultChecked={checked}/>
+            <label htmlFor={`${value}-checkbox`}>{toSentenceCase(value)}</label>
+        </div>
+    );
+}
+
+interface RadioButtonProps { value: string; group: string; checked?:boolean; }
+function RadioButton({value, group, checked=false}: RadioButtonProps) {
+    return (
+        <div>
+            <input type="radio" name={group} value={value} id={`${value}-${group}-radio`} defaultChecked={checked}/>
+            <label htmlFor={`${value}-${group}-radio`}>{toSentenceCase(value)}</label>
+        </div>
+    )
 }
 
 /**
@@ -120,7 +159,7 @@ function constructSearchQuery(formData: FormData): string {
  * // returns "Vision"
  * toSentenceCase("vision");
  */
-function toSentenceCase(words: string): string {
+export function toSentenceCase(words: string): string {
     let x = words.slice(0, 1).toUpperCase();
     let y = words.slice(1).toLowerCase();
     return x+y;

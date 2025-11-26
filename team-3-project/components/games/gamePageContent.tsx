@@ -95,7 +95,9 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFil
 
     return (
         <div className={styles["games-page"]}>
-            <FilterBox disabilityFilter={disabilityFilter}/>
+            <aside aria-label="Search Filters">
+                <FilterBox disabilityFilter={disabilityFilter}/>
+            </aside>
             <div id="games-page-background" className={styles["flex-container"]}>
                 <SearchHeading totalResults={results.length}/>
                 <ResultsList results={results} />
