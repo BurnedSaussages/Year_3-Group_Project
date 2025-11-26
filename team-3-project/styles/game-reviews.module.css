@@ -129,14 +129,16 @@
 
 .viewRatingButton:hover,
 .helpfulButton:hover,
-.replyButton:hover {
+.replyButton:hover,
+.viewRepliesButton:hover {
     background-color: var(--results-hover);
     border-color: var(--blue-main);
 }
 
 .viewRatingButton:focus,
 .helpfulButton:focus,
-.replyButton:focus {
+.replyButton:focus,
+.viewRepliesButton:focus {
     outline: 2px solid var(--blue-main);
     outline-offset: 2px;
 }
@@ -190,15 +192,6 @@
     gap: 0.25rem;
     margin-top: 0.5rem;
     margin-left: 56px;
-}
-
-.viewRepliesButton:hover {
-    background-color: var(--results-hover);
-}
-
-.viewRepliesButton:focus {
-    outline: 2px var(--blue-main);
-    outline-offset: 2px;
 }
 
 /* Expandable Rating Details Section */

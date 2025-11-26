@@ -6,9 +6,9 @@
  */
 
 import React from 'react';
-import Star from '@/components/games/star';
 import { fillStar } from '@/components/games/starRating';
 import styles from '@/styles/game-reviews.module.css';
+import StarIcon from "@/components/icons/starIcon";
 
 interface ReviewStarRatingProps {
     rating: number | null;
@@ -33,11 +33,11 @@ export default function ReviewStarRating({ rating, accessibility }: ReviewStarRa
             <div
                 className={styles.stars}
                 aria-label={`${rating.toFixed(1)} out of 5 stars`}>
-                <Star filled={fillStar(rating, 1)} />
-                <Star filled={fillStar(rating, 2)} />
-                <Star filled={fillStar(rating, 3)} />
-                <Star filled={fillStar(rating, 4)} />
-                <Star filled={fillStar(rating, 5)} />
+                <StarIcon filled={fillStar(rating, 1)}/>
+                <StarIcon filled={fillStar(rating, 2)}/>
+                <StarIcon filled={fillStar(rating, 3)}/>
+                <StarIcon filled={fillStar(rating, 4)}/>
+                <StarIcon filled={fillStar(rating, 5)}/>
                 <span className={styles.ratingValue} aria-hidden="true">{rating.toFixed(1)}</span>
             </div>
         );

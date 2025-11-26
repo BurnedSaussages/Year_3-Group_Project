@@ -334,7 +334,11 @@ export default function Reviews({ gameId }: ReviewsProps) {
                                 {expandedReplies.has(review.review_id) && review.replies && (
                                     <div className={styles.repliesContainer}>
                                         {review.replies.map((reply) => (
-                                            <div key={reply.review_reply_id} className={styles.replyItem}>
+                                            <div key={reply.review_reply_id}
+                                                 className={styles.replyItem}
+                                                 aria-label={`Reply by ${reply.username}, posted ${formatRelativeTime(reply.created_at)}. ${reply.review_text}`}
+                                                 tabIndex={0}
+                                            >
                                                 {/* Reply header */}
                                                 <div className={styles.replyHeader}>
                                                     <div className={styles.profilePictureContainer}>
