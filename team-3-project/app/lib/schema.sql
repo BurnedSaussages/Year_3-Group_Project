@@ -175,8 +175,7 @@ GROUP BY g.game_id;
 
 # ####################################################################################################
 
--- View to combine reviews with user information
-
+-- View to combine reviews with user information and number of replies
 CREATE VIEW review_details AS
 SELECT
     r.review_id,
@@ -191,6 +190,23 @@ SELECT
     r.vision_rating,
     r.likes as helpful_count,
     u.username,
-    u.profile_picture
+    u.profile_picture,
+    (SELECT COUNT(*) FROM review_replies rr WHERE rr.review_id = r.review_id) as reply_count
 FROM reviews r
          INNER JOIN users u ON r.user_id = u.user_id;
+
+# ####################################################################################################
+
+-- View for review replies with user information
+CREATE VIEW review_reply_details AS
+SELECT
+    rr.review_reply_id,
+    rr.review_id,
+    rr.user_id,
+    rr.review_text,
+    rr.date_created,
+    rr.likes,
+    u.username,
+    u.profile_picture
+FROM review_replies rr
+         INNER JOIN users u ON rr.user_id = u.user_id;

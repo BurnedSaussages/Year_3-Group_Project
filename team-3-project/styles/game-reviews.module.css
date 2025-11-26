@@ -39,20 +39,34 @@
     .reviewItem {
         border-bottom: 1px solid rgba(255, 255, 255, 0.15);
     }
+
+    .replyItem {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
 }
 
-.reviewItem:last-child {
+.reviewItem:last-child,
+.replyItem:last-child {
     border-bottom: none;
     margin-bottom: 0;
     padding-bottom: 0;
 }
 
-/* Review Header - Profile Picture and User Info */
-.reviewHeader {
+/* Review and Reply Header - Profile Picture and User Info */
+.reviewHeader,
+.replyHeader {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     margin-bottom: 0.75rem;
+}
+
+.reviewHeader {
+    justify-content: space-between;
+}
+
+.replyHeader {
+    margin-bottom: 0.5rem;
 }
 
 .profilePictureContainer {
@@ -82,15 +96,23 @@
     color: var(--text-secondary);
 }
 
-/* Review Text Content */
+/* Review and Reply Text Content */
 .reviewText {
     margin: 0 0 1rem 0;
     line-height: 1.6;
     color: var(--text-secondary);
 }
 
-/* View Rating Button */
-.viewRatingButton {
+.replyText {
+    margin: 0 0 0 48px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+/* Shared button styles */
+.viewRatingButton,
+.helpfulButton,
+.replyButton {
     padding: 0.5rem 1rem;
     background-color: transparent;
     border: 1px solid var(--border-color);
@@ -105,13 +127,77 @@
     gap: 0.5rem;
 }
 
-.viewRatingButton:hover {
+.viewRatingButton:hover,
+.helpfulButton:hover,
+.replyButton:hover {
     background-color: var(--results-hover);
     border-color: var(--blue-main);
 }
 
-.viewRatingButton:focus {
+.viewRatingButton:focus,
+.helpfulButton:focus,
+.replyButton:focus {
     outline: 2px solid var(--blue-main);
+    outline-offset: 2px;
+}
+
+/* Report Review Button */
+.reportButton {
+    padding: 0.375rem 0.75rem;
+    background-color: transparent;
+    border: 1.5px solid var(--text-secondary);
+    border-radius: 0.375rem;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    margin-left: auto;
+}
+
+.reportButton:hover {
+    background-color: rgba(239, 68, 68, 0.1);
+    border-color: var(--like);
+    color: var(--like);
+}
+
+.reportButton:focus {
+    outline: 2px solid var(--like);
+    outline-offset: 2px;
+}
+
+/* Review Actions Container */
+.reviewActions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.viewRepliesButton {
+    padding: 0.5rem 0.75rem;
+    background-color: transparent;
+    border: none;
+    border-radius: 0.375rem;
+    color: var(--blue-main);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+    margin-left: 56px;
+}
+
+.viewRepliesButton:hover {
+    background-color: var(--results-hover);
+}
+
+.viewRepliesButton:focus {
+    outline: 2px var(--blue-main);
     outline-offset: 2px;
 }
 
@@ -171,6 +257,21 @@
     font-size: 0.875rem;
     color: var(--text-secondary);
     font-style: italic;
+}
+
+/* Replies Container */
+.repliesContainer {
+    margin-left: 56px;
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Individual Reply Item */
+.replyItem {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 /* Load More Reviews Button */

@@ -14,6 +14,8 @@ import styles from '@/styles/game-reviews.module.css';
 import { formatRelativeTime } from '@/app/lib/utils/formatDate';
 import { ReviewsLoading, ReviewsError, ReviewsEmpty } from '@/components/games/details-page/reviewsStates';
 import ReviewStarRating from '@/components/games/details-page/reviewStarRating';
+// https://lucide.dev/icons/thumbs-up
+import { ThumbsUp } from 'lucide-react';
 
 /**
  * Interface for individual review data
@@ -31,6 +33,22 @@ interface Review {
     motor_rating: number | null;
     cognitive_rating: number | null;
     helpful_count: number;
+    reply_count?: number;
+    replies?: Reply[];
+}
+
+/**
+ * Interface for reply data
+ */
+interface Reply {
+    review_reply_id: number;
+    review_id: number;
+    user_id: number;
+    username: string;
+    profile_picture: string;
+    review_text: string;
+    created_at: string;
+    likes: number;
 }
 
 /**
@@ -53,9 +71,11 @@ export default function Reviews({ gameId }: ReviewsProps) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [expandedRating, setExpandedRating] = useState<Set<number>>(new Set());
+    const [expandedReplies, setExpandedReplies] = useState<Set<number>>(new Set());
     const [displayCount, setDisplayCount] = useState(3); // Show 3 reviews initially
 
     // Ref to store review element references for focus management
+    // https://stackoverflow.com/questions/66963289/useref-typescript-not-assignable-to-type-legacyrefhtmldivelement
     const reviewRefs = React.useRef<(HTMLDivElement | null)[]>([]);
 
     // Number of reviews to load at a time
@@ -75,6 +95,50 @@ export default function Reviews({ gameId }: ReviewsProps) {
             }
             return newSet;
         });
+    };
+
+    /**
+     * Toggles the expanded state of replies and fetches them if not already loaded
+     */
+    const toggleRepliesExpansion = async (reviewId: number) => {
+        // Check if already expanded - if so, just collapse
+        if (expandedReplies.has(reviewId)) {
+            setExpandedReplies(prev => {
+                const newSet = new Set(prev);
+                newSet.delete(reviewId);
+                return newSet;
+            });
+            return;
+        }
+
+        // Expand and fetch replies if not already loaded
+        setExpandedReplies(prev => new Set(prev).add(reviewId));
+
+        // Check if replies are already fetched for this review
+        const review = reviews.find(r => r.review_id === reviewId);
+        if (review?.replies) {
+            return; // Already have replies, just expanded them
+        }
+
+        // Fetch replies from API
+        try {
+            const response = await fetch(`/api/games/${gameId}/reviews/${reviewId}/replies`);
+            if (!response.ok) {
+                throw new Error('Failed to fetch replies');
+            }
+            const data = await response.json();
+
+            // Update the review with fetched replies
+            setReviews(prevReviews => prevReviews.map(r =>
+                r.review_id === reviewId
+                    // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax
+                    ? { ...r, replies: data.replies || [] }
+                    : r
+            ));
+        } catch (err) {
+            console.error('Error fetching replies:', err);
+            alert('Failed to load replies. Please try again.');
+        }
     };
 
     /**
@@ -171,7 +235,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
                                 />
                             </div>
 
-                            {/* Username */}
+                            {/* Username and Date */}
                             <div className={styles.reviewMeta}>
                                 <div className={styles.reviewUsername}>
                                     {review.username}
@@ -180,6 +244,19 @@ export default function Reviews({ gameId }: ReviewsProps) {
                                     {formatRelativeTime(review.created_at)}
                                 </div>
                             </div>
+
+                            {/* Report Review button */}
+                            <button
+                                onClick={() => {
+                                    // TODO: Implement report functionality when user authentication is ready
+                                    alert('Report functionality coming soon. Need logged-in users to report reviews.');
+                                }}
+                                className={styles.reportButton}
+                                aria-label={`Report ${review.username}'s review`}
+                            >
+                                Report
+                            </button>
+
                         </div>
 
                         {/* Review text */}
@@ -187,16 +264,43 @@ export default function Reviews({ gameId }: ReviewsProps) {
                             {review.review_text}
                         </p>
 
-                        {/* View Rating button */}
-                        <button
-                            onClick={() => toggleRatingExpansion(review.review_id)}
-                            className={styles.viewRatingButton}
-                            // https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded
-                            aria-expanded={expandedRating.has(review.review_id)}
-                            aria-controls={`rating-${review.review_id}`}
-                        >
-                            {expandedRating.has(review.review_id) ? 'Hide Rating ˄' : 'View Rating ˅'}
-                        </button>
+                        <div className={styles.reviewActions}>
+
+                            {/* View Rating button */}
+                            <button
+                                onClick={() => toggleRatingExpansion(review.review_id)}
+                                className={styles.viewRatingButton}
+                                // https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded
+                                aria-expanded={expandedRating.has(review.review_id)}
+                                aria-controls={`rating-${review.review_id}`}
+                            >
+                                {expandedRating.has(review.review_id) ? 'Hide Rating ˄' : 'View Rating ˅'}
+                            </button>
+
+                            {/* Helpful button */}
+                            <button
+                                onClick={() => {
+                                    // TODO: Implement helpful functionality when user authentication is ready
+                                    alert('Click helpful button functionality coming soon. Need logged-in user to like reviews.');
+                                }}
+                                className={styles.helpfulButton}
+                                aria-label={`${review.helpful_count} ${review.helpful_count === 1 ? 'person' : 'people'} found this review helpful. Click to like this review.`}
+                            >
+                                <ThumbsUp size={16} /> Helpful ({review.helpful_count})
+                            </button>
+
+                            {/* Reply button */}
+                            <button
+                                onClick={() => {
+                                    // TODO: Implement reply functionality when user authentication is ready
+                                    alert('Reply functionality coming soon. Need logged-in user to reply.');
+                                }}
+                                className={styles.replyButton}
+                                aria-label={`Reply to ${review.username}'s review`}
+                            >
+                                Reply
+                            </button>
+                        </div>
 
                         {/* Expandable rating */}
                         {expandedRating.has(review.review_id) && (
@@ -212,6 +316,54 @@ export default function Reviews({ gameId }: ReviewsProps) {
                                 <ReviewStarRating rating={review.motor_rating} accessibility="Motor" />
                                 <ReviewStarRating rating={review.cognitive_rating} accessibility="Cognitive" />
                             </div>
+                        )}
+
+                        {/* View Replies button - only show if there are replies */}
+                        {review.reply_count != null && review.reply_count > 0 && (
+                            <>
+                                <button
+                                    onClick={() => toggleRepliesExpansion(review.review_id)}
+                                    className={styles.viewRepliesButton}
+                                    aria-label={`${expandedReplies.has(review.review_id) ? 'Hide' : 'View'} ${review.reply_count} ${review.reply_count === 1 ? 'reply' : 'replies'}`}
+                                    aria-expanded={expandedReplies.has(review.review_id)}
+                                >
+                                    {expandedReplies.has(review.review_id) ? '▲' : '▼'} {review.reply_count} {review.reply_count === 1 ? 'reply' : 'replies'}
+                                </button>
+
+                                {/* Display replies when expanded */}
+                                {expandedReplies.has(review.review_id) && review.replies && (
+                                    <div className={styles.repliesContainer}>
+                                        {review.replies.map((reply) => (
+                                            <div key={reply.review_reply_id} className={styles.replyItem}>
+                                                {/* Reply header */}
+                                                <div className={styles.replyHeader}>
+                                                    <div className={styles.profilePictureContainer}>
+                                                        <Image
+                                                            src={reply.profile_picture}
+                                                            alt={`${reply.username}'s profile picture`}
+                                                            fill
+                                                            className={styles.profilePicture}
+                                                        />
+                                                    </div>
+                                                    <div className={styles.reviewMeta}>
+                                                        <div className={styles.reviewUsername}>
+                                                            {reply.username}
+                                                        </div>
+                                                        <div className={styles.reviewDate}>
+                                                            {formatRelativeTime(reply.created_at)}
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {/* Reply text */}
+                                                <p className={styles.replyText}>
+                                                    {reply.review_text}
+                                                </p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </>
                         )}
 
                     </div>

@@ -46,7 +46,8 @@ export async function GET(
             speech_rating: review.speech_rating,
             motor_rating: review.motor_rating,
             cognitive_rating: review.cognitive_rating,
-            helpful_count: review.helpful_count || 0
+            helpful_count: review.helpful_count || 0,
+            reply_count: Number(review.reply_count) || 0
         })) : [];
 
         // Return reviews data

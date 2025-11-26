@@ -203,6 +203,17 @@ INSERT INTO reviews (game_id, user_id, date_created, cognitive_rating, hearing_r
 (29, 7, NOW(), 1, 1, 1, 1, 1, 'Excellent game to improve concentration!', 2),
 (29, 8, NOW(), 1, 1, 1, 1, 1, 'Challenging and engaging.', 1);
 
+INSERT INTO review_replies (review_id, user_id, date_created, review_text, likes) VALUES
+(1, 6, NOW() - INTERVAL 2 HOUR, 'I totally agree! The accessibility features are amazing.', 2),
+(1, 7, NOW() - INTERVAL 1 HOUR, 'Yes, I wish more games had these options!', 1),
+(1, 8, NOW() - INTERVAL 30 MINUTE, 'Couldn''t have said it better myself!', 0);
+INSERT INTO review_replies (review_id, user_id, date_created, review_text, likes) VALUES
+(2, 5, NOW() - INTERVAL 3 HOUR, 'The developers mentioned they''re working on speech improvements in the next update!', 3);
+INSERT INTO review_replies (review_id, user_id, date_created, review_text, likes) VALUES
+(4, 9, NOW() - INTERVAL 5 HOUR, 'The audio team really outdid themselves on this one.', 1),
+(4, 10, NOW() - INTERVAL 4 HOUR, 'Agreed! Best sound design I''ve experienced.', 2);
+INSERT INTO review_replies (review_id, user_id, date_created, review_text, likes) VALUES
+(6, 2, NOW() - INTERVAL 6 HOUR, 'This game sets the standard for accessibility!', 4);
 
 INSERT INTO favourites (game_id, user_id, date_added) VALUES
 (0, 1, NOW()),
