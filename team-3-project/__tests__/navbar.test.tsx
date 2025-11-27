@@ -1,9 +1,7 @@
-// __tests__/navbar.test.tsx
 import { render, screen } from '@testing-library/react';
 import Header from '../components/header';
 import * as nextNavigation from 'next/navigation';
 
-// Mock the Next.js router hooks
 jest.mock('next/navigation', () => ({
   useRouter: jest.fn(),
   usePathname: jest.fn(),
@@ -11,7 +9,6 @@ jest.mock('next/navigation', () => ({
 
 describe('Header component', () => {
   beforeEach(() => {
-    // Reset mocks before each test
     (nextNavigation.useRouter as jest.Mock).mockReturnValue({
       push: jest.fn(),
     });

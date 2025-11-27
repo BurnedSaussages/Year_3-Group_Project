@@ -1,13 +1,10 @@
-// __tests__/manage-admin.test.tsx
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { mockUsers } from "../app/lib/mockData";
 
-// Mock fetch and confirm globally
 global.fetch = jest.fn(() => Promise.resolve({ json: () => Promise.resolve({}) })) as any;
 global.confirm = jest.fn(() => true);
 
-// Mock react-speech-recognition before importing component
 jest.mock("react-speech-recognition", () => ({
   __esModule: true,
   default: { startListening: jest.fn() },
@@ -22,7 +19,6 @@ describe("ManageAdmin Component", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    // Require the component after mocks are set
     ManageAdmin = require("../components/admin/addAdmins").default;
   });
 
@@ -47,9 +43,7 @@ describe("ManageAdmin Component", () => {
     const adminCheckbox = screen.getByLabelText("Show Admins");
     fireEvent.click(adminCheckbox);
 
-    // User1 is ADMIN
     expect(screen.queryByText("User1")).not.toBeInTheDocument();
-    // User2 is USER
     expect(screen.getByText("User2")).toBeInTheDocument();
   });
 
@@ -58,9 +52,7 @@ describe("ManageAdmin Component", () => {
     const usersCheckbox = screen.getByLabelText("Show Users");
     fireEvent.click(usersCheckbox);
 
-    // User2 is USER
     expect(screen.queryByText("User2")).not.toBeInTheDocument();
-    // User1 is ADMIN
     expect(screen.getByText("User1")).toBeInTheDocument();
   });
 
@@ -97,7 +89,6 @@ describe("ManageAdmin Component", () => {
   });
 
   test("voice command search filters users", async () => {
-    // Update the mock to simulate voice input
     const { useSpeechRecognition } = require("react-speech-recognition");
     (useSpeechRecognition as jest.Mock).mockReturnValue({
       transcript: "User1",

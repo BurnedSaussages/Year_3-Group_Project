@@ -3,14 +3,12 @@ import { render, screen } from "@testing-library/react";
 import AnalyticsCharts from "@/components/admin/analytics";
 import { mockGames, mockUsers, mockReports, mockReviews } from "../app/lib/mockData";
 
-// Mock useRouter from next/navigation
 jest.mock("next/navigation", () => ({
   useRouter: () => ({
     push: jest.fn(),
   }),
 }));
 
-// Mock SpeechRecognition to avoid errors in test
 jest.mock("react-speech-recognition", () => ({
   useSpeechRecognition: jest.fn(() => ({
     browserSupportsSpeechRecognition: false,
@@ -18,7 +16,6 @@ jest.mock("react-speech-recognition", () => ({
   default: { startListening: jest.fn() },
 }));
 
-// Sample mock data
 describe("AnalyticsCharts Component", () => {
   it("renders without crashing", () => {
     render(
@@ -30,7 +27,6 @@ describe("AnalyticsCharts Component", () => {
       />
     );
 
-    // Query the h2 title instead of the chart aria-label
     const title = screen.getByRole("heading", { name: /Most Liked Games/i });
     expect(title).toBeInTheDocument();
   });
@@ -45,11 +41,9 @@ describe("AnalyticsCharts Component", () => {
       />
     );
   
-    // Query the chart title
     const title = screen.getByRole("heading", { name: /Most Liked Games/i });
     expect(title).toBeInTheDocument();
   
-    // Optionally check chart SVG exists
     const chartSvg = title.nextElementSibling?.querySelector("svg");
     expect(chartSvg).toBeInTheDocument();
   });  
