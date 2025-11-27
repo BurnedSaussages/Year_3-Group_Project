@@ -19,7 +19,7 @@ interface Props {
   role?: string;
 }
 
-export default function Header({ role = "guest" }: Props) {
+export default function Header({ role = "admin" }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   let guest = false;
