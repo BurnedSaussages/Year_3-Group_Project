@@ -119,6 +119,7 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
     const nextIndex = (currentIndex + 1) % views.length;
     setView(views[nextIndex]);
     setFilter(null);
+    speakCurrentView(views[nextIndex]);
   };
 
   const filterByAccessibility = (game: GameOverview): boolean => {
@@ -218,7 +219,7 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
       <button aria-label="Previous chart view" onClick={handlePrev} className={styles.arrowButton}>
         <ArrowLeft className="w-5 h-5 text-white"/>
       </button>
-      <h2 className={styles.title}>{viewLabels[view]}</h2>
+      <h2 tabIndex={0} className={styles.title}>{viewLabels[view]}</h2>
       <button aria-label="Next chart view" onClick={handleNext} className={styles.arrowButton}>
         <ArrowRight className="w-5 h-5 text-white"/>
       </button>
