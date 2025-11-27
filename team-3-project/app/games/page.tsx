@@ -19,6 +19,6 @@ export default async function Page({ searchParams, }: {
     const results = await getGameOverviews(disability, genre);
     console.log(await searchParams);
     return (
-        <GamePageContent results={results} disabilityFilter={disability?.toString()}/>
+        <GamePageContent results={results} disabilityFilter={disability?.toString()} genreFilter={genre?.toString()}/>
     );
 }

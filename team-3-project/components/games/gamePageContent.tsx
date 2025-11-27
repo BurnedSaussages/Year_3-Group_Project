@@ -28,7 +28,7 @@ const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
 /**
  * Props for the GamePageContent component
  */
-interface GamePageContentProps { results: GameOverview[], disabilityFilter?: string }
+interface GamePageContentProps { results: GameOverview[], disabilityFilter?: string; genreFilter?: string }
 
 /**
  * Container component to hold all the client-side logic in one place, including the voice commands. Returns the
@@ -36,7 +36,7 @@ interface GamePageContentProps { results: GameOverview[], disabilityFilter?: str
  * @param {GameOverview[]} results - list of games from the database to pass to ResultsList
  * @param {string?} disabilityFilter - which (if any) disabilities are filtered, to pass to FilterBox
  */
-const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFilter}) => {
+const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFilter, genreFilter}) => {
     const router = useRouter();
     // inspired to use Fuse after reading this:
     // https://blogs.perficient.com/2025/03/17/implementing-a-fuzzy-search-in-react-js-using-fuse-js/
@@ -96,7 +96,7 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFil
     return (
         <div className={styles["games-page"]}>
             <aside aria-label="Search Filters">
-                <FilterBox disabilityFilter={disabilityFilter}/>
+                <FilterBox disabilityFilter={disabilityFilter} genreFilter={genreFilter!=undefined ? genreFilter : ""}/>
             </aside>
             <div id="games-page-background" className={styles["flex-container"]}>
                 <SearchHeading totalResults={results.length}/>

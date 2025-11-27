@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import {ChangeEvent, useEffect, useState} from "react";
 import { useRouter } from "next/navigation";
 import Form from "next/form";
 import styles from "@/styles/games.module.css";
@@ -17,7 +17,7 @@ const genres = [
 /**
  * Props for the FilterBox component
  */
-interface FilterBoxProps { disabilityFilter?: string; }
+interface FilterBoxProps { disabilityFilter?: string; genreFilter: string }
 
 /**
  * Sidebar for filtering the list of games, which changes style to a dialog box on mobile. Automatically handles the
@@ -25,13 +25,20 @@ interface FilterBoxProps { disabilityFilter?: string; }
  *
  * Fully voice-controlled, which is handled by its parent (the GamePageContent component).
  * @param disabilityFilter - which disability filters are applied (e.g. "vision")
+ * @param genreFilter - which genre filter (if any) is applied (e.g. "arcade")
  * @returns rendered FilterBox component, with the filter checkboxes already ticked
  * @example
- * // returns FilterBox with hearingCheckbox and motorCheckbox ticked
- * <FilterBox disabilityFilter="hearing+motor"/>
+ * // returns FilterBox with hearing-checkbox and motor-checkbox ticked
+ * <FilterBox disabilityFilter="hearing+motor" genreFilter="puzzle"/>
  */
-export default function FilterBox({disabilityFilter}: FilterBoxProps) {
+export default function FilterBox({disabilityFilter, genreFilter}: FilterBoxProps) {
     const router = useRouter();
+    console.log(genreFilter);
+    // const [genreSelected, setGenreSelected] = useState(genreFilter);
+    // const handleSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    //     setGenreSelected(event.target.value);
+    //     console.log(genreSelected);
+    // }
     /**
      * Adds resize handler to the window, checking to see when the page goes from desktop width to mobile, and toggling
      * the filters' visibility
@@ -58,9 +65,21 @@ export default function FilterBox({disabilityFilter}: FilterBoxProps) {
      * @param {FormData} formData - which checkbox filters are selected
      */
     async function applyFilters(formData: FormData) {
-        const query = constructSearchQuery(formData);
-        console.log(query);
-        router.push(`/games?query=&disability=${query}`);
+        const disability = constructDisabilityQuery(formData);
+        const genre = formData.get("genre");
+        let query = "";
+        if (disability!="") {
+            if (query=="") {query = query.concat("?");}
+            else {query = query.concat("&");}
+            query = query.concat(`disability=${disability}`);
+        }
+        if (genre!=null && genre!="") {
+            if (query=="") {query = query.concat("?");}
+            else {query = query.concat("&");}
+            query = query.concat(`genre=${genre}`);
+        }
+        console.log(disability);
+        router.push(`/games${query}`);
     }
     return (
         // <Form id="filter-box" action={applyFilters} className={`${styles["filters-container"]} ${styles["shown-filters"]}`}>
@@ -80,22 +99,22 @@ export default function FilterBox({disabilityFilter}: FilterBoxProps) {
         //     </div>
         //     <button onClick={() => showHideFilters("hide")} className={`${styles["primary-button"]} ${styles["apply-filter-button"]}`}>Apply Filters</button>
         // </Form>
-        <Form id="filter-box" action="" className={styles["filters-container"]}>
+        <Form id="filter-box" action={applyFilters} className={styles["filters-container"]}>
             <h2 className={styles["filters-heading"]}>Search Filters</h2>
-            <fieldset>
+            <fieldset name="disability">
                 <legend className={styles["filters-title"]}>Disability Category</legend>
                 {disabilities.map((disability) => (
-                    <Checkbox key={disability} value={disability}/>
+                    <Checkbox key={disability} value={disability} checked={isFiltered(disability, disabilityFilter)}/>
                 ))}
             </fieldset>
-            <fieldset>
-                <legend className={styles["filters-title"]}>Genre Category</legend>
-                <RadioButton value="any" group="genre" checked={true}/>
-                {genres.map((x: string) => (
-                    <RadioButton key={x} value={x} group="genre"/>
+            <label htmlFor="genre-select">Genre Category</label>
+            <select id="genre-select" name="genre" defaultValue={genreFilter}>
+                <option value="">Any Genre</option>
+                {genres.map((genre: string) => (
+                    <option key={genre} value={genre}>{toSentenceCase(genre)}</option>
                 ))}
-            </fieldset>
-            <button type="submit">Apply Filters</button>
+            </select>
+            <button type="submit" className={styles["primary-button"]}>Apply Filters</button>
         </Form>
     );
 }
@@ -104,7 +123,7 @@ interface CheckboxProps { value: string; checked?: boolean; }
 function Checkbox({value, checked=false}: CheckboxProps) {
     return (
         <div>
-            <input type="checkbox" id={`${value}-checkbox`} defaultChecked={checked}/>
+            <input type="checkbox" id={`${value}-checkbox`} name={`${value}-checkbox`} defaultChecked={checked}/>
             <label htmlFor={`${value}-checkbox`}>{toSentenceCase(value)}</label>
         </div>
     );
@@ -139,10 +158,10 @@ function isFiltered(name: string, filter?: string): boolean {
  * @param {FormData} formData - the submitted data from the FilterBox form
  * @returns {string} the url query string to pass to the router
  */
-function constructSearchQuery(formData: FormData): string {
+function constructDisabilityQuery(formData: FormData): string {
     let query: string = "";
     for (let d of disabilities) {
-        if (formData.get(`${d}Checkbox`)!= null) {
+        if (formData.get(`${d}-checkbox`)!= null) {
             if (query!="") {query = query.concat("+");}
             query = query.concat(d);
         }
