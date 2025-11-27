@@ -73,7 +73,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
     const [expandedRating, setExpandedRating] = useState<Set<number>>(new Set());
     const [expandedReplies, setExpandedReplies] = useState<Set<number>>(new Set());
     const [displayCount, setDisplayCount] = useState(3); // Show 3 reviews initially
-    const [sortBy, setSortBy] = useState<'recent' | 'helpful'>('recent');
+    const [sortBy, setSortBy] = useState<'recent' | 'helpful' | 'vision_rating' | 'hearing_rating' | 'speech_rating' | 'motor_rating' | 'cognitive_rating'  >('recent');
 
     // Ref to store review element references for focus management
     // https://stackoverflow.com/questions/66963289/useref-typescript-not-assignable-to-type-legacyrefhtmldivelement
@@ -192,11 +192,62 @@ export default function Reviews({ gameId }: ReviewsProps) {
      * Get sorted reviews based on current sort option
      */
     const getSortedReviews = () => {
+        // Copy the array so that the original state stays unchanged, sorts without side effects
+        // https://www.geeksforgeeks.org/javascript/copy-array-items-into-another-array-in-javascript/
         const reviewsCopy = [...reviews];
 
         if (sortBy === 'helpful') {
             // Sort by helpful_count (most helpful first)
+            // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
             return reviewsCopy.sort((a, b) => b.helpful_count - a.helpful_count);
+        }
+
+        if (sortBy === 'vision_rating') {
+            // Sort by vision rating (highest first, nulls last)
+            return reviewsCopy.sort((a, b) => {
+                // if a is null: put a after b (push to end)
+                if (a.vision_rating === null) return 1;
+                // if b is null: put a before b (a has rating, keep it up front)
+                if (b.vision_rating === null) return -1;
+                // Both a and b have ratings: sort descending
+                return b.vision_rating - a.vision_rating;
+            });
+        }
+
+        if (sortBy === 'hearing_rating') {
+            // Sort by hearing rating (highest first, nulls last)
+            return reviewsCopy.sort((a, b) => {
+                if (a.hearing_rating === null) return 1;
+                if (b.hearing_rating === null) return -1;
+                return b.hearing_rating - a.hearing_rating;
+            });
+        }
+
+        if (sortBy === 'speech_rating') {
+            // Sort by speech rating (highest first, nulls last)
+            return reviewsCopy.sort((a, b) => {
+                if (a.speech_rating === null) return 1;
+                if (b.speech_rating === null) return -1;
+                return b.speech_rating - a.speech_rating;
+            });
+        }
+
+        if (sortBy === 'motor_rating') {
+            // Sort by motor rating (highest first, nulls last)
+            return reviewsCopy.sort((a, b) => {
+                if (a.motor_rating === null) return 1;
+                if (b.motor_rating === null) return -1;
+                return b.motor_rating - a.motor_rating;
+            });
+        }
+
+        if (sortBy === 'cognitive_rating') {
+            // Sort by cognitive rating (highest first, nulls last)
+            return reviewsCopy.sort((a, b) => {
+                if (a.cognitive_rating === null) return 1;
+                if (b.cognitive_rating === null) return -1;
+                return b.cognitive_rating - a.cognitive_rating;
+            });
         }
 
         // Default: Most recent (already sorted from API by date_created DESC)
@@ -235,12 +286,17 @@ export default function Reviews({ gameId }: ReviewsProps) {
                     <select
                         id="sort-reviews"
                         value={sortBy}
-                        onChange={(e) => setSortBy(e.target.value as 'recent' | 'helpful')}
+                        onChange={(e) => setSortBy(e.target.value as 'recent' | 'helpful' | 'vision_rating' | 'hearing_rating' | 'speech_rating' | 'motor_rating' | 'cognitive_rating')}
                         className={styles.sortDropdown}
                         aria-label="Sort reviews by"
                     >
                         <option value="recent">Most Recent</option>
                         <option value="helpful">Most Helpful</option>
+                        <option value="vision_rating">Vision Rating</option>
+                        <option value="hearing_rating">Hearing Rating</option>
+                        <option value="speech_rating">Speech Rating</option>
+                        <option value="motor_rating">Motor Rating</option>
+                        <option value="cognitive_rating">Cognitive Rating</option>
                     </select>
                 </div>
             </div>
