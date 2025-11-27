@@ -11,7 +11,6 @@ html, body {
     padding: 32px 24px;
   }
   
-  /* Page Title */
   .title {
     font-size: var(--font-size-extra-large);
     font-weight: 700;
@@ -20,7 +19,6 @@ html, body {
     letter-spacing: -0.5px;
   }
   
-  /* Search Bar */
   .search {
     width: 100%;
     padding: 12px 16px;
@@ -49,7 +47,6 @@ html, body {
     background: rgba(255, 255, 255, 0.85);
   }
   
-  /* Filters */
   .filters {
     display: flex;
     gap: 20px;
@@ -72,14 +69,12 @@ html, body {
     cursor: pointer;
   }
   
-  /* User List */
   .list {
     display: flex;
     flex-direction: column;
     gap: 16px;
   }
   
-  /* User Row — glass card style */
   .userRow {
     position: relative;
   
@@ -100,7 +95,6 @@ html, body {
     overflow: hidden;
   }
   
-  /* Gradient overlay like the homepage cards */
   .userRow::before {
     content: "";
     position: absolute;
@@ -141,7 +135,6 @@ html, body {
     opacity: 0.35;
   }
 
-  /* Avatar */
   .avatar {
     border-radius: 12px;
     width: 48px;
@@ -149,8 +142,7 @@ html, body {
     object-fit: cover;
     z-index: 1;
   }
-  
-  /* User info */
+
   .info {
     flex: 1;
     z-index: 1;
@@ -167,26 +159,7 @@ html, body {
     color: var(--text-secondary);
     margin-top: 2px;
   }
-  
-  /* Checkbox (admin toggle) */
-  .checkboxLabel {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  
-    font-size: var(--font-size-text);
-    color: var(--text-secondary);
-    z-index: 1;
-  }
-  
-  .checkboxLabel input {
-    width: 18px;
-    height: 18px;
-    cursor: pointer;
-    accent-color: var(--purple-main);
-  }
-  
-  /* Dark mode adjustments */
+    
   @media (prefers-color-scheme: dark) {
     .userRow {
       background: rgba(255,255,255,0.07);
@@ -215,7 +188,6 @@ html, body {
     }
   }
   
-  /* Mobile */
   @media (max-width: 600px) {
     .userRow {
       flex-direction: column;
@@ -231,3 +203,248 @@ html, body {
       margin-top: 8px;
     }
   }  
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .deleteButton {
+    background-color: var(--delete);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .deleteButton:hover {
+      background-color: var(--delete-hover);
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  }
+
+
+/*#26 Himalaya Singh  - https://getcssscan.com/css-checkboxes-examples*/
+
+/* <div class="checkbox-wrapper-26">
+  <input type="checkbox" id="_checkbox-26">
+  <label for="_checkbox-26">
+    <div class="tick_mark"></div>
+  </label>
+</div> */
+
+.checkbox-wrapper-26 * {
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+  }
+
+  .checkbox-wrapper-26 input[type="checkbox"] {
+    display: none;
+  }
+
+  .checkbox-wrapper-26 label {
+    --size: 25px;
+    --shadow: calc(var(--size) * .07) calc(var(--size) * .1);
+
+    position: relative;
+    display: block;
+    width: var(--size);
+    height: var(--size);
+    margin: 0 auto;
+    background-color: #f72414;
+    border-radius: 50%;
+    /* box-shadow: 0 var(--shadow) var(--header-shadow); */
+    cursor: pointer;
+    transition: 0.2s ease transform, 0.2s ease background-color,
+      0.2s ease box-shadow;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .checkbox-wrapper-26 label:before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    width: calc(var(--size) * .7);
+    height: calc(var(--size) * .7);
+    margin: 0 auto;
+    background-color: var(--border-color);
+    transform: translateY(-50%);
+    border-radius: 50%;
+    /* box-shadow: inset 0 var(--shadow) var(--header-shadow); */
+    transition: 0.2s ease width, 0.2s ease height;
+  }
+
+  .checkbox-wrapper-26 label:hover:before {
+    width: calc(var(--size) * .55);
+    height: calc(var(--size) * .55);
+    /* box-shadow: inset 0 var(--shadow) var(--header-shadow); */
+  }
+
+  .checkbox-wrapper-26 label:active {
+    transform: scale(0.9);
+  }
+
+  .checkbox-wrapper-26 .tick_mark {
+    position: absolute;
+    top: -1px;
+    right: 0;
+    left: calc(var(--size) * -.05);
+    width: calc(var(--size) * .6);
+    height: calc(var(--size) * .6);
+    margin: 0 auto;
+    margin-left: calc(var(--size) * .14);
+    transform: rotateZ(-40deg);
+  }
+
+  .checkbox-wrapper-26 .tick_mark:before,
+  .checkbox-wrapper-26 .tick_mark:after {
+    content: "";
+    position: absolute;
+    background-color: #fff;
+    border-radius: 2px;
+    opacity: 0;
+    transition: 0.2s ease transform, 0.2s ease opacity;
+  }
+
+  .checkbox-wrapper-26 .tick_mark:before {
+    left: 0;
+    bottom: 0;
+    width: calc(var(--size) * .1);
+    height: calc(var(--size) * .3);
+    /* box-shadow: -2px 0 5px rgba(0, 0, 0, 0.23); */
+    transform: translateY(calc(var(--size) * -.68));
+  }
+
+  .checkbox-wrapper-26 .tick_mark:after {
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: calc(var(--size) * .1);
+    /* box-shadow: 0 3px 5px rgba(0, 0, 0, 0.23); */
+    transform: translateX(calc(var(--size) * .78));
+  }
+
+  .checkbox-wrapper-26 input[type="checkbox"]:checked + label {
+    background-color: #07d410;
+    /* box-shadow: 0 var(--shadow) var(--header-shadow); */
+  }
+
+  .checkbox-wrapper-26 input[type="checkbox"]:checked + label:before {
+    width: 0;
+    height: 0;
+  }
+
+  .checkbox-wrapper-26 input[type="checkbox"]:checked + label .tick_mark:before,
+  .checkbox-wrapper-26 input[type="checkbox"]:checked + label .tick_mark:after {
+    transform: translate(0);
+    opacity: 1;
+  }
+/* </style> */
+
+
+/*#7 by Mauricio Allende - https://getcssscan.com/css-checkboxes-examples*/
+
+/* <div class="checkbox-wrapper-7">
+  <input class="tgl tgl-ios" id="cb2-7" type="checkbox"/>
+  <label class="tgl-btn" for="cb2-7">
+</div>
+
+<style> */
+  .checkbox-wrapper-7 .tgl {
+    display: none;
+  }
+  
+  .checkbox-wrapper-7 {
+    display: flex;
+    flex-direction: column; 
+    align-items: center;
+    gap: 8px;               
+  }
+  .checkbox-wrapper-7 .tgl,
+  .checkbox-wrapper-7 .tgl:after,
+  .checkbox-wrapper-7 .tgl:before,
+  .checkbox-wrapper-7 .tgl *,
+  .checkbox-wrapper-7 .tgl *:after,
+  .checkbox-wrapper-7 .tgl *:before,
+  .checkbox-wrapper-7 .tgl + .tgl-btn {
+    box-sizing: border-box;
+  }
+  .checkbox-wrapper-7 .tgl + .tgl-btn {
+    outline: 0;
+    display: block;
+    width: 4em;
+    height: 2em;
+    position: relative;
+    cursor: pointer;
+    -webkit-user-select: none;
+       -moz-user-select: none;
+        -ms-user-select: none;
+            user-select: none;
+  }
+  .checkbox-wrapper-7 .tgl + .tgl-btn:after,
+  .checkbox-wrapper-7 .tgl + .tgl-btn:before {
+    position: relative;
+    display: block;
+    content: "";
+    width: 50%;
+    height: 100%;
+  }
+  .checkbox-wrapper-7 .tgl + .tgl-btn:after {
+    left: 0;
+  }
+  .checkbox-wrapper-7 .tgl + .tgl-btn:before {
+    display: none;
+  }
+  .checkbox-wrapper-7 .tgl:checked + .tgl-btn:after {
+    left: 50%;
+  }
+
+  .checkbox-wrapper-7 .tgl-ios + .tgl-btn {
+    background: var(--border-color);
+    border-radius: 2em;
+    padding: 2px;
+    transition: all 0.4s ease;
+    border: 1px solid var(--foreground);
+  }
+  .checkbox-wrapper-7 .tgl-ios + .tgl-btn:after {
+    border-radius: 2em;
+    background: var(--foreground);
+    transition: left 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), padding 0.3s ease, margin 0.3s ease;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 4px 0 rgba(0, 0, 0, 0.08);
+  }
+  .checkbox-wrapper-7 .tgl-ios + .tgl-btn:hover:after {
+    will-change: padding;
+  }
+  .checkbox-wrapper-7 .tgl-ios + .tgl-btn:active {
+    box-shadow: inset 0 0 0 2em var(--border-color);
+  }
+  .checkbox-wrapper-7 .tgl-ios + .tgl-btn:active:after {
+    padding-right: 0.8em;
+  }
+  .checkbox-wrapper-7 .tgl-ios:checked + .tgl-btn {
+    background: var(--purple-light);
+  }
+  .checkbox-wrapper-7 .tgl-ios:checked + .tgl-btn:active {
+    box-shadow: none;
+  }
+  .checkbox-wrapper-7 .tgl-ios:checked + .tgl-btn:active:after {
+    margin-left: -0.8em;
+  }
+
+/* </style> */
+
+
+.filterLabel {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+  display: block;
+}

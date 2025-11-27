@@ -37,6 +37,20 @@ export async function getGameOverviews(disability?: string) {
     }
 }
 
+export async function getGameById(gameId: number): Promise<GameOverview | null> {
+  let conn;
+  try {
+    conn = await pool.getConnection();
+    const rows = await conn.query<GameOverview[]>("SELECT * FROM games WHERE game_id = ?", [gameId]);
+    return rows[0] || null;
+  } catch (err) {
+    console.error(err);
+    return null;
+  } finally {
+    if (conn) conn.release();
+  }
+}
+
 export async function getUsers() {
     let conn;
     try {
@@ -48,6 +62,20 @@ export async function getUsers() {
         throw err;
     }
 }
+
+export async function getUserById(userId: number): Promise<User | null> {
+    let conn;
+    try {
+      conn = await pool.getConnection();
+      const rows = await conn.query<User[]>("SELECT * FROM users WHERE user_id = ?", [userId]);
+      return rows[0] || null;
+    } catch (err) {
+      console.error(err);
+      return null;
+    } finally {
+      if (conn) conn.release();
+    }
+  }  
 
 export async function getFavourites(userId: number): Promise<number[]> {
     let conn;
@@ -264,6 +292,35 @@ export async function getRepliesByReplyId(replyId: number): Promise<ReviewReply[
     } catch (err) {
         if (conn) conn.end();
         throw err;
+    }
+}
+
+
+export async function getReviewByIdDB(reviewId: number): Promise<Review | null> {
+    let conn;
+    try {
+      conn = await pool.getConnection();
+      const rows = await conn.query<Review[]>("SELECT * FROM reviews WHERE review_id = ?", [reviewId]);
+      return rows[0] || null;
+    } catch (err) {
+      console.error(err);
+      return null;
+    } finally {
+      if (conn) conn.release();
+    }
+}
+
+export async function getReplyByIdDB(replyId: number): Promise<ReviewReply | null> {
+    let conn;
+    try {
+      conn = await pool.getConnection();
+      const rows = await conn.query<ReviewReply[]>("SELECT * FROM review_replies WHERE review_reply_id = ?", [replyId]);
+      return rows[0] || null;
+    } catch (err) {
+      console.error(err);
+      return null;
+    } finally {
+      if (conn) conn.release();
     }
 }
 

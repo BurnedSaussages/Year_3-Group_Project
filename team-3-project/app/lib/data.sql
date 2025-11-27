@@ -1,16 +1,16 @@
 USE project_database;
 
 INSERT INTO users (user_id, username, email, password, role, profile_picture) VALUES
-(1, 'alice123', 'alice@example.com', 'Password1!', 'ADMIN', NULL),
-(2, 'bob_the_gamer', 'bob@example.com', 'GamerBob2025', 'USER', NULL),
-(3, 'carol89', 'carol@example.com', 'CarolPass99', 'USER', NULL),
-(4, 'daveplays', 'dave@example.com', 'DaveRocks!42', 'USER', NULL),
-(5, 'eve_the_dev', 'eve@example.com', 'EveDev#2025', 'USER', NULL),
-(6, 'frankie', 'frank@example.com', 'Frank!321', 'USER', NULL),
-(7, 'grace_gamer', 'grace@example.com', 'GraceWins77', 'USER', NULL),
-(8, 'henry_h', 'henry@example.com', 'HenRy-88', 'USER', NULL),
-(9, 'isa_plays', 'isabel@example.com', 'IsaPlay$55', 'USER', NULL),
-(10, 'jack_the_quick', 'jack@example.com', 'QuickJack!9', 'USER', NULL);
+(1, 'Sam Carter', 'samtc.1107@gmail.com', 'Password1!', 'ADMIN', NULL),
+(2, 'bob_the_gamer', 'samtc.1107@gmail.com', 'GamerBob2025', 'USER', NULL),
+(3, 'carol89', 'samtc.1107@gmail.com', 'CarolPass99', 'USER', NULL),
+(4, 'daveplays', 'samtc.1107@gmail.com', 'DaveRocks!42', 'USER', "shrek.png"),
+(5, 'eve_the_dev', 'samtc.1107@gmail.com', 'EveDev#2025', 'USER', NULL),
+(6, 'frankie', 'samtc.1107@gmail.com', 'Frank!321', 'USER', NULL),
+(7, 'grace_gamer', 'samtc.1107@gmail.com', 'GraceWins77', 'USER', NULL),
+(8, 'henry_h', 'samtc.1107@gmail.com', 'HenRy-88', 'USER', NULL),
+(9, 'isa_plays', 'samtc.1107@gmail.com', 'IsaPlay$55', 'USER', NULL),
+(10, 'jack_the_quick', 'samtc.1107@gmail.com', 'QuickJack!9', 'USER', NULL);
 
 
 INSERT INTO games (

@@ -1,17 +1,10 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import {
-  GameReports,
-  ReviewReports,
-  ReplyReports,
-  User,
-  GameOverview,
-  ReviewReply,
-  Review,
-} from "@/app/lib/definitions";
+import { GameReports, ReviewReports, ReplyReports, User, GameOverview, ReviewReply, Review, } from "@/app/lib/definitions";
 import styles from "@/styles/admin-reports.module.css";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 import Fuse from "fuse.js";
+import { getGameById } from "@/app/lib/data";
 
 /**
  * Props for the PendingReports admin component.
@@ -36,11 +29,44 @@ type Props = {
   replies: ReviewReply[];
   reviews: Review[];
 };
+type ReportStatus = "DISMISS" | "REMOVE";
+type ReportType = "game" | "review" | "reply";
 
-// Type guards
-function isReplyReport(report: ReviewReports | ReplyReports): report is ReplyReports {
-  return (report as ReplyReports).reply_id !== undefined;
+/**
+ * Message for the reporting user
+ */
+function getMessage(
+  status: ReportStatus,
+  type: ReportType,
+  reporterUsername: string,
+  contentAuthorUsername?: string,
+  contentMessage?: string
+): string {
+  if (status === "DISMISS") {
+    return `Hello ${reporterUsername},\n\nYour report for ${contentAuthorUsername ? `${contentAuthorUsername}'s message` : "the content"} "${contentMessage || ""}" has been reviewed and dismissed. Thank you for helping keep our community safe!`;
+  } else if (status === "REMOVE") {
+    return `Hello ${reporterUsername},\n\nYour report for ${contentAuthorUsername ? `${contentAuthorUsername}'s message` : "the content"} "${contentMessage || ""}" has been actioned and the reported content has been removed.`;
+  }
+  return "Hello, this is a notification regarding your report.";
 }
+
+/**
+ * Message for the author of the content
+ */
+function getAuthorMessage(
+  type: ReportType,
+  authorUsername: string,
+  contentMessage: string,
+  gameTitle?: string,
+  reason?: string
+): string {
+  if (type === "game") {
+    return `Hello ${authorUsername},\n\nYour game content has been removed.\nGame: ${gameTitle || "Unknown"}\nReason: ${reason || "Not provided"}`;
+  } else {
+    return `Hello ${authorUsername},\n\nYour message has been removed.\nMessage: "${contentMessage}"\n${gameTitle ? `Game: ${gameTitle}` : ""}\nReason: ${reason || "Not provided"}`;
+  }
+}
+
 
 function isReviewReport(report: ReviewReports | ReplyReports): report is ReviewReports {
   return (report as ReviewReports).review_id !== undefined;
@@ -174,12 +200,14 @@ export default function PendingReports({
     focusFirstReport("user");
   };
 
+
+
   const handleDismiss = async () => {
     if (!modal) return;
-
+  
     let reportType: "game" | "review" | "reply";
     let reportId: number;
-
+  
     if (modal.type === "game") {
       reportType = "game";
       reportId = (modal.report as GameReports).reported_game_id;
@@ -190,33 +218,75 @@ export default function PendingReports({
       reportType = "reply";
       reportId = (modal.report as ReplyReports).reported_reply_id;
     }
-
+  
     try {
+      // 1️⃣ Update report status in DB
       await fetch("/api/admin/report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: reportType, id: reportId, status: "DISMISS" }),
       });
-
+  
+      // 2️⃣ Find reporter and content author
+      const reporter = users.find(u => u.user_id === modal.report.user_id);
+  
+      let contentAuthor: User | undefined;
+      let contentMessage: string | undefined;
+      let game: GameOverview | undefined;
+  
+      if (modal.type === "game") {
+        game = games.find(g => g.game_id === (modal.report as GameReports).game_id);
+        contentMessage = (modal.report as GameReports).reason;
+      } else if (isReviewReport(modal.report)) {
+        const review = reviews.find(r => r.review_id === (modal.report as ReviewReports).review_id);
+        contentAuthor = users.find(u => u.user_id === review?.user_id);
+        contentMessage = review?.review_text || "";
+        game = games.find(g => g.game_id === review?.game_id);
+      } else {
+        const reply = replies.find(r => r.review_reply_id === (modal.report as ReplyReports).reply_id);
+        contentAuthor = users.find(u => u.user_id === reply?.user_id);
+        contentMessage = reply?.review_text || "";
+        const review = reviews.find(r => r.review_id === reply?.review_id);
+        game = games.find(g => g.game_id === review?.game_id);
+      }
+  
+      // 3️⃣ Email to reporter
+      if (reporter) {
+        const message = getMessage("DISMISS", reportType, reporter.username, contentAuthor?.username, contentMessage);
+        await fetch("/api/admin/email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            to: reporter.email,
+            subject: "Report Dismissed",
+            message,
+          }),
+        });
+      }
+  
+      // 4️⃣ Update UI
       if (reportType === "game") setGameReports(prev => prev.filter(r => r.reported_game_id !== reportId));
       else if (reportType === "review") setReviewReports(prev => prev.filter(r => r.reported_review_id !== reportId));
       else setReplyReports(prev => prev.filter(r => r.reported_reply_id !== reportId));
-
+  
       setModal(null);
       if (reportType === "game") focusFirstReport("game");
       else focusFirstReport("user");
-      } catch (err) {
-    console.error(err);
-  }
-};
-
+    } catch (err) {
+      console.error("Error dismissing report:", err);
+    }
+  };
+  
   const handleRemove = async () => {
     if (!modal) return;
-
+  
+    const reason = prompt("Please enter the reason for removal:");
+    if (!reason) return;
+  
     let reportType: "game" | "review" | "reply";
     let reportId: number; // reported_*_id
     let itemId: number;   // actual item id
-
+  
     if (modal.type === "game") {
       reportType = "game";
       reportId = (modal.report as GameReports).reported_game_id;
@@ -230,32 +300,87 @@ export default function PendingReports({
       reportId = (modal.report as ReplyReports).reported_reply_id;
       itemId = (modal.report as ReplyReports).reply_id;
     }
-
+  
     try {
+      // 1️⃣ Remove item from DB
       await fetch("/api/admin/report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: reportType, id: itemId, status: "REMOVE_ITEM" }),
       });
-
+  
+      // 2️⃣ Mark report as removed
       await fetch("/api/admin/report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: reportType, id: reportId, status: "REMOVE" }),
       });
-
+  
+      // 3️⃣ Find reporter and content author
+      const reporter = users.find(u => u.user_id === modal.report.user_id);
+  
+      let contentAuthor: User | undefined;
+      let contentMessage: string | undefined;
+      let game: GameOverview | undefined;
+  
+      if (modal.type === "game") {
+        game = games.find(g => g.game_id === (modal.report as GameReports).game_id);
+        contentMessage = (modal.report as GameReports).reason;
+      } else if (isReviewReport(modal.report)) {
+        const review = reviews.find(r => r.review_id === (modal.report as ReviewReports).review_id);
+        contentAuthor = users.find(u => u.user_id === review?.user_id);
+        contentMessage = review?.review_text || "";
+        game = games.find(g => g.game_id === review?.game_id);
+      } else {
+        const reply = replies.find(r => r.review_reply_id === (modal.report as ReplyReports).reply_id);
+        contentAuthor = users.find(u => u.user_id === reply?.user_id);
+        contentMessage = reply?.review_text || "";
+        const review = reviews.find(r => r.review_id === reply?.review_id);
+        game = games.find(g => g.game_id === review?.game_id);
+      }
+  
+      // 4️⃣ Email to reporter
+      if (reporter) {
+        const message = getMessage("REMOVE", reportType, reporter.username, contentAuthor?.username, contentMessage);
+        await fetch("/api/admin/email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            to: reporter.email,
+            subject: "Report Removed",
+            message,
+          }),
+        });
+      }
+  
+      // 5️⃣ Email to content author
+      if (contentAuthor) {
+        const message = getAuthorMessage(reportType, contentAuthor.username, contentMessage!, game?.title, reason);
+        await fetch("/api/admin/email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            to: contentAuthor.email,
+            subject: "Your content has been removed",
+            message,
+          }),
+        });
+      }
+  
+      // 6️⃣ Update UI
       if (reportType === "game") setGameReports(prev => prev.filter(r => r.reported_game_id !== reportId));
       else if (reportType === "review") setReviewReports(prev => prev.filter(r => r.reported_review_id !== reportId));
       else setReplyReports(prev => prev.filter(r => r.reported_reply_id !== reportId));
-
+  
       setModal(null);
       if (reportType === "game") focusFirstReport("game");
       else focusFirstReport("user");
-      } catch (err) {
-      console.error(err);
+    } catch (err) {
+      console.error("Error removing report/item:", err);
     }
-  };
-
+  };  
+  
+    
   const getUserReportContent = (report: ReviewReports | ReplyReports) => {
     if (isReviewReport(report)) {
       const review = reviews.find(r => r.review_id === report.review_id);

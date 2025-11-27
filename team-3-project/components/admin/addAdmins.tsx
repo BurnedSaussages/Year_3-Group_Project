@@ -5,6 +5,7 @@ import Fuse from "fuse.js";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 import styles from "@/styles/admin-add.module.css";
 import { User } from "@/app/lib/definitions";
+import { sendEmail } from "@/app/lib/email";
 
 /**
  * Props for the ManageAdmins component.
@@ -63,7 +64,36 @@ export default function ManageAdmins({ users }: Props) {
         role: newRole,
       }),
     });
+    try {
+      await sendEmail(user.email, `Hello ${user.username}, your role has been changed to ${newRole} by the admins.`);
+    } catch (err) {
+      console.error("Failed to send delete email:", err)
+    }
   };
+
+  const deleteUser = async (userId: string, username: string, email: string) => {
+    const confirmed = confirm(`Are you sure you want to delete \"${username}\" ?`);
+    if (!confirmed) return;
+  
+    // Optimistic UI update
+    setLocalUsers((prev) => prev.filter((u) => u.user_id+"" !== userId));
+  
+    try {
+      await fetch("/api/admin/delete-user", {
+        method: "POST",
+        body: JSON.stringify({ userId }),
+      });
+    } catch (err) {
+      console.error("Failed to delete user:", err);
+      // Rollback if needed
+      setLocalUsers(users);
+    }
+    try {
+      await sendEmail(email, `Hello ${username}, it seems your account has been deleted by the admins.`);
+    } catch (err) {
+      console.error("Failed to send delete email:", err)
+    }
+  };  
 
   const commands = [
     {
@@ -110,25 +140,33 @@ export default function ManageAdmins({ users }: Props) {
         className={styles.search}
         onChange={(e) => setSearch(e.target.value)}
       />
+
       <div className={styles.filters}>
-        <label className={styles.filterItem}>
+        <div className={styles["checkbox-wrapper-7"]}>
+          <span className={styles.filterLabel}>Admins</span>
           <input
             type="checkbox"
+            id="admins-checkbox"
+            className={`${styles.tgl} ${styles["tgl-ios"]}`}
             checked={showAdmins}
             onChange={() => setShowAdmins((v) => !v)}
           />
-          Admins
-        </label>
+          <label className={styles["tgl-btn"]} htmlFor="admins-checkbox"></label>
+        </div>
 
-        <label className={styles.filterItem}>
+        <div className={styles["checkbox-wrapper-7"]}>
+          <span className={styles.filterLabel}>Users</span>
           <input
             type="checkbox"
+            id="users-checkbox"
+            className={`${styles.tgl} ${styles["tgl-ios"]}`}
             checked={showUsers}
             onChange={() => setShowUsers((v) => !v)}
           />
-          Users
-        </label>
+          <label className={styles["tgl-btn"]} htmlFor="users-checkbox"></label>
+        </div>
       </div>
+
 
       <div className={styles.list}>
         {filteredUsers.map((user) => (
@@ -155,15 +193,27 @@ export default function ManageAdmins({ users }: Props) {
               </p>
               <p className={styles.email}>{user.email}</p>
             </div>
-            <label className={styles.checkboxLabel}>
-              <input
-                type="checkbox"
-                checked={user.role === "ADMIN"}
-                onChange={() => toggleRole(user)}
-                aria-label={`Make ${user.username} ${user.role === "ADMIN" ? "a user" : "an admin"}`}
-              />
-              Admin
-            </label>
+            <div className={styles.actions}>
+              <div className={styles["checkbox-wrapper-26"]}>
+                <input
+                  type="checkbox"
+                  id={`cb-${user.user_id}`}
+                  checked={user.role === "ADMIN"}
+                  onChange={() => toggleRole(user)}
+                />
+                <label
+                  htmlFor={`cb-${user.user_id}`}
+                  className={styles["check-box"]}
+                  aria-label={`Make ${user.username} ${user.role === "ADMIN" ? "a user" : "an admin"}`}
+                ></label>
+              </div>
+              <button
+                className={styles.deleteButton}
+                onClick={() => deleteUser(user.user_id+"", user.username, user.email)}
+              >
+                DELETE
+              </button>
+            </div>
           </div>
         ))}
       </div>
