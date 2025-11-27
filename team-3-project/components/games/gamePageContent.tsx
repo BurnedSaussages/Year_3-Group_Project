@@ -52,7 +52,11 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFil
             command: ["Filter (by) *", "(un)Select * (filter)", "Add * filter", "Add filter *"],
             callback: (filterName: string) => applyFilter(filterName)
         },
-        {command: "Clear (all) filters", callback: () => router.push("/games?query=&disability=")}
+        {command: "Clear (all) filters", callback: () => router.push("/games?query=&disability=")},
+        {
+            command: ["Open genre(s) (category)", "Click genre(s) (category)", "Show genre(s) (category)"],
+            callback: () => openGenreSelect()
+        }
     ];
     /** only starts listening if the browser supports speech recognition */
     const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
@@ -76,6 +80,11 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFil
             const gameId: number = possibleMatches[0].item.id;
             router.push(`/games/${gameId}`);
         }
+    }
+
+    function openGenreSelect() {
+        console.log("clicked");
+        document.getElementById("genre-select")?.classList.replace(":closed", ":open");
     }
 
     /**
