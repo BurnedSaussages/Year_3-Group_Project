@@ -15,16 +15,23 @@ import GamepadIcon from "./icons/gamepadIcon";
 import styles from "../styles/navbar.module.css";
 import "../app/globals.css";
 
-export default function Header() {
+interface Props {
+  role?: string;
+}
+
+export default function Header({ role = "guest" }: Props) {
   const router = useRouter();
   const pathname = usePathname();
+  let guest = false;
+  let user = false; 
+  let isAdmin = false;
+  if (role.toLowerCase() === "guest") guest=true // Assuming "guest" means not logged in
+  if (role.toLowerCase() === "user") user=true // Regular user is logged in, but not admin
+  if (role.toLowerCase() === "admin") isAdmin=true // Admin is logged in and has admin privileges
+  
 
   // Determine the role of the user
   const isOnAdminPages = pathname.startsWith("/admin"); // Check if we're on an admin page
-  const guest = false; // Assuming "guest" means not logged in
-  const user = false; // Regular user is logged in, but not admin
-  const isAdmin = true; // Admin is logged in and has admin privileges
-
   /** State for mobile menu open/closed toggle */
   const [menuOpen, setMenuOpen] = useState(false);
 
