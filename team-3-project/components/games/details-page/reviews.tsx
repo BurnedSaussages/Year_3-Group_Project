@@ -2,7 +2,7 @@
  * Reviews Component
  *
  * Displays user reviews for a specific game.
- * Fetches reviews from the database and displays them in a simple list.
+ * Fetches reviews from the database and displays them.
  *
  */
 
@@ -72,8 +72,9 @@ export default function Reviews({ gameId }: ReviewsProps) {
     const [error, setError] = useState<string | null>(null);
     const [expandedRating, setExpandedRating] = useState<Set<number>>(new Set());
     const [expandedReplies, setExpandedReplies] = useState<Set<number>>(new Set());
-    const [displayCount, setDisplayCount] = useState(3); // Show 3 reviews initially
     const [sortBy, setSortBy] = useState<'recent' | 'helpful' | 'vision_rating' | 'hearing_rating' | 'speech_rating' | 'motor_rating' | 'cognitive_rating'  >('recent');
+    const [totalReviewCount, setTotalReviewCount] = useState(0); // Total reviews available
+    const [loadingMore, setLoadingMore] = useState(false); // Loading state for "Load More"
 
     // Ref to store review element references for focus management
     // https://stackoverflow.com/questions/66963289/useref-typescript-not-assignable-to-type-legacyrefhtmldivelement
@@ -143,7 +144,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
     };
 
     /**
-     * Fetches reviews from the API when component mounts
+     * Fetches reviews from the API when component mounts or sort changes
      */
     useEffect(() => {
         const fetchReviews = async () => {
@@ -151,7 +152,9 @@ export default function Reviews({ gameId }: ReviewsProps) {
                 setLoading(true);
                 setError(null);
 
-                const response = await fetch(`/api/games/${gameId}/reviews`);
+                // Fetch initial reviews with pagination
+                // https://developer.mozilla.org/en-US/docs/Web/API/URL/search
+                const response = await fetch(`/api/games/${gameId}/reviews?limit=${REVIEWS_PER_LOAD}&offset=0&sort=${sortBy}`);
 
                 if (!response.ok) {
                     throw new Error('Failed to fetch reviews');
@@ -159,6 +162,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
 
                 const data = await response.json();
                 setReviews(data.reviews || []);
+                setTotalReviewCount(data.total_count || 0);
             } catch (err) {
                 setError(String(err) || 'An error occurred while fetching reviews');
                 console.error('Error fetching reviews:', err);
@@ -170,88 +174,46 @@ export default function Reviews({ gameId }: ReviewsProps) {
         if (gameId) {
             fetchReviews();
         }
-    }, [gameId]);
+    }, [gameId, sortBy]); // Re-fetch when gameId or sortBy changes
 
     /**
      * Loads more reviews when button is clicked
+     * Fetches next batch from API
+     * Focuses on the first newly loaded review for better accessibility
      */
-    const loadMoreReviews = () => {
-        const previousCount = displayCount;
-        setDisplayCount(prev => Math.min(prev + REVIEWS_PER_LOAD, reviews.length));
+    const loadMoreReviews = async () => {
+        if (loadingMore) return; // Prevent multiple simultaneous requests
 
-        // Focus on the first newly loaded review after state updates
-        // https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout
-        setTimeout(() => {
-            if (reviewRefs.current[previousCount]) {
-                reviewRefs.current[previousCount]?.focus();
+        try {
+            setLoadingMore(true);
+            const previousCount = reviews.length;
+
+            // Fetch next batch of reviews
+            const response = await fetch(`/api/games/${gameId}/reviews?limit=${REVIEWS_PER_LOAD}&offset=${reviews.length}&sort=${sortBy}`);
+
+            if (!response.ok) {
+                throw new Error('Failed to load more reviews');
             }
-        }, 0);
-    };
 
-    /**
-     * Get sorted reviews based on current sort option
-     */
-    const getSortedReviews = () => {
-        // Copy the array so that the original state stays unchanged, sorts without side effects
-        // https://www.geeksforgeeks.org/javascript/copy-array-items-into-another-array-in-javascript/
-        const reviewsCopy = [...reviews];
+            const data = await response.json();
 
-        if (sortBy === 'helpful') {
-            // Sort by helpful_count (most helpful first)
-            // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
-            return reviewsCopy.sort((a, b) => b.helpful_count - a.helpful_count);
+            // Append new reviews to existing ones
+            // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax
+            setReviews(prev => [...prev, ...(data.reviews || [])]);
+
+            // Focus on the first newly loaded review after state updates
+            // https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout
+            setTimeout(() => {
+                if (reviewRefs.current[previousCount]) {
+                    reviewRefs.current[previousCount]?.focus();
+                }
+            }, 100);
+        } catch (err) {
+            console.error('Error loading more reviews:', err);
+            alert('Failed to load more reviews. Please try again.');
+        } finally {
+            setLoadingMore(false);
         }
-
-        if (sortBy === 'vision_rating') {
-            // Sort by vision rating (highest first, nulls last)
-            return reviewsCopy.sort((a, b) => {
-                // if a is null: put a after b (push to end)
-                if (a.vision_rating === null) return 1;
-                // if b is null: put a before b (a has rating, keep it up front)
-                if (b.vision_rating === null) return -1;
-                // Both a and b have ratings: sort descending
-                return b.vision_rating - a.vision_rating;
-            });
-        }
-
-        if (sortBy === 'hearing_rating') {
-            // Sort by hearing rating (highest first, nulls last)
-            return reviewsCopy.sort((a, b) => {
-                if (a.hearing_rating === null) return 1;
-                if (b.hearing_rating === null) return -1;
-                return b.hearing_rating - a.hearing_rating;
-            });
-        }
-
-        if (sortBy === 'speech_rating') {
-            // Sort by speech rating (highest first, nulls last)
-            return reviewsCopy.sort((a, b) => {
-                if (a.speech_rating === null) return 1;
-                if (b.speech_rating === null) return -1;
-                return b.speech_rating - a.speech_rating;
-            });
-        }
-
-        if (sortBy === 'motor_rating') {
-            // Sort by motor rating (highest first, nulls last)
-            return reviewsCopy.sort((a, b) => {
-                if (a.motor_rating === null) return 1;
-                if (b.motor_rating === null) return -1;
-                return b.motor_rating - a.motor_rating;
-            });
-        }
-
-        if (sortBy === 'cognitive_rating') {
-            // Sort by cognitive rating (highest first, nulls last)
-            return reviewsCopy.sort((a, b) => {
-                if (a.cognitive_rating === null) return 1;
-                if (b.cognitive_rating === null) return -1;
-                return b.cognitive_rating - a.cognitive_rating;
-            });
-        }
-
-        // Default: Most recent (already sorted from API by date_created DESC)
-        return reviewsCopy;
     };
 
     // Loading state
@@ -265,21 +227,19 @@ export default function Reviews({ gameId }: ReviewsProps) {
     }
 
     // Empty state
-    if (reviews.length === 0) {
+    if (totalReviewCount === 0 && !loading) {
         return <ReviewsEmpty />;
     }
 
-    // Display reviews
-    const sortedReviews = getSortedReviews();
-
+    // Display reviews (already sorted and paginated from API)
     return (
         <section
             className={styles.bottomSection}
-            aria-label={`There are ${reviews.length} reviews.`}
+            aria-label={`There are ${totalReviewCount} reviews.`}
             tabIndex={0}>
 
             <div className={styles.reviewsHeader}>
-                <h2 className={styles.sectionTitle}>Reviews ({reviews.length})</h2>
+                <h2 className={styles.sectionTitle}>Reviews ({totalReviewCount})</h2>
 
                 {/* Sort dropdown */}
                 <div className={styles.sortContainer}>
@@ -301,7 +261,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
                 </div>
             </div>
             <div className={styles.sectionContent}>
-                {sortedReviews.slice(0, displayCount).map((review, index) => (
+                { reviews.map((review, index) => (
                     <div
                         key={review.review_id}
                         ref={(el) => {
@@ -466,13 +426,13 @@ export default function Reviews({ gameId }: ReviewsProps) {
                 ))}
 
                 {/* Load More button - shows if there are more reviews to display */}
-                {displayCount < reviews.length && (
+                {reviews.length < totalReviewCount && (
                     <button
                         onClick={loadMoreReviews}
                         className={styles.loadMoreButton}
                         aria-label={`Load more reviews.`}
                     >
-                        Load More Reviews
+                        {loadingMore ? 'Loading...' : 'Load More Reviews'}
                     </button>
                 )}
 
