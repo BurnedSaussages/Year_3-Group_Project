@@ -56,8 +56,8 @@ body, html {
 
 .button,
 .addButton {
-  width: 42px;
-  height: 42px;
+  width: 56px;
+  height: 56px;
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -96,7 +96,7 @@ body, html {
   width:auto;
   height:auto;
   padding: 8px 14px;
-  min-height: 42px;
+  min-height: 56px;
 }
 
   .list {

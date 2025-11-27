@@ -108,7 +108,9 @@ export default function PendingReports({
   const [gameReports, setGameReports] = useState(pendingGameReports);
   const [reviewReports, setReviewReports] = useState(pendingReviewReports);
   const [replyReports, setReplyReports] = useState(pendingReplyReports);
+  const [showReasonBox, setShowReasonBox] = useState(false);
   const [removalReason, setRemovalReason] = useState("");
+  
 
   const modalRef = useRef<HTMLDivElement>(null);
 
@@ -135,10 +137,35 @@ export default function PendingReports({
     },
     { command: ["close"], callback: () => { closeModal(); } },
     { command: ["dismiss", "dismissed"], callback: () => { handleDismiss(); } },
-    { command: ["remove"], callback: () => { handleRemove(); } },
+    { command: ["remove", "Delete"], callback: () => { if (!showReasonBox) setShowReasonBox(true);} },
+    { command: ["confirm", "remove"], callback: () => { if (showReasonBox) handleRemove()} },
     { command: ["check game reports", "show game reports"], callback: () => { setShowGames(prev => !prev); } },
     { command: ["check user reports", "show user reports"], callback: () => { setShowUsers(prev => !prev); } },
-    { command: ["reason *"], callback: (spokenReason: string) => { setRemovalReason(spokenReason);}},
+    {
+      command: ["reason *"],
+      callback: (spokenReason: string) => {
+        setRemovalReason(spokenReason);
+    
+        if (modal) {
+          // Fill the textbox in the modal
+          setShowReasonBox(true);
+        } else {
+          // No modal → auto-run removal flow
+          const active = document.activeElement as HTMLElement | null;
+          if (!active) return;
+    
+          active.click();
+    
+          setTimeout(() => {
+            setShowReasonBox(true);
+            setTimeout(() => {
+              handleRemove();
+              setRemovalReason("");
+            }, 250);
+          }, 150);
+        }
+      },
+    },
   ];  
 
   const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
@@ -197,9 +224,10 @@ export default function PendingReports({
   const closeModal = () => { 
     setModal(null) 
     focusFirstReport("user");
+    setShowReasonBox(false);
+    setRemovalReason("");
+
   };
-
-
 
   const handleDismiss = async () => {
     if (!modal) return;
@@ -370,6 +398,8 @@ export default function PendingReports({
     } catch (err) {
       console.error("Error removing report/item:", err);
     }
+    setShowReasonBox(false);
+    setRemovalReason("");
   };  
   
   const getUserReportContent = (report: ReviewReports | ReplyReports) => {
@@ -490,41 +520,107 @@ export default function PendingReports({
 
       {modal && (
         <div className={styles.modalOverlay}>
-          <div
-            className={styles.modal}
-            ref={modalRef}
-          >
-            <h3 id="modal-title" className={styles.modalTitle}>
-              {modal.type === "game" ? "Game Report" : "User Report"}
-            </h3>
+          <div className={styles.modal} ref={modalRef}>
+            {!showReasonBox && (
+              <>
+                <h3 id="modal-title" className={styles.modalTitle}>
+                  {modal.type === "game" ? "Game Report" : "User Report"}
+                </h3>
 
-            <div id="modal-description">
-              {modal.type === "game" && "reason" in modal.report && (
-                <p tabIndex={0} className={styles.modalText}>
-                  <strong>Reason:</strong> {modal.report.reason}
-                </p>
-              )}
-              {modal.type === "user" && (
-                <p tabIndex={0} className={styles.modalText}>
-                  <strong>Reported Content:</strong> {getUserReportContent(modal.report)}
-                </p>
-              )}
-            </div>
+                <div id="modal-description">
+                  {modal.type === "game" && "reason" in modal.report && (
+                    <p tabIndex={0} className={styles.modalText}>
+                      <strong>Reason:</strong> {modal.report.reason}
+                    </p>
+                  )}
 
-            <div className={styles.modalButtons}>
-              <button className={styles.cancelButton} onClick={closeModal} aria-label="Cancel and close modal">
-                Cancel
-              </button>
-              <button className={styles.dismissButton} onClick={handleDismiss} aria-label="Dismiss this report">
-                Dismiss
-              </button>
-              <button className={styles.removeButton} onClick={handleRemove} aria-label="Remove the reported item and mark report as removed">
-                Remove
-              </button>
-            </div>
+                  {modal.type === "user" && (
+                    <p tabIndex={0} className={styles.modalText}>
+                      <strong>Reported Content:</strong> {getUserReportContent(modal.report)}
+                    </p>
+                  )}
+                </div>
+
+                <div className={styles.modalButtons}>
+                  <button
+                    className={styles.cancelButton}
+                    onClick={closeModal}
+                    aria-label="Cancel and close modal"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    className={styles.dismissButton}
+                    onClick={handleDismiss}
+                    aria-label="Dismiss this report"
+                  >
+                    Dismiss
+                  </button>
+
+                  <button
+                    className={styles.removeButton}
+                    onClick={() => setShowReasonBox(true)}
+                    aria-label="Remove the reported item and provide removal reason"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </>
+            )}
+            {showReasonBox && (
+              <div className={styles.reasonBox}>
+                <h3 className={styles.modalTitle}>Removal Reason</h3>
+
+                <label
+                  htmlFor="reason-input"
+                  className={styles.reasonLabel}
+                >
+                  Please provide a reason:
+                </label>
+
+                <textarea
+                  id="reason-input"
+                  className={styles.reasonInput}
+                  value={removalReason}
+                  onChange={(e) => setRemovalReason(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      handleRemove();
+                    }
+                  }}
+                  autoFocus
+                  aria-label="Input field for removal reason"
+                />
+
+                <div className={styles.reasonButtons}>
+                  <button
+                    className={styles.confirmButton}
+                    onClick={handleRemove}
+                    aria-label="Confirm removal and send reason"
+                  >
+                    Confirm Removal
+                  </button>
+
+                  <button
+                    className={styles.cancelButton}
+                    onClick={() => {
+                      setShowReasonBox(false);
+                      setRemovalReason("");
+                    }}
+                    aria-label="Cancel removal reason entry and return to previous modal"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+
           </div>
         </div>
       )}
+
     </div>
   );
 }

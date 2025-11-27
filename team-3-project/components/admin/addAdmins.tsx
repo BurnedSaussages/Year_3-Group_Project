@@ -155,38 +155,40 @@ export default function ManageAdmin({ users }: Props) {
       />
       
       <div className={styles.filters}>
-  <div className={styles["checkbox-wrapper-12"]}>
-    <div className={styles.cbx}>
-      <input
-        type="checkbox"
-        id="admins-checkbox"
-        checked={showAdmins}
-        onChange={() => setShowAdmins((v) => !v)}
-      />
-      <label htmlFor="admins-checkbox"></label>
-      <svg width="15" height="14" viewBox="0 0 15 14" fill="none">
-        <path d="M2 8.36364L6.23077 12L13 2"></path>
-      </svg>
-    </div>
-    <span className={styles.filterLabel}>Admins</span>
-  </div>
+        <div className={styles["checkbox-wrapper-12"]}>
+          <div className={styles.cbx}>
+            <input
+              type="checkbox"
+              id="admins-checkbox"
+              aria-label={"Show Admins"}
+              checked={showAdmins}
+              onChange={() => setShowAdmins((v) => !v)}
+            />
+            <label htmlFor="admins-checkbox"></label>
+            <svg width="15" height="14" viewBox="0 0 15 14" fill="none">
+              <path d="M2 8.36364L6.23077 12L13 2"></path>
+            </svg>
+          </div>
+          <span className={styles.filterLabel}>Admins</span>
+        </div>
 
-  <div className={styles["checkbox-wrapper-12"]}>
-    <div className={styles.cbx}>
-      <input
-        type="checkbox"
-        id="users-checkbox"
-        checked={showUsers}
-        onChange={() => setShowUsers((v) => !v)}
-      />
-      <label htmlFor="users-checkbox"></label>
-      <svg width="15" height="14" viewBox="0 0 15 14" fill="none">
-        <path d="M2 8.36364L6.23077 12L13 2"></path>
-      </svg>
-    </div>
-    <span className={styles.filterLabel}>Users</span>
-  </div>
-</div>
+        <div className={styles["checkbox-wrapper-12"]}>
+          <div className={styles.cbx}>
+            <input
+              type="checkbox"
+              id="users-checkbox"
+              aria-label={"Show Users"}
+              checked={showUsers}
+              onChange={() => setShowUsers((v) => !v)}
+            />
+            <label htmlFor="users-checkbox"></label>
+            <svg width="15" height="14" viewBox="0 0 15 14" fill="none">
+              <path d="M2 8.36364L6.23077 12L13 2"></path>
+            </svg>
+          </div>
+          <span className={styles.filterLabel}>Users</span>
+        </div>
+      </div>
 
 
 

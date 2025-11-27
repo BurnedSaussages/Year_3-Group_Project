@@ -21,7 +21,7 @@ const SearchHeading: React.FC<SearchHeadingProps> = ({ totalResults, isAdmin }) 
         <div className={styles["heading-container"]}>
             <h1 className={styles["search-heading"]}>{totalResults} results found {" "}
             {isAdmin === "/admin" && (
-                <Link href="/admin/games/add" className={styles.addButton}>
+                <Link href="/admin/games/add" aria-label={"Add new game"} className={styles.addButton}>
                 +
                 </Link>
             )}
