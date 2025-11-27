@@ -9,6 +9,7 @@ import SearchHeading from "@/components/games/searchHeading";
 import ResultsList from "@/components/games/resultsList";
 import {GameOverview} from "@/app/lib/definitions";
 import styles from "@/styles/games.module.css";
+import GameListFilters from "@/components/games/gameListFilters";
 
 /**
  * Utility type to get the game's id from a Fuse.js search
@@ -28,13 +29,13 @@ const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
 /**
  * Props for the GamePageContent component
  */
-interface GamePageContentProps { results: GameOverview[], disabilityFilter?: string; genreFilter?: string }
+interface GamePageContentProps { results: GameOverview[], disabilityFilter: string; genreFilter: string }
 
 /**
  * Container component to hold all the client-side logic in one place, including the voice commands. Returns the
  * following components: FilterBox, SearchHeading, and ResultsList.
  * @param {GameOverview[]} results - list of games from the database to pass to ResultsList
- * @param {string?} disabilityFilter - which (if any) disabilities are filtered, to pass to FilterBox
+ * @param {string} disabilityFilter - which (if any) disabilities are filtered, to pass to FilterBox
  */
 const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFilter, genreFilter}) => {
     const router = useRouter();
@@ -95,8 +96,9 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFil
 
     return (
         <div className={styles["games-page"]}>
-            <aside aria-label="Search Filters">
-                <FilterBox disabilityFilter={disabilityFilter} genreFilter={genreFilter!=undefined ? genreFilter : ""}/>
+            <aside aria-label="Search Filters" className={styles["filters-container"]}>
+                <h2 className={styles["filters-heading"]}>Search Filters</h2>
+                <GameListFilters disabilityFilter={disabilityFilter} genreFilter={genreFilter}/>
             </aside>
             <div id="games-page-background" className={styles["flex-container"]}>
                 <SearchHeading totalResults={results.length}/>
@@ -132,6 +134,6 @@ function getGameFuse(results: GameOverview[]): Fuse<GameTitleID> {
  */
 function getFilterFuse(disabilities: string[]): Fuse<FilterCheckboxID> {
     let filters: FilterCheckboxID[] = [];
-    disabilities.map((disability: string) => filters.push({name: disability, checkboxID: `${disability}Checkbox`}));
+    disabilities.map((disability: string) => filters.push({name: disability, checkboxID: `${disability}-checkbox`}));
     return new Fuse<FilterCheckboxID>(filters, {keys: ["name"], threshold: 0.4});
 }
