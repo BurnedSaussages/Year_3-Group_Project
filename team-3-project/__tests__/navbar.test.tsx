@@ -2,7 +2,6 @@
 import { render, screen } from '@testing-library/react';
 import Header from '../components/header';
 import * as nextNavigation from 'next/navigation';
-import '@testing-library/jest-dom';
 
 // Mock the Next.js router hooks
 jest.mock('next/navigation', () => ({

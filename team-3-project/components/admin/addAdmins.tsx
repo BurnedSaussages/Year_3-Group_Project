@@ -151,6 +151,17 @@ export default function ManageAdmin({ users }: Props) {
   const { transcript, browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
 
   useEffect(() => {
+    if (transcript.toLowerCase().startsWith("search ")) {
+      setSearch(transcript.slice(7));
+    } else if (transcript) {
+      const match = users.find(
+        (u) => u.username.toLowerCase() === transcript.toLowerCase()
+      );
+      if (match) setSearch(match.username);
+    }
+  }, [transcript, users]);
+  
+  useEffect(() => {
     if (browserSupportsSpeechRecognition) {
       SpeechRecognition.startListening({ continuous: true });
     }
