@@ -49,6 +49,11 @@ export default function ManageAdmin({ users }: Props) {
   const toggleRole = async (user: User) => {
     const newRole = user.role === "ADMIN" ? "USER" : "ADMIN";
 
+    const confirmed = confirm(
+      `Are you sure you want to change ${user.username}'s role to ${newRole}?`
+    );
+    if (!confirmed) return;
+  
     // Optimistic UI update
     setLocalUsers((prev) =>
       prev.map((u) =>
@@ -226,7 +231,9 @@ export default function ManageAdmin({ users }: Props) {
               <p className={styles.email}>{user.email}</p>
             </div>
             <div className={styles.actions}>
-              <div className={styles["checkbox-wrapper-26"]}>
+              <div className={styles["checkbox-wrapper-26"]}
+                  tabIndex={0}
+                  aria-label={`${user.username} checkbox, currently role ${user.role}`}>
                 <input
                   type="checkbox"
                   id={`cb-${user.user_id}`}
@@ -242,6 +249,8 @@ export default function ManageAdmin({ users }: Props) {
               <button
                 className={styles.deleteButton}
                 onClick={() => deleteUser(user.user_id+"", user.username, user.email)}
+                tabIndex={0}
+                aria-label={`Delete ${user.username}'s acount`}
               >
                 DELETE
               </button>

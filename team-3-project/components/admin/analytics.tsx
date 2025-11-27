@@ -112,6 +112,7 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
     const prevIndex = (currentIndex - 1 + views.length) % views.length;
     setView(views[prevIndex]);
     setFilter(null);
+    speakCurrentView(views[prevIndex]);
   };
 
   const handleNext = () => {

@@ -427,6 +427,7 @@ export default function PendingReports({
               type="checkbox"
               id="show-games-checkbox"
               checked={showGames}
+              aria-label={"show games"}
               onChange={() => setShowGames(!showGames)}
             />
             <label htmlFor="show-games-checkbox"></label>
@@ -442,6 +443,7 @@ export default function PendingReports({
             <input
               type="checkbox"
               id="show-users-checkbox"
+              aria-label={"show users"}
               checked={showUsers}
               onChange={() => setShowUsers(!showUsers)}
             />
