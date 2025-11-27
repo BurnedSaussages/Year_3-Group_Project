@@ -24,7 +24,7 @@ interface Props {
  * @param props - Contains the list of users to manage.
  * @returns A UI for managing admin/user roles.
  */
-export default function ManageAdmins({ users }: Props) {
+export default function ManageAdmin({ users }: Props) {
   const [search, setSearch] = useState("");
   const [showAdmins, setShowAdmins] = useState(true);
   const [showUsers, setShowUsers] = useState(true);
