@@ -108,6 +108,7 @@ export default function PendingReports({
   const [gameReports, setGameReports] = useState(pendingGameReports);
   const [reviewReports, setReviewReports] = useState(pendingReviewReports);
   const [replyReports, setReplyReports] = useState(pendingReplyReports);
+  const [removalReason, setRemovalReason] = useState("");
 
   const modalRef = useRef<HTMLDivElement>(null);
 
@@ -117,7 +118,6 @@ export default function PendingReports({
     { 
       command: ["open *"], 
       callback: (itemName: string) => { 
-        // First try games
         const game = games.find(g => g.title.toLowerCase() === itemName.toLowerCase());
         if (game) { 
           const report = pendingGameReports.find(r => r.game_id === game.game_id); 
@@ -125,7 +125,6 @@ export default function PendingReports({
           return; 
         }
   
-        // Fuzzy search users
         const results = userFuse.search(itemName);
         if (results.length > 0) {
           const user = results[0].item;
@@ -139,6 +138,7 @@ export default function PendingReports({
     { command: ["remove"], callback: () => { handleRemove(); } },
     { command: ["check game reports", "show game reports"], callback: () => { setShowGames(prev => !prev); } },
     { command: ["check user reports", "show user reports"], callback: () => { setShowUsers(prev => !prev); } },
+    { command: ["reason *"], callback: (spokenReason: string) => { setRemovalReason(spokenReason);}},
   ];  
 
   const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
@@ -158,7 +158,6 @@ export default function PendingReports({
     if (firstCard) firstCard.focus();
   };
   
-  // Focus trap for modal
   useEffect(() => {
     if (!modal) return;
 
@@ -220,14 +219,12 @@ export default function PendingReports({
     }
   
     try {
-      // 1️⃣ Update report status in DB
       await fetch("/api/admin/report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: reportType, id: reportId, status: "DISMISS" }),
       });
   
-      // 2️⃣ Find reporter and content author
       const reporter = users.find(u => u.user_id === modal.report.user_id);
   
       let contentAuthor: User | undefined;
@@ -250,7 +247,6 @@ export default function PendingReports({
         game = games.find(g => g.game_id === review?.game_id);
       }
   
-      // 3️⃣ Email to reporter
       if (reporter) {
         const message = getMessage("DISMISS", reportType, reporter.username, contentAuthor?.username, contentMessage);
         await fetch("/api/admin/email", {
@@ -264,7 +260,6 @@ export default function PendingReports({
         });
       }
   
-      // 4️⃣ Update UI
       if (reportType === "game") setGameReports(prev => prev.filter(r => r.reported_game_id !== reportId));
       else if (reportType === "review") setReviewReports(prev => prev.filter(r => r.reported_review_id !== reportId));
       else setReplyReports(prev => prev.filter(r => r.reported_reply_id !== reportId));
@@ -280,12 +275,15 @@ export default function PendingReports({
   const handleRemove = async () => {
     if (!modal) return;
   
-    const reason = prompt("Please enter the reason for removal:");
-    if (!reason) return;
+    const reason = removalReason.trim();
+    if (!reason) {
+      alert("No reason provided. Say 'reason ...' to set it by voice.");
+      return;
+    }
   
     let reportType: "game" | "review" | "reply";
-    let reportId: number; // reported_*_id
-    let itemId: number;   // actual item id
+    let reportId: number; 
+    let itemId: number;
   
     if (modal.type === "game") {
       reportType = "game";
@@ -302,21 +300,18 @@ export default function PendingReports({
     }
   
     try {
-      // 1️⃣ Remove item from DB
       await fetch("/api/admin/report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: reportType, id: itemId, status: "REMOVE_ITEM" }),
       });
   
-      // 2️⃣ Mark report as removed
       await fetch("/api/admin/report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: reportType, id: reportId, status: "REMOVE" }),
       });
   
-      // 3️⃣ Find reporter and content author
       const reporter = users.find(u => u.user_id === modal.report.user_id);
   
       let contentAuthor: User | undefined;
@@ -339,7 +334,6 @@ export default function PendingReports({
         game = games.find(g => g.game_id === review?.game_id);
       }
   
-      // 4️⃣ Email to reporter
       if (reporter) {
         const message = getMessage("REMOVE", reportType, reporter.username, contentAuthor?.username, contentMessage);
         await fetch("/api/admin/email", {
@@ -353,7 +347,6 @@ export default function PendingReports({
         });
       }
   
-      // 5️⃣ Email to content author
       if (contentAuthor) {
         const message = getAuthorMessage(reportType, contentAuthor.username, contentMessage!, game?.title, reason);
         await fetch("/api/admin/email", {
@@ -367,7 +360,6 @@ export default function PendingReports({
         });
       }
   
-      // 6️⃣ Update UI
       if (reportType === "game") setGameReports(prev => prev.filter(r => r.reported_game_id !== reportId));
       else if (reportType === "review") setReviewReports(prev => prev.filter(r => r.reported_review_id !== reportId));
       else setReplyReports(prev => prev.filter(r => r.reported_reply_id !== reportId));
@@ -380,7 +372,6 @@ export default function PendingReports({
     }
   };  
   
-    
   const getUserReportContent = (report: ReviewReports | ReplyReports) => {
     if (isReviewReport(report)) {
       const review = reviews.find(r => r.review_id === report.review_id);
@@ -396,15 +387,39 @@ export default function PendingReports({
       <h1 className={styles.pageTitle}>Pending Reports</h1>
 
       <div className={styles.reportFilters}>
-        <label>
-          <input type="checkbox" checked={showGames} onChange={() => setShowGames(!showGames)} />
-          Show Game Reports
-        </label>
-        <label>
-          <input type="checkbox" checked={showUsers} onChange={() => setShowUsers(!showUsers)} />
-          Show User Reports
-        </label>
+        <div className={styles["checkbox-wrapper-12"]}>
+          <div className={styles.cbx}>
+            <input
+              type="checkbox"
+              id="show-games-checkbox"
+              checked={showGames}
+              onChange={() => setShowGames(!showGames)}
+            />
+            <label htmlFor="show-games-checkbox"></label>
+            <svg width="15" height="14" viewBox="0 0 15 14" fill="none">
+              <path d="M2 8.36364L6.23077 12L13 2"></path>
+            </svg>
+          </div>
+          <span className={styles.filterLabel}>Show Game Reports</span>
+        </div>
+
+        <div className={styles["checkbox-wrapper-12"]}>
+          <div className={styles.cbx}>
+            <input
+              type="checkbox"
+              id="show-users-checkbox"
+              checked={showUsers}
+              onChange={() => setShowUsers(!showUsers)}
+            />
+            <label htmlFor="show-users-checkbox"></label>
+            <svg width="15" height="14" viewBox="0 0 15 14" fill="none">
+              <path d="M2 8.36364L6.23077 12L13 2"></path>
+            </svg>
+          </div>
+          <span className={styles.filterLabel}>Show User Reports</span>
+        </div>
       </div>
+
 
       {showGames && (
         <section className={styles.section}>

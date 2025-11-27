@@ -1,7 +1,6 @@
 import { getCategories, getGameOverviews, getGameReports, getReplyReports, getReviewReports, getTags } from "../lib/data";
 import AdminDashboard from "@/components/admin/home";
 import { JSX } from "react";
-import { sendEmail } from "@/app/lib/email";
 
 /**
  * AdminHome server component.
@@ -30,8 +29,6 @@ export default async function AdminHome(): Promise<JSX.Element> {
   ]);
 
   const totalReports = gameReports.length + reviewReports.length + replyReports.length;
-  await sendEmail("samtc.1107@gmail.com", "Hello! This is a test message.");
-
   return (
     <AdminDashboard 
       games={games} 

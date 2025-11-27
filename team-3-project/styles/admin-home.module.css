@@ -13,7 +13,7 @@ html, body {
     max-width: 1400px;
     margin: 0 auto;
     background: var(--background);
-  } 
+} 
   
 .headerContainer {
     margin-bottom: 50px;
@@ -55,6 +55,7 @@ html, body {
     transition: all 0.25s ease;
     position: relative;
     overflow: hidden;
+    outline: none; 
 }
   
 .card::before {
@@ -71,6 +72,7 @@ html, body {
     z-index: 0;
 }
   
+
 .card:hover::before {
     opacity: 0.4;
 }
@@ -80,14 +82,20 @@ html, body {
     box-shadow: 0 12px 40px rgba(0,0,0,0.12);
     border-color: var(--purple-main);
 }
+  
 
-.label {
-    font-size: var(--font-size-hero-text);
-    font-weight: 600;
-    color: var(--text-primary);
-    z-index: 1;
+.card:focus-visible::before {
+    opacity: 0.4;
 }
   
+.card:focus-visible {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    border-color: var(--purple-main);
+    outline: none;
+}
+
+
 .iconWrapper {
     width: 48px;
     height: 48px;
@@ -101,12 +109,21 @@ html, body {
     z-index: 1;
     transition: transform 0.2s ease;
 }
-  
-.card:hover .iconWrapper {
+
+.card:hover .iconWrapper,
+.card:focus-visible .iconWrapper {
     transform: scale(1.1);
 }
   
-  /* Dark Mode */
+.label {
+    font-size: var(--font-size-hero-text);
+    font-weight: 600;
+    color: var(--text-primary);
+    z-index: 1;
+}
+  
+  
+
 @media (prefers-color-scheme: dark) {
     .card {
         background: rgba(0,0,0,0.4);
@@ -115,7 +132,8 @@ html, body {
     .card::before {
         opacity: 0;
     }
-    .card:hover::before {
+    .card:hover::before,
+    .card:focus-visible::before {
         opacity: 0.2;
     }
     .iconWrapper {

@@ -5,7 +5,6 @@ import Fuse from "fuse.js";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 import styles from "@/styles/admin-add.module.css";
 import { User } from "@/app/lib/definitions";
-import { sendEmail } from "@/app/lib/email";
 
 /**
  * Props for the ManageAdmins component.
@@ -65,8 +64,15 @@ export default function ManageAdmins({ users }: Props) {
       }),
     });
     try {
-      await sendEmail(user.email, `Hello ${user.username}, your role has been changed to ${newRole} by the admins.`);
-    } catch (err) {
+      await fetch("/api/admin/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          to: user.email,
+          subject: "Role Changed",
+          message: `Hello ${user.username}, your role has been changed to ${newRole} by the admins.`,
+        }),
+      });    } catch (err) {
       console.error("Failed to send delete email:", err)
     }
   };
@@ -89,8 +95,15 @@ export default function ManageAdmins({ users }: Props) {
       setLocalUsers(users);
     }
     try {
-      await sendEmail(email, `Hello ${username}, it seems your account has been deleted by the admins.`);
-    } catch (err) {
+      await fetch("/api/admin/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          to: email,
+          subject: "Account Deleted",
+          message: `Hello ${username}, your account has been deleted by the admins.`,
+        }),
+      });    } catch (err) {
       console.error("Failed to send delete email:", err)
     }
   };  
@@ -140,32 +153,41 @@ export default function ManageAdmins({ users }: Props) {
         className={styles.search}
         onChange={(e) => setSearch(e.target.value)}
       />
-
+      
       <div className={styles.filters}>
-        <div className={styles["checkbox-wrapper-7"]}>
-          <span className={styles.filterLabel}>Admins</span>
-          <input
-            type="checkbox"
-            id="admins-checkbox"
-            className={`${styles.tgl} ${styles["tgl-ios"]}`}
-            checked={showAdmins}
-            onChange={() => setShowAdmins((v) => !v)}
-          />
-          <label className={styles["tgl-btn"]} htmlFor="admins-checkbox"></label>
-        </div>
+  <div className={styles["checkbox-wrapper-12"]}>
+    <div className={styles.cbx}>
+      <input
+        type="checkbox"
+        id="admins-checkbox"
+        checked={showAdmins}
+        onChange={() => setShowAdmins((v) => !v)}
+      />
+      <label htmlFor="admins-checkbox"></label>
+      <svg width="15" height="14" viewBox="0 0 15 14" fill="none">
+        <path d="M2 8.36364L6.23077 12L13 2"></path>
+      </svg>
+    </div>
+    <span className={styles.filterLabel}>Admins</span>
+  </div>
 
-        <div className={styles["checkbox-wrapper-7"]}>
-          <span className={styles.filterLabel}>Users</span>
-          <input
-            type="checkbox"
-            id="users-checkbox"
-            className={`${styles.tgl} ${styles["tgl-ios"]}`}
-            checked={showUsers}
-            onChange={() => setShowUsers((v) => !v)}
-          />
-          <label className={styles["tgl-btn"]} htmlFor="users-checkbox"></label>
-        </div>
-      </div>
+  <div className={styles["checkbox-wrapper-12"]}>
+    <div className={styles.cbx}>
+      <input
+        type="checkbox"
+        id="users-checkbox"
+        checked={showUsers}
+        onChange={() => setShowUsers((v) => !v)}
+      />
+      <label htmlFor="users-checkbox"></label>
+      <svg width="15" height="14" viewBox="0 0 15 14" fill="none">
+        <path d="M2 8.36364L6.23077 12L13 2"></path>
+      </svg>
+    </div>
+    <span className={styles.filterLabel}>Users</span>
+  </div>
+</div>
+
 
 
       <div className={styles.list}>
