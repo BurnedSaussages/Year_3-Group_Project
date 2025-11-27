@@ -72,7 +72,8 @@ export default function ManageAdmin({ users }: Props) {
           subject: "Role Changed",
           message: `Hello ${user.username}, your role has been changed to ${newRole} by the admins.`,
         }),
-      });    } catch (err) {
+      });    
+    } catch (err) {
       console.error("Failed to send delete email:", err)
     }
   };
@@ -133,6 +134,13 @@ export default function ManageAdmin({ users }: Props) {
     { command: ["users"], callback: () => setShowUsers((prev) => !prev) },
     { command: ["search *", "find *"], callback: (query: string) => setSearch(query) },
     { command: ["clear search", "clear"], callback: () => setSearch("") },
+    { command: ["delete *", "remove *"], callback: (username: string) => {
+      const results = userFuse.search(username);
+      if (!results.length) return;
+      const user = results[0].item;
+  
+      deleteUser(user.user_id + "", user.username, user.email);
+    }}
   ];
 
   const { transcript, browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });

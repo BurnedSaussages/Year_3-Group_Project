@@ -135,12 +135,16 @@ export default function PendingReports({
         }
       } 
     },
-    { command: ["close"], callback: () => { closeModal(); } },
+    { command: ["cancel", "close"], callback: () => { closeModal(); } },
     { command: ["dismiss", "dismissed"], callback: () => { handleDismiss(); } },
     { command: ["remove", "Delete"], callback: () => { if (!showReasonBox) setShowReasonBox(true);} },
     { command: ["confirm", "remove"], callback: () => { if (showReasonBox) handleRemove()} },
-    { command: ["check game reports", "show game reports"], callback: () => { setShowGames(prev => !prev); } },
-    { command: ["check user reports", "show user reports"], callback: () => { setShowUsers(prev => !prev); } },
+    { command: ["show game reports"], callback: () => { setShowGames(true); } },
+    { command: ["show user reports"], callback: () => { setShowUsers(true); } },
+    { command: ["hide game reports"], callback: () => { setShowGames(false); } },
+    { command: ["hide user reports"], callback: () => { setShowUsers(false); } },
+    { command: ["check game reports", "toggle game reports"], callback: () => { setShowGames(prev => !prev); } },
+    { command: ["check user reports", "toggle user reports"], callback: () => { setShowUsers(prev => !prev); } },
     {
       command: ["reason *"],
       callback: (spokenReason: string) => {

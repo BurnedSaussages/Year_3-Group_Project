@@ -57,6 +57,7 @@ export default function ManageAdmin({ title, idKey, items: initialItems, type }:
     { command: ["save"], callback: () => { if (editing) saveEdit(); } },
     { command: ["delete"], callback: () => { if (editing) deleteCurrent(); } },
     { command: ["edit name *", "rename *", "type *"], callback: (text: string) => { if (editing) setNewName(text); } },
+    { command: ["clear text", "clear"], callback: () => { if (editing) setNewName(""); } },
     ...items.map(item => ({ command: [`click ${item.name.toLowerCase()}`, `edit ${item.name.toLowerCase()}`], callback: () => { setEditing(item); setNewName(item.name); } }))
   ];
 
@@ -160,28 +161,30 @@ export default function ManageAdmin({ title, idKey, items: initialItems, type }:
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
-        <h1 className={styles.title}>{title}</h1>
-        <input
-          className={styles.searchInput}
-          type="text"
-          placeholder={`Search ${title.toLowerCase()}...`}
-          value={searchQuery}
-          onChange={e => setSearchQuery(e.target.value)}
-          aria-label={`Search ${title}`}
-        />
-        <button
-          className={styles.addButton}
-          onClick={() => {
-            setShowAddModal(true);
-            setNewName("");
-          }}
-          aria-label={`Add new ${title}`}
-        >
-          +
-        </button>
-      </div>
-
+      <main>
+        <div className={styles.header}>
+          <div className={styles.headerTop}>
+            <h1 className={styles.title}>{title}</h1>
+            <button
+              className={styles.addButton}
+              onClick={() => {
+                setShowAddModal(true);
+                setNewName("");
+              }}
+              aria-label={`Add new ${title}`}
+            >
+              +
+            </button>
+          </div>
+          <input
+            className={styles.searchInput}
+            type="text"
+            placeholder={`Search ${title.toLowerCase()}...`}
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            aria-label={`Search ${title}`}
+          />
+        </div>
       <div className={styles.list}>
         {filteredItems.length === 0 && <div className={styles.noResults}>No items found.</div>}
         {filteredItems.map(item => (
@@ -258,6 +261,7 @@ export default function ManageAdmin({ title, idKey, items: initialItems, type }:
           </div>
         </div>
       )}
+      </main>
     </div>
   );
 }

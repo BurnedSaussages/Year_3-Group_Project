@@ -36,14 +36,19 @@ export default async function AnalyticsPage() {
   ]);
 
   return (
-    <div className="p-6">
-      <h1 className="text-3xl font-bold mb-6">Analytics Dashboard</h1>
-      <AnalyticsCharts
-        games={games}
-        users={users}
-        gameReports={gameReports}
-        reviews={reviews}
-      />
-    </div>
+    <main>
+      <div className="p-6">
+        <head>
+          <title>Analytics</title>
+        </head>
+        <h1 className="text-3xl font-bold mb-6">Analytics Dashboard</h1>
+        <AnalyticsCharts
+          games={games}
+          users={users}
+          gameReports={gameReports}
+          reviews={reviews}
+        />
+      </div>
+    </main>
   );
 }

@@ -22,5 +22,13 @@ import ManageAdmin from "@/components/admin/addAdmins";
  */
 export default async function ManageAdminsPage() {
   const users = await getUsers();
-  return <ManageAdmin users={users} />;
+  return (
+    <>
+      <meta name="description" content="Manage users and admins in Access Play. Search, filter, promote, demote, and delete users with an intuitive interface and voice command support." />
+      <head>
+        <title>Manage Admins</title>
+      </head> 
+      <ManageAdmin users={users} />
+    </>
+  )
 }

@@ -30,5 +30,12 @@ export default async function CategoriesPage() {
     date_created: new Date(t.date_created).toISOString().split("T")[0],
   }));
 
-  return <ManageAdmin title="Categories" idKey="category_id" items={safeItems} type="categories" />;
+  return (
+    <main>
+      <head>
+        <title>Categories</title>
+      </head>
+      <ManageAdmin title="Categories" idKey="category_id" items={safeItems} type="categories" />
+    </main>
+  )
 }

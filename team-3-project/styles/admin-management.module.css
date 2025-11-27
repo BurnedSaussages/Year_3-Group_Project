@@ -11,25 +11,39 @@ body, html {
   width: 100%;
   padding: 32px 24px;
   background: var(--background);
+  box-sizing: border-box;
 }
 
 .header {
   display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.headerTop {
+  display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 16px 32px;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .title {
   font-size: var(--font-size-title);
   font-weight: 700;
   color: var(--text-primary);
+  flex: 1 1 auto;
 }
 
 .input,
 .searchInput {
-  flex: 1;
-  margin: 0 16px;
+  flex: 1 1 auto;
+  margin: 0;
   padding: 10px 14px;
   border-radius: 12px;
   border: 1px solid var(--border-color);
@@ -39,6 +53,9 @@ body, html {
   font-size: var(--font-size-text);
   transition: all 0.25s ease;
   box-shadow: 0 6px 22px var(--header-shadow);
+  min-height: 44px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .input:hover,
@@ -56,11 +73,14 @@ body, html {
 
 .button,
 .addButton {
+  min-width: 48px;
+  min-height: 48px;
   width: 56px;
   height: 56px;
   display: inline-flex;
   justify-content: center;
   align-items: center;
+  padding: 8px 14px;
   border-radius: 0.5rem;
   font-size: 1.75rem;
   font-weight: 700;
@@ -71,6 +91,7 @@ body, html {
   cursor: pointer;
   transition: all 0.25s ease;
   box-shadow: 0 6px 22px var(--header-shadow);
+  flex: 0 0 auto;
 }
 
 .button:hover,
@@ -99,11 +120,15 @@ body, html {
   min-height: 56px;
 }
 
-  .list {
+.addButton {
+  flex: 0 0 auto;
+}
+
+.list {
   margin: 16px 32px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px; 
 }
 
 .listItem {
@@ -113,7 +138,7 @@ body, html {
   align-items: center;
   background: var(--background);
   border-radius: 16px;
-  padding: 16px 20px;
+  padding: 20px 20px;
   border: 1px solid var(--border-color);
   backdrop-filter: blur(12px);
   box-shadow: 0 6px 22px rgba(0,0,0,0.06);
@@ -210,7 +235,6 @@ body, html {
   margin-top: 16px;
 }
 
-/* Delete button */
 .deleteButton {
   margin-right: auto;
   padding: 8px 16px;
@@ -232,7 +256,6 @@ body, html {
   transform: scale(0.95);
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .listItem {
     flex-direction: column;

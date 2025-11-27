@@ -72,11 +72,11 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
   const [voiceNarration, setVoiceNarration] = useState("");
   const commands = [
     // Filter commands
-    { command: ["visual"], callback: () => setFilter("Visual") },
-    { command: ["hearing"], callback: () => setFilter("Hearing") },
-    { command: ["mobility"], callback: () => setFilter("Mobility") },
-    { command: ["cognitive"], callback: () => setFilter("Cognitive") },
-    { command: ["speech"], callback: () => setFilter("Speech") },
+    { command: ["show visual", "visual"], callback: () => setFilter("Visual") },
+    { command: ["show hearing", "hearing"], callback: () => setFilter("Hearing") },
+    { command: ["show mobility", "mobility"], callback: () => setFilter("Mobility") },
+    { command: ["show cognitive", "cognitive"], callback: () => setFilter("Cognitive") },
+    { command: ["show speech", "speech"], callback: () => setFilter("Speech") },
     { command: ["clear filters", "clear", "all", "none"], callback: () => setFilter(null) },
     { command: ["most liked games"], callback: () => { setView("mostLikedGames"); speakCurrentView("mostLikedGames"); } },
     { command: ["most reported games"], callback: () => { setView("mostReportedGames"); speakCurrentView("mostReportedGames"); } },

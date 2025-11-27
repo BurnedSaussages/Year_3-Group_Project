@@ -60,14 +60,19 @@ export default async function PendingReportsPage() {
   const pendingReplyReports = replyReports.filter(r => r.status === "PENDING");
 
   return (
-    <PendingReports
-      pendingGameReports={pendingGameReports}
-      pendingReviewReports={pendingReviewReports}
-      pendingReplyReports={pendingReplyReports}
-      users={users}
-      games={games}
-      replies={replies}
-      reviews={reviews}
-    />
+    <main>
+      <head>
+        <title>Tags</title>
+      </head>
+      <PendingReports
+        pendingGameReports={pendingGameReports}
+        pendingReviewReports={pendingReviewReports}
+        pendingReplyReports={pendingReplyReports}
+        users={users}
+        games={games}
+        replies={replies}
+        reviews={reviews}
+      />
+    </main>
   );
 }

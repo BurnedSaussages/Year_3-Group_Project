@@ -30,5 +30,12 @@ export default async function TagsPage() {
     date_created: new Date(t.date_created).toISOString().split("T")[0],
   }));
 
-  return <ManageAdmin title="Tags" idKey="tag_id" items={safeItems} type="tags" />;
+  return (
+    <main>
+      <head>
+        <title>Tags</title>
+      </head>
+      <ManageAdmin title="Tags" idKey="tag_id" items={safeItems} type="tags" />
+    </main>
+  )
 }

@@ -30,11 +30,17 @@ export default async function AdminHome(): Promise<JSX.Element> {
 
   const totalReports = gameReports.length + reviewReports.length + replyReports.length;
   return (
-    <AdminDashboard 
-      games={games} 
-      categories={categories} 
-      tag={tags} 
-      reports={totalReports} 
-    />
+    <main>
+      <meta name="description" content="Access Play admin dashboard. Quickly manage games, categories, tags, user reports, and analytics with a clear overview and voice command support." />
+      <head>
+        <title>Admin Dashboard</title>
+      </head>
+      <AdminDashboard 
+        games={games} 
+        categories={categories} 
+        tag={tags} 
+        reports={totalReports} 
+      />
+    </main>
   );
 }
