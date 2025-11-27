@@ -1,6 +1,5 @@
 /**
- * Games Details Page
- * Route: /games/[game_id]
+ * Game Details Page
  *
  * Displays detailed information about a specific game including:
  * - Game thumbnail, title, developer, categories, and metadata
@@ -22,7 +21,7 @@ import styles from '@/styles/game-details.module.css';
 import GameInfo from '@/components/games/details-page/gameInfo';
 import Ratings from '@/components/games/details-page/ratings';
 import Description from '@/components/games/details-page/description';
-import AccessibilityDetails from '@/components/games/details-page/accessibilityDetails';
+import TagsList from '@/components/games/details-page/tagsList';
 import { useVoiceCommands } from '@/components/games/details-page/useVoiceCommands';
 import Loading from '@/components/games/details-page/loading';
 import Error from '@/components/games/details-page/error';
@@ -184,7 +183,7 @@ export default function Page() {
                 />
 
                 {/* Accessibility Details section */}
-                <AccessibilityDetails
+                <TagsList
                     tags={gameData.tags}
                 />
 

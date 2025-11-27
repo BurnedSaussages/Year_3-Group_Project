@@ -15,7 +15,8 @@ import { formatRelativeTime } from '@/app/lib/utils/formatDate';
 import { ReviewsLoading, ReviewsError, ReviewsEmpty } from '@/components/games/details-page/reviewsStates';
 import ReviewStarRating from '@/components/games/details-page/reviewStarRating';
 // https://lucide.dev/icons/thumbs-up
-import { ThumbsUp } from 'lucide-react';
+// https://lucide.dev/icons/chevron-down
+import { ThumbsUp, ChevronDown } from 'lucide-react';
 
 /**
  * Interface for individual review data
@@ -75,13 +76,54 @@ export default function Reviews({ gameId }: ReviewsProps) {
     const [sortBy, setSortBy] = useState<'recent' | 'helpful' | 'vision_rating' | 'hearing_rating' | 'speech_rating' | 'motor_rating' | 'cognitive_rating'  >('recent');
     const [totalReviewCount, setTotalReviewCount] = useState(0); // Total reviews available
     const [loadingMore, setLoadingMore] = useState(false); // Loading state for "Load More"
+    const [sortDropdownOpen, setSortDropdownOpen] = useState(false); // Dropdown open state
 
     // Ref to store review element references for focus management
     // https://stackoverflow.com/questions/66963289/useref-typescript-not-assignable-to-type-legacyrefhtmldivelement
     const reviewRefs = React.useRef<(HTMLDivElement | null)[]>([]);
 
+    // Ref for the sort dropdown container to detect clicks outside
+    const sortDropdownRef = React.useRef<HTMLDivElement>(null);
+
     // Number of reviews to load at a time
     const REVIEWS_PER_LOAD = 3;
+
+    // Sort options with labels
+    // https://stackoverflow.com/questions/66993264/what-does-the-as-const-mean-in-typescript-and-what-is-its-use-case
+    const sortOptions = [
+        { value: 'recent' as const, label: 'Most Recent' },
+        { value: 'helpful' as const, label: 'Most Helpful' },
+        { value: 'vision_rating' as const, label: 'Highest Vision Rating' },
+        { value: 'hearing_rating' as const, label: 'Highest Hearing Rating' },
+        { value: 'speech_rating' as const, label: 'Highest Speech Rating' },
+        { value: 'motor_rating' as const, label: 'Highest Motor Rating' },
+        { value: 'cognitive_rating' as const, label: 'Highest Cognitive Rating' },
+    ];
+
+    // Get current sort label
+    const currentSortLabel = sortOptions.find(opt => opt.value === sortBy)?.label || 'Most Recent';
+
+    /**
+     * Close dropdown when clicking outside
+     */
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            // https://developer.mozilla.org/en-US/docs/Web/API/Node/contains
+            if (sortDropdownRef.current && !sortDropdownRef.current.contains(event.target as Node)) {
+                setSortDropdownOpen(false);
+            }
+        };
+
+        // Add event listener when dropdown is open
+        if (sortDropdownOpen) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+
+        // Cleanup event listener
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [sortDropdownOpen]);
 
     /**
      * Toggles the expanded state of a review's rating section
@@ -242,22 +284,58 @@ export default function Reviews({ gameId }: ReviewsProps) {
                 <h2 className={styles.sectionTitle}>Reviews ({totalReviewCount})</h2>
 
                 {/* Sort dropdown */}
-                <div className={styles.sortContainer}>
-                    <select
-                        id="sort-reviews"
-                        value={sortBy}
-                        onChange={(e) => setSortBy(e.target.value as 'recent' | 'helpful' | 'vision_rating' | 'hearing_rating' | 'speech_rating' | 'motor_rating' | 'cognitive_rating')}
-                        className={styles.sortDropdown}
+                <div className={styles.sortContainer} ref={sortDropdownRef}>
+                    <button
+                        className={styles.sortButton}
+                        onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
+                        // https://www.geeksforgeeks.org/reactjs/react-onblur-event/
+                        onBlur={(e) => {
+                            // Close dropdown if focus leaves the entire dropdown container
+                            // Check if the new focused element is outside the dropdown container
+                            // https://www.w3schools.com/jsref/event_focus_relatedtarget.asp
+                            if (sortDropdownRef.current && !sortDropdownRef.current.contains(e.relatedTarget as Node)) {
+                                setSortDropdownOpen(false);
+                            }
+                        }}
                         aria-label="Sort reviews by"
+                        aria-expanded={sortDropdownOpen}
                     >
-                        <option value="recent">Most Recent</option>
-                        <option value="helpful">Most Helpful</option>
-                        <option value="vision_rating">Vision Rating</option>
-                        <option value="hearing_rating">Hearing Rating</option>
-                        <option value="speech_rating">Speech Rating</option>
-                        <option value="motor_rating">Motor Rating</option>
-                        <option value="cognitive_rating">Cognitive Rating</option>
-                    </select>
+                        {currentSortLabel}
+                        <ChevronDown size={16} />
+                    </button>
+
+                    {sortDropdownOpen && (
+                        <div className={styles.sortDropdown}>
+                            {sortOptions.map((option) => (
+                                <div
+                                    key={option.value}
+                                    className={`${styles.sortOption} ${sortBy === option.value ? styles.sortSelected : ''}`}
+                                    onClick={() => {
+                                        setSortBy(option.value);
+                                        setSortDropdownOpen(false);
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            setSortBy(option.value);
+                                            setSortDropdownOpen(false);
+                                        }
+                                    }}
+                                    onBlur={(e) => {
+                                        // Close dropdown if focus leaves the entire dropdown container
+                                        if (sortDropdownRef.current && !sortDropdownRef.current.contains(e.relatedTarget as Node)) {
+                                            setSortDropdownOpen(false);
+                                        }
+                                    }}
+                                    tabIndex={0}
+                                    role="option"
+                                    aria-selected={sortBy === option.value}
+                                >
+                                    {option.label}
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
             <div className={styles.sectionContent}>
@@ -335,7 +413,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
                                     alert('Click helpful button functionality coming soon. Need logged-in user to like reviews.');
                                 }}
                                 className={styles.helpfulButton}
-                                aria-label={`${review.helpful_count} ${review.helpful_count === 1 ? 'person' : 'people'} found this review helpful. Click to like this review.`}
+                                aria-label={`Like this review. ${review.helpful_count} ${review.helpful_count === 1 ? 'person' : 'people'} found this review helpful.`}
                             >
                                 <ThumbsUp size={16} /> Helpful ({review.helpful_count})
                             </button>
@@ -415,6 +493,21 @@ export default function Reviews({ gameId }: ReviewsProps) {
                                                 <p className={styles.replyText}>
                                                     {reply.review_text}
                                                 </p>
+
+                                                {/* Reply helpful button */}
+                                                <div className={styles.replyActions}>
+                                                    <button
+                                                        onClick={() => {
+                                                            // TODO: Implement helpful functionality when user authentication is ready
+                                                            alert('Reply like functionality coming soon. Need logged-in user to like replies.');
+                                                        }}
+                                                        className={styles.helpfulButton}
+                                                        aria-label={`Like this reply. ${reply.likes || 0} ${(reply.likes || 0) === 1 ? 'person' : 'people'} found this reply helpful.`}
+                                                    >
+                                                        <ThumbsUp size={16} /> Helpful ({reply.likes || 0})
+                                                    </button>
+                                                </div>
+
                                             </div>
                                         ))}
                                     </div>

@@ -74,16 +74,16 @@ export function useVoiceCommands({ hasAppStoreLink, hasGooglePlayLink }: UseVoic
         { command: 'get description', callback: () => focusSection('description-section') },
         { command: 'get ratings', callback: () => focusSection('ratings-section') },
         { command: 'get user ratings', callback: () => focusSection('ratings-section') },
-        { command: 'get accessibility', callback: () => focusSection('accessibility-details-section') },
-        { command: 'get accessibility details', callback: () => focusSection('accessibility-details-section') },
+        { command: 'get tags', callback: () => focusSection('tags-list-section') },
+        { command: 'get tags list', callback: () => focusSection('tags-list-section') },
 
         { command: 'go to game info', callback: () => focusSection('game-info-section') },
         { command: 'go to game information', callback: () => focusSection('game-info-section') },
         { command: 'go to description', callback: () => focusSection('description-section') },
         { command: 'go to ratings', callback: () => focusSection('ratings-section') },
         { command: 'go to user ratings', callback: () => focusSection('ratings-section') },
-        { command: 'go to accessibility', callback: () => focusSection('accessibility-details-section') },
-        { command: 'go to accessibility details', callback: () => focusSection('accessibility-details-section') },
+        { command: 'go to tags', callback: () => focusSection('tags-list-section') },
+        { command: 'go to tags list', callback: () => focusSection('tags-list-section') },
 
 
     ];

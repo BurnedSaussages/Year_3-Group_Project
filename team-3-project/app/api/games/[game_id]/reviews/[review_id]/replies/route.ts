@@ -47,7 +47,7 @@ export async function GET(
             profile_picture: reply.profile_picture,
             review_text: reply.review_text,
             created_at: reply.date_created,
-            likes: reply.likes || 0
+            likes: Number(reply.likes) || 0
         })) : [];
 
         // Return replies data

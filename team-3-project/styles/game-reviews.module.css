@@ -35,21 +35,6 @@
     border-radius: 0.375rem;
 }
 
-/* Dark mode */
-@media (prefers-color-scheme: dark) {
-    .reviewItem {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .replyItem {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .viewRepliesButton {
-        color: #60a5fa !important;
-    }
-}
-
 .reviewItem:last-child,
 .replyItem:last-child {
     border-bottom: none;
@@ -146,7 +131,7 @@
     outline-offset: 2px;
 }
 
-/* Report Review Button (top right corner) */
+/* Report Review Button  */
 .reportButton {
     padding: 0.375rem 0.75rem;
     background-color: transparent;
@@ -180,7 +165,7 @@
     flex-wrap: wrap;
 }
 
-/* View Replies Button (indented on separate row like YouTube) */
+/* View Replies Button */
 .viewRepliesButton {
     padding: 0.5rem 0.75rem;
     background-color: transparent;
@@ -195,7 +180,7 @@
     align-items: center;
     gap: 0.25rem;
     margin-top: 0.5rem;
-    margin-left: 56px; /* Indent to align with review text (40px profile pic + 16px gap) */
+    margin-left: 56px;
 }
 
 .viewRepliesButton:hover {
@@ -267,7 +252,7 @@
 
 /* Replies Container */
 .repliesContainer {
-    margin-left: 56px; /* Indent same as View Replies button */
+    margin-left: 56px;
     margin-top: 1rem;
     display: flex;
     flex-direction: column;
@@ -279,6 +264,15 @@
     padding-bottom: 1rem;
     border-bottom: 1px solid rgba(0, 0, 0, 0.08);
     outline: none;
+}
+
+.replyActions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-left: 48px;
+    margin-top: 0.75rem;
 }
 
 /* Load More Reviews Button */
@@ -318,40 +312,138 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 1rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
     flex-wrap: wrap;
     gap: 1rem;
 }
 
 .sortContainer {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.5rem;
 }
 
-.sortDropdown {
-    padding: 0.5rem 2rem 0.5rem 0.75rem;
-    background-color: var(--results);
-    border: 1.5px solid var(--border-color);
+.sortButton {
+    height: 48px;
+    padding: 0 40px 0 12px;
+    background: var(--results);
+    border: 1.5px solid var(--text-secondary);
     border-radius: 0.375rem;
     color: var(--text-primary);
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
     transition: all 0.2s;
-    appearance: none;
-    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-    background-repeat: no-repeat;
-    background-position: right 0.5rem center;
-    background-size: 1rem;
+    min-width: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
-.sortDropdown:hover {
-    border-color: var(--text-primary);
+.sortButton:hover {
+    background-color: var(--results-hover);
+    border-color: var(--blue-main);
 }
 
-.sortDropdown:focus {
+.sortButton:focus {
     outline: 2px solid var(--text-primary);
     outline-offset: 2px;
+}
+
+.sortDropdown {
+    position: absolute;
+    top: 110%;
+    right: 0;
+    background: var(--results);
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    padding: 0.5rem;
+    width: 100%;
+    min-width: max-content;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    z-index: 75;
+    max-height: 250px;
+    overflow-y: auto;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.sortDropdown::-webkit-scrollbar {
+    width: 8px;
+}
+
+.sortDropdown::-webkit-scrollbar-track {
+    background: var(--results);
+    border-radius: 10px;
+}
+
+.sortDropdown::-webkit-scrollbar-thumb {
+    background-color: var(--blue-main);
+    border-radius: 10px;
+    border: 2px solid var(--results);
+}
+
+.sortDropdown::-webkit-scrollbar-thumb:hover {
+    background-color: #1d4ed8;
+}
+
+.sortDropdown {
+    scrollbar-width: thin;
+    scrollbar-color: var(--blue-main) var(--results);
+}
+
+.sortOption {
+    padding: 0.625rem 1rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    outline: none;
+}
+
+.sortOption:hover {
+    background: var(--results-hover);
+}
+
+.sortOption:focus {
+    background: var(--results-hover);
+    outline: 2px solid var(--blue-main);
+    outline-offset: -2px;
+}
+
+.sortSelected {
+    background: var(--blue-main) !important;
+    color: white;
+    font-weight: 600;
+}
+
+.sortSelected:hover {
+    background: #1d4ed8 !important;
+}
+
+.sortSelected:focus {
+    background: var(--blue-main) !important;
+    outline: 2px solid white;
+    outline-offset: -2px;
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+    .reviewItem {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .replyItem {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .viewRepliesButton {
+        color: #60a5fa !important;
+    }
 }
 
 /* Responsive adjustments */
