@@ -16,7 +16,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter, usePathname } from 'next/navigation';
 import styles from '@/styles/game-details.module.css';
 import GameInfo from '@/components/games/details-page/gameInfo';
 import Ratings from '@/components/games/details-page/ratings';
@@ -67,8 +67,14 @@ interface GameData {
  * @returns the game details page with all game information
  */
 export default function Page() {
+    const router = useRouter();
+    // https://nextjs.org/docs/app/api-reference/functions/use-pathname
+    const pathname = usePathname();
     const params = useParams();
     const gameId = params?.game_id as string;
+
+    //
+    const isAdmin = pathname?.startsWith('/admin') || false;
 
     // State for game data
     const [gameData, setGameData] = useState<GameData | null>(null);
@@ -143,6 +149,21 @@ export default function Page() {
         <main className={styles.main}>
             <div className={styles.container}>
 
+                {isAdmin && (
+                    <div className={styles.adminActions}>
+                        <a
+                            className={styles.editButton}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                router.push(`/admin/games/${gameId}/edit`);
+                            }}
+                            href={`/admin/games/${gameId}/edit`}
+                            aria-label="Edit this game"
+                        >
+                            Edit Game
+                        </a>
+                    </div>
+                )}
                 <div className={styles.topSection}>
 
                     {/* Game Info Section */}

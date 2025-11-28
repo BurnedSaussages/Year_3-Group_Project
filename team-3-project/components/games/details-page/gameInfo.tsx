@@ -58,7 +58,7 @@ const GameInfo: React.FC<GameInfoProps> = ({
                                                hearingAccessible,
                                                speechAccessible,
                                                motorAccessible,
-                                               cognitiveAccessible
+                                               cognitiveAccessible,
                                            }) => {
     // Build accessibility support list for screen reader
     const accessibilitySupport = [
@@ -68,6 +68,7 @@ const GameInfo: React.FC<GameInfoProps> = ({
         motorAccessible && 'Motor',
         cognitiveAccessible && 'Cognitive'
     ].filter(Boolean).join(', ');
+
 
     const gameInfoLabel = `${title}. Accessibility support: ${accessibilitySupport || 'none listed'}. Developer: ${developer}. Category: ${categories || 'none specified'}.`;
 

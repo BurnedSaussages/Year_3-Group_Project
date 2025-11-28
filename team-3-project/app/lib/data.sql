@@ -1,16 +1,16 @@
 USE project_database;
 
 INSERT INTO users (user_id, username, email, password, role, profile_picture) VALUES
-(1, 'alice123', 'alice@example.com', 'Password1!', 'ADMIN', '/profile-pictures/7ubXtqvI_400x400.jpg'),
-(2, 'bob_the_gamer', 'bob@example.com', 'GamerBob2025', 'USER', '/profile-pictures/7ubXtqvI_400x400.jpg'),
-(3, 'carol89', 'carol@example.com', 'CarolPass99', 'USER', '/profile-pictures/b9XXDPTT_400x400.jpg'),
-(4, 'daveplays', 'dave@example.com', 'DaveRocks!42', 'USER', '/profile-pictures/Kb_HYdgS_400x400.jpg'),
-(5, 'eve_the_dev', 'eve@example.com', 'EveDev#2025', 'USER', '/profile-pictures/L-fJASKG_400x400.jpg'),
-(6, 'frankie', 'frank@example.com', 'Frank!321', 'USER', '/profile-pictures/oh7K0PuX_400x400.jpg'),
-(7, 'grace_gamer', 'grace@example.com', 'GraceWins77', 'USER', '/profile-pictures/P4_R5uvZ_400x400.jpg'),
-(8, 'henry_h', 'henry@example.com', 'HenRy-88', 'USER', '/profile-pictures/R6PiobLQ_400x400.jpg'),
-(9, 'isa_plays', 'isabel@example.com', 'IsaPlay$55', 'USER', '/profile-pictures/c2c3d23c592772cafa4bad0d64d51416.jpg'),
-(10, 'jack_the_quick', 'jack@example.com', 'QuickJack!9', 'USER', '/profile-pictures/raven.png');
+(1, 'Sam Carter', 'samtc.1107@gmail.com', 'Password1!', 'ADMIN', '/profile-pictures/7ubXtqvI_400x400.jpg'),
+(2, 'bob_the_gamer', 'samtc.1107@gmail.com', 'GamerBob2025', 'USER', '/profile-pictures/7ubXtqvI_400x400.jpg'),
+(3, 'carol89', 'samtc.1107@gmail.com', 'CarolPass99', 'USER', '/profile-pictures/b9XXDPTT_400x400.jpg'),
+(4, 'daveplays', 'samtc.1107@gmail.com', 'DaveRocks!42', 'USER', '/profile-pictures/Kb_HYdgS_400x400.jpg'),
+(5, 'eve_the_dev', 'samtc.1107@gmail.com', 'EveDev#2025', 'USER', '/profile-pictures/L-fJASKG_400x400.jpg'),
+(6, 'frankie', 'samtc.1107@gmail.com', 'Frank!321', 'USER', '/profile-pictures/oh7K0PuX_400x400.jpg'),
+(7, 'grace_gamer', 'samtc.1107@gmail.com', 'GraceWins77', 'USER', '/profile-pictures/P4_R5uvZ_400x400.jpg'),
+(8, 'henry_h', 'samtc.1107@gmail.com', 'HenRy-88', 'USER', '/profile-pictures/R6PiobLQ_400x400.jpg'),
+(9, 'isa_plays', 'samtc.1107@gmail.com', 'IsaPlay$55', 'USER', '/profile-pictures/c2c3d23c592772cafa4bad0d64d51416.jpg'),
+(10, 'jack_the_quick', 'samtc.1107@gmail.com', 'QuickJack!9', 'USER', '/profile-pictures/raven.png');
 
 
 INSERT INTO games (
@@ -141,8 +141,8 @@ INSERT INTO games (
 
 INSERT INTO reviews (game_id, user_id, date_created, cognitive_rating, hearing_rating, motor_rating, speech_rating, vision_rating, review_text, likes) VALUES
 (0, 5, NOW(), 2, 2, 2, 1, 2, 'This game is absolutely incredible for someone with visual impairments. The audio cues are perfectly designed and the storyline is engaging.', 2),
-(0, 6, NOW(), 4, 3, 3, 2, null, 'Great accessibility features! The haptic feedback really helps with navigation.', 0),
-(0, 7, NOW(), 3, 4, 2, null, 3, 'Don''t like this game, too many paid features', 0),
+(0, 6, NOW(), 4, 3, 3, 2, 4, 'Great accessibility features! The haptic feedback really helps with navigation.', 0),
+(0, 7, NOW(), 3, 4, 2, 1, 3, 'Don''t like this game, too many paid features', 0),
 (1, 8, NOW(), 4, 4, 3, 2, 4, 'Perfect collection of audio games. So much fun!', 1),
 (1, 9, NOW(), 3, 4, 3, 2, 3, 'Some games are too short, but overall great for accessibility.', 0),
 (1, 1, NOW(), 4, null, 3, 4, 4, 'Great accessibility overall. The menus are easy to navigate and the text size options helped a lot.', 0),
@@ -238,7 +238,7 @@ INSERT INTO review_replies (review_id, user_id, date_created, review_text, likes
 (6, 2, NOW() - INTERVAL 6 HOUR, 'This game sets the standard for accessibility!', 4);
 
 INSERT INTO favourites (game_id, user_id, date_added) VALUES
-(0, 1, NOW()),
+(1, 1, NOW()),
 (2, 1, NOW()),
 (5, 1, NOW()),
 (7, 1, NOW()),
@@ -286,29 +286,29 @@ INSERT INTO favourites (game_id, user_id, date_added) VALUES
 
 INSERT INTO reported_reviews (review_id, user_id, date_reported, status) VALUES
 (0, 2, NOW(), 'PENDING'),
-(5, 3, NOW(), 'DISMISSED'),
-(10, 1, NOW(), 'DISMISSED'),
+(5, 3, NOW(), 'PENDING'),
+(10, 1, NOW(), 'PENDING'),
 (15, 4, NOW(), 'PENDING'),
-(20, 6, NOW(), 'DISMISSED'),
+(20, 6, NOW(), 'PENDING'),
 (25, 7, NOW(), 'PENDING');
 
 
 INSERT INTO reported_reply (reply_id, user_id, date_reported, status) VALUES
 (0, 3, NOW(), 'PENDING'),
-(4, 2, NOW(), 'DISMISSED'),
-(7, 5, NOW(), 'DISMISSED'),
+(4, 2, NOW(), 'PENDING'),
+(7, 5, NOW(), 'PENDING'),
 (10, 1, NOW(), 'PENDING'),
-(14, 6, NOW(), 'DISMISSED'),
-(18, 7, NOW(), 'PENDING');
+(12, 6, NOW(), 'PENDING'),
+(14, 7, NOW(), 'PENDING');
 
 
 INSERT INTO reported_games (game_id, user_id, date_reported, reason, status) VALUES
-(0, 2, NOW(), 'Contains inappropriate language', 'PENDING'),
-(2, 5, NOW(), 'Glitches make it unplayable', 'UPDATED'),
+(1, 2, NOW(), 'Contains inappropriate language', 'PENDING'),
+(2, 5, NOW(), 'Glitches make it unplayable', 'PENDING'),
 (5, 1, NOW(), 'Accessibility features not working properly', 'PENDING'),
-(8, 3, NOW(), 'Inaccurate game description', 'DISMISSED'),
+(8, 3, NOW(), 'Inaccurate game description', 'PENDING'),
 (10, 4, NOW(), 'Too many ads', 'PENDING'),
-(13, 6, NOW(), 'Bug in tutorial level', 'UPDATED');
+(13, 6, NOW(), 'Bug in tutorial level', 'PENDING');
 
 
 INSERT INTO categories (name) VALUES

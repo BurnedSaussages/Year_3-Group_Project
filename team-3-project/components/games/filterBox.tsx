@@ -15,7 +15,7 @@ const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
 /**
  * Props for the FilterBox component
  */
-interface FilterBoxProps { disabilityFilter?: string; }
+interface FilterBoxProps { disabilityFilter?: string; isAdmin: string;}
 
 /**
  * Sidebar for filtering the list of games, which changes style to a dialog box on mobile. Automatically handles the
@@ -28,7 +28,7 @@ interface FilterBoxProps { disabilityFilter?: string; }
  * // returns FilterBox with hearingCheckbox and motorCheckbox ticked
  * <FilterBox disabilityFilter="hearing+motor"/>
  */
-export default function FilterBox({disabilityFilter}: FilterBoxProps) {
+export default function FilterBox({disabilityFilter, isAdmin}: FilterBoxProps) {
     const router = useRouter();
     /**
      * Adds resize handler to the window, checking to see when the page goes from desktop width to mobile, and toggling
@@ -58,7 +58,7 @@ export default function FilterBox({disabilityFilter}: FilterBoxProps) {
     async function applyFilters(formData: FormData) {
         const query = constructSearchQuery(formData);
         console.log(query);
-        router.push(`/games?query=&disability=${query}`);
+        router.push(`${isAdmin}/games?query=&disability=${query}`);
     }
     return (
         <Form id="filter-box" action={applyFilters} className={`${styles["filters-container"]} ${styles["shown-filters"]}`}>

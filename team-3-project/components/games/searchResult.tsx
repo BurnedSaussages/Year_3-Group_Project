@@ -9,11 +9,12 @@ import GameTags from "@/components/games/tags/gameTags";
 import DisabilityTags from "@/components/games/tags/disabilityTags";
 import {GameOverview} from "@/app/lib/definitions";
 import styles from "@/styles/games.module.css";
+import { useRouter } from "next/navigation";
 
 /**
  * Props for the SearchResult component
  */
-interface SearchResultProps { game: GameOverview }
+interface SearchResultProps { game: GameOverview, isAdmin: string }
 
 /**
  * SearchResult represents a game on the search page. The entire component is a link, to make it easy to navigate via
@@ -27,9 +28,15 @@ interface SearchResultProps { game: GameOverview }
  * @example
  * <SearchResult game={exampleGame} />
  */
-const SearchResult: React.FC<SearchResultProps> = ({ game }) => {
+const SearchResult: React.FC<SearchResultProps> = ({ game, isAdmin }) => {
+    const router = useRouter();
     return (
-        <Link href={`/games/${game.game_id}`} aria-label={`${game.title} details`} className={styles["container"]}>
+        <div
+        role="button"
+        onClick={() => router.push(`${isAdmin}/games/${game.game_id}`)}
+        data-testid={`game-item-${game.game_id}`}
+        className={styles["container"]}
+      >      
             <div className={styles["results-container"]}>
                 <div className={styles["results-thumbnail-container"]}>
                     <Image
@@ -68,7 +75,7 @@ const SearchResult: React.FC<SearchResultProps> = ({ game }) => {
                     </div>
                 </div>
             </div>
-        </Link>
+        </div>
     );
 }
 export default SearchResult;
