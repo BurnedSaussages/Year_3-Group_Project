@@ -14,7 +14,7 @@ interface ReviewPayload {
 export async function POST(
     request: NextRequest,
     { params }: { params: Promise<{ game_id: string }> }
-) {
+): Promise<NextResponse> {
     let conn;
 
     try {
