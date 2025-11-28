@@ -1,8 +1,7 @@
-// __tests__/manage-admin.test.tsx
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import React from "react";
-import { mockCategories, mockTags } from "../app/lib/mockData"; // your types
+import { mockCategories, mockTags } from "../app/lib/mockData";
 import ManageAdmin from "../components/admin/manageAdmin";
 
 global.fetch = jest.fn(() =>

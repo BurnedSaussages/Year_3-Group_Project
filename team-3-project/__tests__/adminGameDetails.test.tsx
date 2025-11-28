@@ -5,7 +5,6 @@ import "@testing-library/jest-dom";
 import Page from "@/app/games/[game_id]/page";
 import { mockGames } from "@/app/lib/mockData";
 
-// Mock matchMedia
 beforeAll(() => {
   Object.defineProperty(window, "matchMedia", {
     writable: true,

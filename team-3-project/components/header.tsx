@@ -42,7 +42,7 @@ export default function Header({ role = "admin" }: Props) {
     // Common navigation commands
     { command: ["Go to Home", "Home", "Go home", "Home Page", "Homepage"], callback: () => router.push("/") },
     { command: ["Go to Games", "Games", "Go games", "Game Page"], callback: () => router.push(isOnAdminPages ? "/admin/games" : "/games") },
-    { command: ["Go to About", "About", "Go about", "About Page"], callback: () => router.push("/about") },
+    { command: ["Go to About", "About", "Go about", "About Page"], callback: () => router.push(isOnAdminPages? "/admin/about" : "/about") },
     
     // Back
     { command: ["Go back", "Back", "Previous page"], callback: () => router.back() },
@@ -65,6 +65,7 @@ export default function Header({ role = "admin" }: Props) {
     commands.push(
       { command: ["Go to Non Admin", "Non Admin", "Go Non Admin", "Leave Admin", "Exit Admin"], callback: () => router.push("/") },
       { command: ["Go to Manage Admins", "Manage Admins", "Admin Management"], callback: () => router.push("/admin/manage-admins") },
+      { command: ["Go to Account", "Account", "Account Page"], callback: () => router.push("/admin/account") },
     );
   } else if (user) {
     // User-specific voice commands
@@ -129,12 +130,12 @@ export default function Header({ role = "admin" }: Props) {
           <>
             <Link href="/" className={styles["nav-link"]} aria-label="User Home">User Home</Link>
             <Link href="/admin/manage-admins" className={styles["nav-link"]} aria-label="Manage Admins">Manage Admins</Link>
-            <Link href="/about" className={styles["nav-link"]} aria-label="About">About</Link>
+            <Link href="/admin/about" className={styles["nav-link"]} aria-label="About">About</Link>
 
             {/* Profile Section (Admin Pages Also) */}
             <div className={styles["profile-section"]}>
-              <Link href="/account" className={styles["nav-link"]} aria-label="Account details">Account Details</Link>
-              <Link href="/account" aria-label="Profile Picture">
+              <Link href="/admin/account" className={styles["nav-link"]} aria-label="Account details">Account Details</Link>
+              <Link href="/admin/account" aria-label="Profile Picture">
                 <img src="/default.png" alt="User profile" className={styles["profile-pic"]} />
               </Link>
             </div>

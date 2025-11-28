@@ -523,10 +523,15 @@ export default function PendingReports({
           </div>
         </section>
       )}
-
       {modal && (
         <div className={styles.modalOverlay}>
-          <div className={styles.modal} ref={modalRef}>
+          <div
+            className={styles.modal}
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-title"
+          >
             {!showReasonBox && (
               <>
                 <h3 id="modal-title" className={styles.modalTitle}>
@@ -574,14 +579,12 @@ export default function PendingReports({
                 </div>
               </>
             )}
+
             {showReasonBox && (
               <div className={styles.reasonBox}>
                 <h3 className={styles.modalTitle}>Removal Reason</h3>
 
-                <label
-                  htmlFor="reason-input"
-                  className={styles.reasonLabel}
-                >
+                <label htmlFor="reason-input" className={styles.reasonLabel}>
                   Please provide a reason:
                 </label>
 
@@ -622,10 +625,10 @@ export default function PendingReports({
                 </div>
               </div>
             )}
-
           </div>
         </div>
       )}
+
 
     </div>
   );

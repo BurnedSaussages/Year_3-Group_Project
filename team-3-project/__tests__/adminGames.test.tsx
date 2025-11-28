@@ -1,4 +1,3 @@
-// __tests__/adminGames.test.tsx
 import React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -7,7 +6,6 @@ import { mockGames } from "../app/lib/mockData";
 import "@testing-library/jest-dom";
 import Page from "@/app/games/[game_id]/page";
 
-// Mock matchMedia (for any responsive components)
 beforeAll(() => {
   Object.defineProperty(window, "matchMedia", {
     writable: true,
@@ -32,13 +30,11 @@ jest.mock("next/navigation", () => ({
   }),
 }));
 
-// Mock SpeechRecognition
 jest.mock("react-speech-recognition", () => ({
   useSpeechRecognition: jest.fn(() => ({ browserSupportsSpeechRecognition: false })),
   default: { startListening: jest.fn() },
 }));
 
-// Disability filters for test.each
 const disabilities = ["Cognitive", "Hearing", "Motor", "Speech", "Vision"];
 
 describe("GamePageContent Admin behavior", () => {
