@@ -22,9 +22,11 @@ export const mockReviews: Review[] = [
 export const mockCategories: Categories[] = [
     { category_id: 1, name: "Action", date_created: new Date("2023-01-01") },
     { category_id: 2, name: "Adventure", date_created: new Date("2023-01-02") },
-  ];
+];
 
 export const mockTags: Tag[] = [
     { tag_id: 1, name: "Multiplayer", date_created: new Date("2023-01-01") },
     { tag_id: 2, name: "Singleplayer", date_created: new Date("2023-01-02") },
-  ];
+];
+
+export const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];

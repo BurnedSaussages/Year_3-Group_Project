@@ -9,6 +9,7 @@ import GameTags from "@/components/games/tags/gameTags";
 import DisabilityTags from "@/components/games/tags/disabilityTags";
 import {GameOverview} from "@/app/lib/definitions";
 import styles from "@/styles/games.module.css";
+import { useRouter } from "next/navigation";
 
 /**
  * Props for the SearchResult component
@@ -28,8 +29,14 @@ interface SearchResultProps { game: GameOverview, isAdmin: string }
  * <SearchResult game={exampleGame} />
  */
 const SearchResult: React.FC<SearchResultProps> = ({ game, isAdmin }) => {
+    const router = useRouter();
     return (
-        <Link href={`${isAdmin}/games/${game.game_id}`} aria-label={`${game.title} details`} className={styles["container"]}>
+        <div
+        role="button"
+        onClick={() => router.push(`${isAdmin}/games/${game.game_id}`)}
+        data-testid={`game-item-${game.game_id}`}
+        className={styles["container"]}
+      >      
             <div className={styles["results-container"]}>
                 <div className={styles["results-thumbnail-container"]}>
                     <Image
@@ -68,7 +75,7 @@ const SearchResult: React.FC<SearchResultProps> = ({ game, isAdmin }) => {
                     </div>
                 </div>
             </div>
-        </Link>
+        </div>
     );
 }
 export default SearchResult;

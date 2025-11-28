@@ -16,7 +16,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import styles from '@/styles/game-details.module.css';
 import GameInfo from '@/components/games/details-page/gameInfo';
 import Ratings from '@/components/games/details-page/ratings';
@@ -70,7 +70,8 @@ interface PageProps {
  * @returns the game details page with all game information
  */
 export default function Page({ isAdmin = "" }: PageProps) {
-    console.log(`is admin = ${isAdmin}`)
+    const router = useRouter();
+
     const params = useParams();
     const gameId = params?.game_id as string;
 
@@ -150,11 +151,14 @@ export default function Page({ isAdmin = "" }: PageProps) {
                 {isAdmin == "/admin" && (
                     <div className={styles.adminActions}>
                         <a
-                            href={`/admin/games/${gameId}/edit`}
-                            className={styles.editButton}
-                            aria-label="Edit this game"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            router.push(`/admin/games/${gameId}/edit`);
+                        }}
+                        href={`/admin/games/${gameId}/edit`}
+                        aria-label="Edit this game"
                         >
-                            Edit Game
+                        Edit Game
                         </a>
                     </div>
                 )}

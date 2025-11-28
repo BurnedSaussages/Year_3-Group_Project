@@ -4,7 +4,7 @@ import React from "react";
 import FilterIcon from "@/components/icons/filterIcon";
 import {showHideFilters} from "@/components/games/filterBox";
 import styles from "@/styles/games.module.css";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 /**
  * Props for the SearchHeading component
@@ -17,14 +17,20 @@ interface SearchHeadingProps { totalResults: number; isAdmin: string }
  * @returns div containing the main heading and the mobile filter button (hidden by default)
  */
 const SearchHeading: React.FC<SearchHeadingProps> = ({ totalResults, isAdmin }) => {
+    const router = useRouter();
+
     return (
         <div className={styles["heading-container"]}>
             <h1 className={styles["search-heading"]}>{totalResults} results found {" "}
             {isAdmin === "/admin" && (
-                <Link href="/admin/games/add" aria-label={"Add new game"} className={styles.addButton}>
-                +
-                </Link>
-            )}
+                <button
+                    aria-label="Add new game"
+                    className={styles.addButton}
+                    onClick={() => router.push("/admin/games/add")}
+                    >
+                        +
+                    </button>
+                )}
             </h1>
             <button onClick={() => showHideFilters("show")} className={`${styles["primary-button"]} ${styles["show-filter-button"]}`}>
                 <FilterIcon color="var(--text-primary)" className={styles["filter-icon"]}/>
