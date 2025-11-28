@@ -7,6 +7,7 @@ import { useDebounce } from "use-debounce";
 import {toSentenceCase} from "@/components/games/filterBox";
 import {useRouter, useSearchParams} from "next/navigation";
 import styles from "@/styles/games.module.css";
+import {ChevronDown, ChevronUp, Radar} from "lucide-react";
 
 export type GameFilter = { disability: string; genre: string; }
 const genres = [
@@ -17,6 +18,8 @@ const genres = [
 interface GameListFiltersProps { disabilityFilter: string; genreFilter: string; }
 const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genreFilter })  => {
     const router = useRouter();
+
+    const [genreOpen, setGenreOpen] = useState(false);
 
     const [cognitiveChecked, setCognitiveChecked] = useState(isFiltered("cognitive", disabilityFilter));
     const [hearingChecked, setHearingChecked] = useState(isFiltered("hearing", disabilityFilter));
@@ -31,6 +34,31 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
     const [debouncedSpeech] = useDebounce(speechChecked, 1000);
     const [debouncedVision] = useDebounce(visionChecked, 1000);
     const [debouncedGenre] = useDebounce(genre, 1000);
+
+    // useEffect(() => {
+    //     const handleClickOutside = () => {
+    //         if (genreOpen) {
+    //             setGenreOpen(false);
+    //         }
+    //     }
+    //     console.log(genreOpen);
+    //     if (genreOpen) {
+    //         window.addEventListener("click", handleClickOutside);
+    //     }
+    //     return () => window.removeEventListener("click", handleClickOutside);
+    // }, [genreOpen,]);
+
+    // useEffect(() => {
+    //     const handleKeys = (e: KeyboardEvent) => {
+    //         if (e.key === "escape" || e.key === "enter") {
+    //             setGenreOpen(false);
+    //         }
+    //     }
+    //     if (genreOpen) {
+    //         window.addEventListener("keydown", handleKeys);
+    //     }
+    //     return () => window.removeEventListener("keydown", handleKeys);
+    // }, [genreOpen,]);
 
     useEffect(() => {
         let query = "";
@@ -64,6 +92,16 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
         }
     }, [disabilityFilter, debouncedCognitive, debouncedHearing, debouncedMotor, debouncedSpeech, debouncedVision, genreFilter, debouncedGenre, router]);
 
+    function handleKeys(e: KeyboardEvent) {
+        if (e.key === "escape" || e.key === " " || e.key === "enter") {
+            e.preventDefault();
+            console.log("option clicked");
+            setGenreOpen(false);
+        }
+        // setGenreOpen(false);
+        // document.getElementById("genre-select")?.focus();
+    }
+
     return (
         <div>
             <fieldset>
@@ -75,12 +113,31 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
                 <Checkbox value="vision" checked={visionChecked} setChecked={setVisionChecked}/>
             </fieldset>
             <label htmlFor="genre-select" className={styles["filters-title"]}>Genre Category</label>
-            <select id="genre-select" className={styles["filters-select"]} value={genre} onChange={(e) => setGenre(e.target.value)}>
-                <option value="" className={styles["filters-option"]}>Any Genre</option>
-                {genres.map((g: string) => (
-                    <option key={g} value={g} className={styles["filters-option"]}>{toSentenceCase(g)}</option>
-                ))}
-            </select>
+            <div>
+                <button id="genre-select" className={styles["filters-select"]} onClick={(e) => {e.stopPropagation(); setGenreOpen((prev) => !prev);}}>
+                    <p className={styles["dropdown-text"]}>{genre!="" ? toSentenceCase(genre) : "Any Genre"}</p>
+                    {!genreOpen && <ChevronDown size={18} className={styles["dropdown-icon"]}/> }
+                    {genreOpen && <ChevronUp size={18} className={styles["dropdown-icon"]}/> }
+                </button>
+                {genreOpen &&
+                    <div id="genre-options" className={styles["dropdown-options"]}>
+                        {/*<div className={`${styles["filters-option"]} ${genre=="" ? styles["filters-option-selected"] : ""}`}>*/}
+                        {/*    <input type="radio" name="genre" value="" id={`any-genre-radio`} checked={genre==""} onChange={() => setGenre("")}/>*/}
+                        {/*    <label htmlFor={`any-genre-radio`}>Any Genre</label>*/}
+                        {/*</div>*/}
+                        <RadioButton value="" text="Any Genre" group="genre" checked={genre==""} onChange={setGenre} onKeyDown={handleKeys} />
+                        {genres.map((g: string) => (
+                            <RadioButton key={g} value={g} group="genre" checked={genre==g} onChange={setGenre} onKeyDown={handleKeys} />
+                        ))}
+                    </div>
+                }
+            </div>
+            {/*<select id="genre-select" className={styles["filters-select"]} value={genre} onChange={(e) => setGenre(e.target.value)}>*/}
+            {/*    <option value="" className={styles["filters-option"]}>Any Genre</option>*/}
+            {/*    {genres.map((g: string) => (*/}
+            {/*        <option key={g} value={g} className={styles["filters-option"]}>{toSentenceCase(g)}</option>*/}
+            {/*    ))}*/}
+            {/*</select>*/}
         </div>
     );
 }
@@ -93,9 +150,19 @@ function isFiltered(name: string, filter?: string): boolean {
 interface CheckboxProps { value: string; checked: boolean; setChecked: any}
 function Checkbox({value, checked, setChecked}: CheckboxProps) {
     return (
-        <div>
+        <div className={styles["checkbox"]}>
             <input type="checkbox" id={`${value}-checkbox`} name={`${value}-checkbox`} checked={checked} onChange={(e) => setChecked(e.target.checked)}/>
             <label htmlFor={`${value}-checkbox`}>{toSentenceCase(value)}</label>
         </div>
     );
+}
+
+interface RadioButtonProps { value: string; group: string; checked: boolean; onChange: any; onKeyDown: any; text?: string}
+function RadioButton({value, group, checked, onChange, onKeyDown, text=value}: RadioButtonProps) {
+    return (
+        <div className={`${styles["filters-option"]} ${checked ? styles["filters-option-selected"] : ""}`} onClick={() => onChange(value)} onKeyDown={(e) => onKeyDown(e)}>
+            <input type="radio" name={group} value={value} id={`${value}-${group}-radio`} checked={checked} onChange={() => onChange(value)} onKeyDown={(e) => onKeyDown(e)} />
+            <label htmlFor={`${value}-${group}-radio`}>{toSentenceCase(text)}</label>
+        </div>
+    )
 }

@@ -130,24 +130,56 @@
 
 .filters-select {
     width: 100%;
-    padding: 4px;
+    padding: 4px 8px;
     border: 2px solid var(--purple-light);
     border-radius: 0.375em;
     background-color: var(--background-secondary);
+    display: flex;
+    flex-direction: row;
 }
 .filters-select:hover {
     background-color: var(--purple-light);
+    cursor: pointer;
+}
+
+.dropdown-text {
+    width: 100%;
+    text-align: start;
+}
+.dropdown-icon {
+    justify-self: end;
+    align-self: center;
+}
+
+.dropdown-options {
+    background-color: var(--background-secondary);
 }
 
 .filters-option {
-    background-color: var(--background-secondary);
+    padding: 0 8px;
+    width: 100%;
+    text-align: start;
 }
-.filters-option:hover {
-    accent-color: var(--purple-light);
+.filters-option:hover,
+.filters-option *:hover {
+    background-color: var(--purple-light);
+    cursor: pointer;
 }
-.filters-option:checked {
+
+.filters-option-selected {
     background-color: var(--purple-light);
 }
+
+.filters-option input[type="radio"]:focus + label {
+    border: 2px solid whitesmoke;
+}
+
+.filters-option input[type="radio"] {
+    opacity: 0;
+}
+/*.filters-option input[type="radio"]:focus + label {*/
+/*    background-color: #00aff4;*/
+/*}*/
 
 /* SEARCH RESULTS SECTION ******************************************************************************************* */
 
