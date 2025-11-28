@@ -75,10 +75,10 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
                 <Checkbox value="vision" checked={visionChecked} setChecked={setVisionChecked}/>
             </fieldset>
             <label htmlFor="genre-select" className={styles["filters-title"]}>Genre Category</label>
-            <select id="genre-select" value={genre} onChange={(e) => setGenre(e.target.value)}>
-                <option value="">Any Genre</option>
+            <select id="genre-select" className={styles["filters-select"]} value={genre} onChange={(e) => setGenre(e.target.value)}>
+                <option value="" className={styles["filters-option"]}>Any Genre</option>
                 {genres.map((g: string) => (
-                    <option key={g} value={g}>{toSentenceCase(g)}</option>
+                    <option key={g} value={g} className={styles["filters-option"]}>{toSentenceCase(g)}</option>
                 ))}
             </select>
         </div>
