@@ -73,7 +73,6 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
   };
   const [voiceNarration, setVoiceNarration] = useState("");
   const commands = [
-    // Filter commands
     { command: ["show visual", "visual"], callback: () => setFilter("Visual") },
     { command: ["show hearing", "hearing"], callback: () => setFilter("Hearing") },
     { command: ["show mobility", "mobility"], callback: () => setFilter("Mobility") },
@@ -93,7 +92,6 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
         setView(views[prevIndex]); 
         speakCurrentView(views[prevIndex]);
     }}
-
   ];
   const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
   useEffect(() => {
@@ -196,13 +194,11 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
   const chartAriaLabel = useMemo(() => {
     if (!chartData.length) return "";
   
-    // Determine chart type
     let prefix = "";
     if (view === "mostLikedGames") prefix = "Most Liked Games, in order: ";
     else if (view === "mostReportedGames") prefix = "Most Reported Games, in order: ";
     else if (view === "mostReportedUsers") prefix = "Most Reported Users, in order: ";
   
-    // Map each item into a readable string
     const items = chartData
       .map((item: { label: any; value: any; }) => {
         if (view === "mostReportedUsers") return `${item.label}, ${item.value} reports`;
@@ -217,15 +213,14 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
   
   return (
     <div className={styles.card}>
-
       <div className={styles.header}>
-      <button aria-label="Previous chart view" onClick={handlePrev} className={styles.arrowButton}>
-        <ArrowLeft className="w-5 h-5 text-white"/>
-      </button>
-      <h2 tabIndex={0} className={styles.title}>{viewLabels[view]}</h2>
-      <button aria-label="Next chart view" onClick={handleNext} className={styles.arrowButton}>
-        <ArrowRight className="w-5 h-5 text-white"/>
-      </button>
+        <button aria-label="Previous chart view" onClick={handlePrev} className={styles.arrowButton}>
+          <ArrowLeft className="w-5 h-5 text-white"/>
+        </button>
+        <h2 tabIndex={0} className={styles.title}>{viewLabels[view]}</h2>
+        <button aria-label="Next chart view" onClick={handleNext} className={styles.arrowButton}>
+          <ArrowRight className="w-5 h-5 text-white"/>
+        </button>
       </div>
 
       {(view === "mostLikedGames" || view === "mostReportedGames") && (
@@ -262,36 +257,42 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
           </button>
         </div>
       )}
-      <ResponsiveContainer width="100%" height={400} >
-        <BarChart aria-label={chartAriaLabel} tabIndex={0} data={chartData} margin={{ top: 20, right: 30, left: 0, bottom: 20 }}>
-          <defs tabIndex={-1}>
-            <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1" tabIndex={-1}>
-              <stop offset="0%" stopColor="var(--purple-light)" stopOpacity={0.8}/>
-              <stop offset="100%" stopColor="var(--blue-light)" stopOpacity={0.8}/>
-            </linearGradient>
-          </defs>
-          <XAxis tabIndex={-1} dataKey="label" tick={{ fontSize: 14, fill: "var(--text-secondary)" }} interval={0} angle={-20} textAnchor="end"/>
-          <YAxis tabIndex={-1} tick={{ fontSize: 14, fill: "var(--text-secondary)" }}/>
-          <Tooltip  
-            cursor={false}
-            contentStyle={{ backgroundColor: "var(--background)", boxShadow: "none", borderRadius: 8, padding: "8px 12px" }}
-            labelStyle={{ color: "var(--text-secondary)", fontSize: 14 }}
-            itemStyle={{ color: "var(--text-primary)", fontSize: 14 }}
-          />  
-          <Bar 
+      <div tabIndex={0} aria-label={chartAriaLabel}>
+        <ResponsiveContainer width="100%" height={400}>
+          <BarChart
+            data={chartData}
+            margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
             tabIndex={-1}
-            dataKey="value"
-            fill="url(#barGradient)"
-            radius={[6, 6, 0, 0]}
-            onClick={(data) => {
-                if (view !== "mostReportedUsers") {
-                router.push(`/admin/games/${data.id}`);
-                }
-            }}
-            cursor="pointer"
-          />
-        </BarChart>
-      </ResponsiveContainer>
+          >
+            <defs>
+              <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--purple-light)" stopOpacity={0.8}/>
+                <stop offset="100%" stopColor="var(--blue-light)" stopOpacity={0.8}/>
+              </linearGradient>
+            </defs>
+            <XAxis dataKey="label" tick={{ fontSize: 14, fill: "var(--text-secondary)" }} interval={0} angle={-20} textAnchor="end"/>
+            <YAxis tick={{ fontSize: 14, fill: "var(--text-secondary)" }}/>
+            <Tooltip  
+              cursor={false}
+              contentStyle={{ backgroundColor: "var(--background)", boxShadow: "none", borderRadius: 8, padding: "8px 12px" }}
+              labelStyle={{ color: "var(--text-secondary)", fontSize: 14 }}
+              itemStyle={{ color: "var(--text-primary)", fontSize: 14 }}
+            />  
+            <Bar 
+              dataKey="value"
+              fill="url(#barGradient)"
+              radius={[6, 6, 0, 0]}
+              onClick={(data) => {
+                  if (view !== "mostReportedUsers") {
+                  router.push(`/admin/games/${data.id}`);
+                  }
+              }}
+              cursor="pointer"
+            />
+          </BarChart>
+        </ResponsiveContainer>
+        </div>
+      <div aria-live="polite" className="sr-only">{chartAriaLabel}</div>
     </div>
   );
 }

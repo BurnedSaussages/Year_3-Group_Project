@@ -246,7 +246,12 @@ export default function ManageAdmin({ users }: Props) {
             <div className={styles.actions}>
               <div className={styles["checkbox-wrapper-26"]}
                   tabIndex={0}
-                  aria-label={`${user.username} checkbox, currently role ${user.role}`}>
+                  aria-label={`${user.username} checkbox, currently role ${user.role}`}
+                  onKeyDown={(e) => {
+                    if (e.key === " " || e.key === "Enter") {
+                      e.preventDefault();
+                      toggleRole(user);
+                  }}}>
                 <input
                   type="checkbox"
                   id={`cb-${user.user_id}`}
