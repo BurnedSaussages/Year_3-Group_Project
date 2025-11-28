@@ -145,6 +145,9 @@
 .filters-option:hover {
     accent-color: var(--purple-light);
 }
+.filters-option:checked {
+    background-color: var(--purple-light);
+}
 
 /* SEARCH RESULTS SECTION ******************************************************************************************* */
 
