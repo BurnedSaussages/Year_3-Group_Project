@@ -16,7 +16,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import styles from '@/styles/game-details.module.css';
 import GameInfo from '@/components/games/details-page/gameInfo';
 import Ratings from '@/components/games/details-page/ratings';
@@ -57,6 +57,10 @@ interface GameData {
     tags: string[];
 }
 
+interface PageProps {
+    isAdmin: string;
+}
+
 /**
  * Game Detail Page Component
  *
@@ -65,7 +69,9 @@ interface GameData {
  *
  * @returns the game details page with all game information
  */
-export default function Page() {
+export default function Page({ isAdmin = "" }: PageProps) {
+    const router = useRouter();
+
     const params = useParams();
     const gameId = params?.game_id as string;
 
@@ -142,6 +148,21 @@ export default function Page() {
         <main className={styles.main}>
             <div className={styles.container}>
                 {/* Top Section - Game Info and Ratings Side by Side */}
+                {isAdmin == "/admin" && (
+                    <div className={styles.adminActions}>
+                        <a
+                        className={styles.editButton}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            router.push(`/admin/games/${gameId}/edit`);
+                        }}
+                        href={`/admin/games/${gameId}/edit`}
+                        aria-label="Edit this game"
+                        >
+                        Edit Game
+                        </a>
+                    </div>
+                )}
                 <div className={styles.topSection}>
                     <GameInfo
                         title={gameData.title}

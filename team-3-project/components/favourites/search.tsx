@@ -105,7 +105,7 @@ export default function FavouriteSearch({
   const [showAccessibilityModal, setShowAccessibilityModal] = useState(false);
   const [showTagModal, setShowTagModal] = useState(false);
   const [showPlatformDropdown, setShowPlatformDropdown] = useState(false);
-  const [platformOption, setPlatformOption] = useState("Both");  
+  const [platformOption, setPlatformOption] = useState("Either");  
   const [categoriesState, setCategoriesState] = useState<string[]>([]);
   const [accessibilityState, setAccessibilityState] = useState<string[]>([]);
   const [tagsState, setTagsState] = useState<string[]>([]);
@@ -142,7 +142,8 @@ export default function FavouriteSearch({
     { command: ["iOS"], callback: () => setPlatformOption("iOS") },
     { command: ["android"], callback: () => setPlatformOption("Android") },
     { command: ["both"], callback: () => setPlatformOption("Both") },
-  
+    { command: ["either"], callback: () => setPlatformOption("Either") },
+
     ...categories.map((cat) => ({
       command: cat.name.toLowerCase(),
       callback: () => toggleSelection(cat.name, categoriesState, setCategoriesState),

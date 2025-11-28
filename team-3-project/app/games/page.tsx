@@ -17,6 +17,6 @@ export default async function Page({ searchParams, }: {
     const results = await getGameOverviews(disability);
     console.log(await searchParams);
     return (
-        <GamePageContent results={results} disabilityFilter={disability?.toString()}/>
+        <GamePageContent results={results} disabilityFilter={disability?.toString()} isAdmin={""}/>
     );
 }
