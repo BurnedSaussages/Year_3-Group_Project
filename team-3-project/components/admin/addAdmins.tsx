@@ -244,26 +244,24 @@ export default function ManageAdmin({ users }: Props) {
               <p className={styles.email}>{user.email}</p>
             </div>
             <div className={styles.actions}>
-              <div className={styles["checkbox-wrapper-26"]}
-                  tabIndex={0}
-                  aria-label={`${user.username} checkbox, currently role ${user.role}`}
-                  onKeyDown={(e) => {
-                    if (e.key === " " || e.key === "Enter") {
-                      e.preventDefault();
-                      toggleRole(user);
-                  }}}>
-                <input
-                  type="checkbox"
-                  id={`cb-${user.user_id}`}
-                  checked={user.role === "ADMIN"}
-                  onChange={() => toggleRole(user)}
-                />
-                <label
-                  htmlFor={`cb-${user.user_id}`}
-                  className={styles["check-box"]}
-                  aria-label={`Make ${user.username} ${user.role === "ADMIN" ? "a user" : "an admin"}`}
-                ></label>
-              </div>
+
+
+            <div className={styles["checkbox-wrapper-26"]}>
+  <input
+    type="checkbox"
+    id={`cb-${user.user_id}`}
+    checked={user.role === "ADMIN"}
+    onChange={() => toggleRole(user)}
+    aria-label={`Make ${user.username} ${user.role === "ADMIN" ? "a user" : "an admin"}`}
+    className={styles["checkbox-input"]} // visually hidden but focusable
+  />
+  <label htmlFor={`cb-${user.user_id}`} className={styles["check-box"]}>
+    <div className={styles["tick_mark"]}></div>
+  </label>
+</div>
+
+
+
               <button
                 className={styles.deleteButton}
                 onClick={() => deleteUser(user.user_id+"", user.username, user.email)}

@@ -151,6 +151,7 @@ export default function Page({ isAdmin = "" }: PageProps) {
                 {isAdmin == "/admin" && (
                     <div className={styles.adminActions}>
                         <a
+                        className={styles.editButton}
                         onClick={(e) => {
                             e.preventDefault();
                             router.push(`/admin/games/${gameId}/edit`);

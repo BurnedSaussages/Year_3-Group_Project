@@ -244,8 +244,20 @@ html, body {
   }
 
   .checkbox-wrapper-26 input[type="checkbox"] {
-    display: none;
-  }
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    overflow: hidden;
+}
+.checkbox-wrapper-26 input[type="checkbox"]:focus + label {
+  outline: 2px solid var(--blue-main);
+  outline-offset: 4px;
+}
 
   .checkbox-wrapper-26 label {
     --size: 25px;
@@ -379,6 +391,7 @@ html, body {
     gap: 8px;
     align-items: center;
   }
+
   .checkbox-wrapper-12 > svg {
     position: absolute;
     top: -130%;
@@ -398,7 +411,8 @@ html, body {
     margin: 0;
   }
   .checkbox-wrapper-12 input[type="checkbox"]:focus {
-    outline: 0;
+    outline: 2px solid var(--blue-main);
+    outline-offset: 4px;
   }
   .checkbox-wrapper-12 .cbx {
     position: relative;
