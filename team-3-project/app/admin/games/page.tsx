@@ -18,9 +18,6 @@ export default async function Page({ searchParams, }: {
     console.log(await searchParams);
     return (
         <main>
-            <head>
-            <title>Admin Games</title>
-            </head>
             <GamePageContent results={results} disabilityFilter={disability?.toString()} isAdmin={"/admin"}/>
         </main>
     );

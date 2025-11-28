@@ -61,9 +61,6 @@ export default async function PendingReportsPage() {
 
   return (
     <main>
-      <head>
-        <title>Tags</title>
-      </head>
       <PendingReports
         pendingGameReports={pendingGameReports}
         pendingReviewReports={pendingReviewReports}

@@ -29,7 +29,9 @@ export default function ManageAdmin({ users }: Props) {
   const [showAdmins, setShowAdmins] = useState(true);
   const [showUsers, setShowUsers] = useState(true);
   const [localUsers, setLocalUsers] = useState(users);
-
+  useEffect(() => {
+    document.title = 'Add Admin';
+  }, []);
   const userFuse = useMemo(() => new Fuse(users, { keys: ["username"], threshold: 0.4 }), [users]);
 
   const filteredUsers = useMemo(() => {

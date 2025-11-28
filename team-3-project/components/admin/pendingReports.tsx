@@ -110,7 +110,9 @@ export default function PendingReports({
   const [replyReports, setReplyReports] = useState(pendingReplyReports);
   const [showReasonBox, setShowReasonBox] = useState(false);
   const [removalReason, setRemovalReason] = useState("");
-  
+  useEffect(() => {
+    document.title = 'Reports';
+  }, []);
 
   const modalRef = useRef<HTMLDivElement>(null);
 

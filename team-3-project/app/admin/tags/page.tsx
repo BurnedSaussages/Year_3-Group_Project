@@ -32,9 +32,6 @@ export default async function TagsPage() {
 
   return (
     <main>
-      <head>
-        <title>Tags</title>
-      </head>
       <ManageAdmin title="Tags" idKey="tag_id" items={safeItems} type="tags" />
     </main>
   )

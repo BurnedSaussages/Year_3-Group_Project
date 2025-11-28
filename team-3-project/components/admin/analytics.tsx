@@ -62,7 +62,9 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
-
+  useEffect(() => {
+    document.title = 'Analytics';
+  }, []);
   const views: ViewType[] = ["mostLikedGames", "mostReportedGames", "mostReportedUsers"];
   const viewLabels: Record<ViewType, string> = {
     mostLikedGames: "Most Liked Games",

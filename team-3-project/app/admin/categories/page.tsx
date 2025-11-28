@@ -32,9 +32,6 @@ export default async function CategoriesPage() {
 
   return (
     <main>
-      <head>
-        <title>Categories</title>
-      </head>
       <ManageAdmin title="Categories" idKey="category_id" items={safeItems} type="categories" />
     </main>
   )

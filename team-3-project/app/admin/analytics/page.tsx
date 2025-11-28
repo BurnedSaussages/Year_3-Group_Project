@@ -34,13 +34,9 @@ export default async function AnalyticsPage() {
     getGameReports(),
     getReviews()
   ]);
-
   return (
     <main>
       <div className="p-6">
-        <head>
-          <title>Analytics</title>
-        </head>
         <h1 className="text-3xl font-bold mb-6">Analytics Dashboard</h1>
         <AnalyticsCharts
           games={games}

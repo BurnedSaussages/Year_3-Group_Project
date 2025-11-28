@@ -41,14 +41,18 @@ export default function ManageAdmin({ title, idKey, items: initialItems, type }:
   const [searchQuery, setSearchQuery] = useState("");
 
   const modalRef = useRef<HTMLDivElement>(null);
-
+  useEffect(() => {
+    document.title = title;
+  }, []);
   const filteredItems = useMemo(() =>
     items
       .filter(i => i.name.toLowerCase().includes(searchQuery.toLowerCase()))
       .sort((a, b) => a.name.localeCompare(b.name)),
     [items, searchQuery]
   );
-  
+  useEffect(() => {
+    document.title = 'Analytics';
+  }, []);
   const commands: any[] = [
     { command: ["search *", "search for *"], callback: (query: string) => { if (!showAddModal && !editing) setSearchQuery(query); } },
     { command: ["add", "create"], callback: () => { if (showAddModal) addItem(); else setShowAddModal(true); } },
