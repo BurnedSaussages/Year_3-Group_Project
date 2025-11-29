@@ -27,16 +27,34 @@
  *
  * @returns {JSX.Element} The app layout with header and content.
  */
+// app/layout.tsx
 
-
-import "./globals.css";
 import HeaderAccount from "../components/header";
-
-import "../styles/navbar.module.css";
+import { colorGroups } from "@/components/fonts/colors";
+import "@/app/globals.css";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const setInitialStyles = `
+    (function() {
+      try {
+        const savedFontSize = localStorage.getItem('fontSize');
+        if(savedFontSize) document.documentElement.style.fontSize = savedFontSize + '%';
+
+        const savedColors = JSON.parse(localStorage.getItem('colors') || '{}');
+        const colorGroups = ${JSON.stringify(colorGroups)};
+        Object.entries(savedColors).forEach(([group, palette]) => {
+          const vars = colorGroups[group];
+          if(vars) vars.forEach((v,i) => document.documentElement.style.setProperty(v, palette[i]));
+        });
+      } catch(e){}
+    })();
+  `;
+
   return (
-    <html lang="en" style={{backgroundColor:"#FFFFFF"}}>
+    <html lang="en">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: setInitialStyles }} />
+      </head>
       <body>
         <HeaderAccount />
         <main>{children}</main>

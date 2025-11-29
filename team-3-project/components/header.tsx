@@ -14,7 +14,7 @@ import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognitio
 import GamepadIcon from "./icons/gamepadIcon";
 import styles from "../styles/navbar.module.css";
 import "../app/globals.css";
-
+import FontColorPopup from "./fonts/fontSizeModifier";
 interface Props {
   role?: string;
 }
@@ -25,6 +25,7 @@ export default function Header({ role = "admin" }: Props) {
   let guest = false;
   let user = false; 
   let isAdmin = false;
+  const [showPopup, setShowPopup] = useState(false);
   if (role.toLowerCase() === "guest") guest=true // Assuming "guest" means not logged in
   if (role.toLowerCase() === "user") user=true // Regular user is logged in, but not admin
   if (role.toLowerCase() === "admin") isAdmin=true // Admin is logged in and has admin privileges
@@ -125,6 +126,13 @@ export default function Header({ role = "admin" }: Props) {
 
         {/* Desktop navigation links */}
         <div className={styles["nav-links"]}>
+          <button
+            onClick={() => setShowPopup(true)}
+            className={styles["nav-link"]}
+            aria-label="Open accessibility settings"
+          >
+            Accessibility
+          </button>
         {isOnAdminPages ? (
           // Admin navigation
           <>
@@ -220,6 +228,9 @@ export default function Header({ role = "admin" }: Props) {
       {/* <p style={{position: 'absolute', top: '100px', left: '20px', color: 'red'}}>
         {listening ? transcript : "Nothing"}
       </p> */}
+      {showPopup && (
+        <FontColorPopup onClose={() => setShowPopup(false)}/>
+      )}
 
     </header>
   );

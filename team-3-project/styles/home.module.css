@@ -8,22 +8,22 @@
   .hero-section {
     box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
     padding-bottom: 80px;
-    background: var(--blue-main);
+    background: var(--logo-left);
     background: linear-gradient(
       135deg,
-      var(--blue-main),
-      var(--purple-main)
+      var(--logo-left),
+      var(--logo-right)
     );
   }
   @media (prefers-color-scheme: dark) {
     .hero-section {
       box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
       padding-bottom: 80px;
-      background: var(--blue-light);
+      background: var(--logo-left);
       background: linear-gradient(
         135deg,
-        var(--blue-dark),
-        var(--purple-dark)
+        var(--logo-left),
+        var(--logo-right)
       );
     }
   }
@@ -98,7 +98,7 @@
   
   .search-input:focus {
     outline: none;
-    border-color: var(--blue-dark);
+    border-color: var(--button);
   }
   
   .search-btn {
@@ -106,8 +106,8 @@
     right: 12px;
     top: 50%;
     transform: translateY(-50%);
-    background-color: var(--blue-dark);
-    color: var(--background);
+    background-color: var(--button);
+    color: white;
     padding: 0 32px;
     height: 40px;
     border-radius: 8px;
@@ -118,7 +118,7 @@
   }
   
   .search-btn:hover {
-    background-color: var(--blue-very-dark);
+    background-color: color-mix(in srgb, black 20%, var(--button));
   }
   
   /* Filter Buttons */

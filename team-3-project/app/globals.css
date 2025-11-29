@@ -19,16 +19,10 @@
   --delete: #900000;
   --delete-hover: #B00000;
 
-  --blue-very-dark: #132a6d;
-  --purple-very-dark: #3f0d65;
-  --blue-dark: #2d54ca;
-  --purple-dark: #59168b;
-  --blue-main: #2563EB;
-  --purple-main: #9333EA;
-  --blue-light: #79A3FF;
-  --purple-light: #CA90FD;
-  --blue-very-light: #98b9ff;
-  --purple-very-light: #dab0ff;
+  --button: #0a8552;
+  --button-text: #ffffff;
+  --logo-left: #2d54ca;
+  --logo-right: #59168b;
 
   --like: #ef4444;
   --star: #eab308;
@@ -81,15 +75,6 @@
     --background-secondary: #1a1a1a;
     --card-background: #262626;
     --card-background-hover: #363636;
-
-    --blue-very-light: #132a6d;
-    --purple-very-light: #3f0d65;
-    --blue-light: #1c398e;
-    --purple-light: #59168b;
-    --blue-dark: #79A3FF;
-    --purple-dark: #CA90FD;
-    --blue-very-dark: #98b9ff;
-    --purple-very-dark: #dab0ff;
 
     --results: #262626;
     --results-hover: #404040;

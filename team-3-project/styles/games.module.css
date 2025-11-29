@@ -25,12 +25,12 @@ html, body {
 .primary-button {
     padding: 8px 16px;
     font-weight: 600;
-    background-color: var(--purple-light);
+    background-color: var(--button);
     border-radius: 0.375rem;
     transition: 0.2s;
 }
 .primary-button:hover {
-    background: var(--purple-main);
+    background: color-mix(in srgb, black 20%, var(--button));
 }
 
 /* utility div classes */
@@ -125,7 +125,7 @@ html, body {
     width: 16px;
     height: 16px;
     align-self: center;
-    accent-color: var(--purple-main);
+    accent-color: var(--button);
 }
 
 .checkbox label {
@@ -321,7 +321,7 @@ html, body {
         width: 85%;
         overflow: auto;
         border: 2px solid;
-        border-color: var(--purple-light);
+        border-color: var(--button);
         z-index: 1;
     }
 
@@ -352,7 +352,7 @@ html, body {
     }
     .close-filter-icon:hover {
         cursor: pointer;
-        fill: var(--purple-dark);
+        fill: color-mix(in srgb, black 20%, var(--button));
     }
 
     .apply-filter-button {

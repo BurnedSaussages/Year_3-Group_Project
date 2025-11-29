@@ -49,9 +49,6 @@ export default async function HomePage(props: Props): Promise<JSX.Element> {
 
   return (
     <div className={styles.app}>
-      <head>
-        <title>Access play</title>
-      </head>
       <main>
         {/* Hero section */}
         <HeroSection />

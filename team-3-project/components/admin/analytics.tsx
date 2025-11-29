@@ -266,8 +266,8 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
           >
             <defs>
               <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--purple-light)" stopOpacity={0.8}/>
-                <stop offset="100%" stopColor="var(--blue-light)" stopOpacity={0.8}/>
+                <stop offset="0%" stopColor="var(--logo-right)" stopOpacity={0.8}/>
+                <stop offset="100%" stopColor="var(--logo-left)" stopOpacity={0.8}/>
               </linearGradient>
             </defs>
             <XAxis dataKey="label" tick={{ fontSize: 14, fill: "var(--text-secondary)" }} interval={0} angle={-20} textAnchor="end"/>

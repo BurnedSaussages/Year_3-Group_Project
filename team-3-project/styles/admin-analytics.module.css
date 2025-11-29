@@ -19,7 +19,7 @@
     position: absolute;
     inset: 0;
     opacity: 0;
-    background: linear-gradient(135deg, var(--purple-light), var(--blue-light));
+    background: linear-gradient(135deg, var(--logo-right), var(--logo-left));
     transition: opacity 0.3s ease;
     z-index: 0;
 }
@@ -44,7 +44,7 @@
 .arrowButton {
     padding: 0.5rem;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--purple-light), var(--blue-light));
+    background: linear-gradient(135deg, var(--logo-right), var(--logo-left));
     display: flex;
     align-items: center;
     justify-content: center;
