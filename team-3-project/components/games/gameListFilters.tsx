@@ -2,24 +2,31 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, {useState, useEffect, useId} from "react";
+import Select from "react-select";
 import { useDebounce } from "use-debounce";
 import {toSentenceCase} from "@/components/games/filterBox";
-import {useRouter, useSearchParams} from "next/navigation";
+import {useRouter} from "next/navigation";
 import styles from "@/styles/games.module.css";
-import {ChevronDown, ChevronUp, Radar} from "lucide-react";
+import SpeechRecognition, {useSpeechRecognition} from "react-speech-recognition";
 
 export type GameFilter = { disability: string; genre: string; }
+
 const genres = [
     "action", "adventure", "arcade", "board", "card", "casino", "casual", "educational", "music", "puzzle", "racing",
     "role playing", "simulation", "sports", "strategy", "trivia", "word"
 ];
+interface Option { value: string; label: string; }
+let options: Array<Option> = [{value: "", label: "Any Genre"}];
+genres.map((genre: string) => options.push({value: genre, label: toSentenceCase(genre)}));
 
 interface GameListFiltersProps { disabilityFilter: string; genreFilter: string; }
 const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genreFilter })  => {
     const router = useRouter();
+    const genreSelectId = useId();
 
     const [genreOpen, setGenreOpen] = useState(false);
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     const [cognitiveChecked, setCognitiveChecked] = useState(isFiltered("cognitive", disabilityFilter));
     const [hearingChecked, setHearingChecked] = useState(isFiltered("hearing", disabilityFilter));
@@ -27,6 +34,7 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
     const [speechChecked, setSpeechChecked] = useState(isFiltered("speech", disabilityFilter));
     const [visionChecked, setVisionChecked] = useState(isFiltered("vision", disabilityFilter));
     const [genre, setGenre] = useState(genreFilter);
+    const [selectedOption, setSelectedOption] = useState<Option>({value: genreFilter, label: genreFilter!="" ? toSentenceCase(genreFilter) : "Any Genre"})
 
     const [debouncedCognitive] = useDebounce(cognitiveChecked, 1000);
     const [debouncedHearing] = useDebounce(hearingChecked, 1000);
@@ -35,30 +43,23 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
     const [debouncedVision] = useDebounce(visionChecked, 1000);
     const [debouncedGenre] = useDebounce(genre, 1000);
 
-    // useEffect(() => {
-    //     const handleClickOutside = () => {
-    //         if (genreOpen) {
-    //             setGenreOpen(false);
-    //         }
-    //     }
-    //     console.log(genreOpen);
-    //     if (genreOpen) {
-    //         window.addEventListener("click", handleClickOutside);
-    //     }
-    //     return () => window.removeEventListener("click", handleClickOutside);
-    // }, [genreOpen,]);
-
-    // useEffect(() => {
-    //     const handleKeys = (e: KeyboardEvent) => {
-    //         if (e.key === "escape" || e.key === "enter") {
-    //             setGenreOpen(false);
-    //         }
-    //     }
-    //     if (genreOpen) {
-    //         window.addEventListener("keydown", handleKeys);
-    //     }
-    //     return () => window.removeEventListener("keydown", handleKeys);
-    // }, [genreOpen,]);
+    const commands = [
+        {
+            command: ["Open genre(s) (category)", "Click genre(s) (category)", "Show genre(s) (category)"],
+            callback: () => setIsMenuOpen(true)
+        },
+        {
+            command: ["Click * (genre) (category)", "Select * (genre) (category)"],
+            callback: (g: string) => selectGenreOption(g)
+        }
+    ];
+    /** only starts listening if the browser supports speech recognition */
+    const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
+    useEffect(() => {
+        if (browserSupportsSpeechRecognition) {
+            SpeechRecognition.startListening({ continuous: true });
+        }
+    }, [browserSupportsSpeechRecognition]);
 
     useEffect(() => {
         let query = "";
@@ -73,16 +74,16 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
 
         const newDisabilityString = newDisabilities.join("+");
 
-        if (disabilityFilter != newDisabilityString || genreFilter != debouncedGenre) {
+        if (disabilityFilter != newDisabilityString || genreFilter != selectedOption.value) {
             if (newDisabilityString!="") {
                 if (!query.includes("?")) { query = query.concat("?"); }
                 else { query = query.concat("&"); }
                 query = query.concat(`disability=${newDisabilities.join("+")}`);
             }
-            if (debouncedGenre!="") {
+            if (selectedOption.value!="") {
                 if (!query.includes("?")) { query = query.concat("?"); }
                 else { query = query.concat("&"); }
-                query = query.concat(`genre=${debouncedGenre}`);
+                query = query.concat(`genre=${selectedOption.value}`);
             }
             paramsChanged = true;
         }
@@ -90,16 +91,19 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
         if (paramsChanged) {
             router.replace(`/games${query}`);
         }
-    }, [disabilityFilter, debouncedCognitive, debouncedHearing, debouncedMotor, debouncedSpeech, debouncedVision, genreFilter, debouncedGenre, router]);
+    }, [disabilityFilter, debouncedCognitive, debouncedHearing, debouncedMotor, debouncedSpeech, debouncedVision, genreFilter, selectedOption, router]);
 
-    function handleKeys(e: KeyboardEvent) {
-        if (e.key === "escape" || e.key === " " || e.key === "enter") {
-            e.preventDefault();
-            console.log("option clicked");
-            setGenreOpen(false);
+    const onMenuOpen = () => setIsMenuOpen(true);
+    const onMenuClose = () => setIsMenuOpen(false);
+
+    function selectGenreOption(g: string) {
+        console.log(g);
+        if (g.toLowerCase()=="any genre") {
+            setSelectedOption({value: "", label: "Any Genre"});
+        } else if (genres.includes(g.toLowerCase())) {
+            setSelectedOption({value: g, label: toSentenceCase(g)});
         }
-        // setGenreOpen(false);
-        // document.getElementById("genre-select")?.focus();
+        setIsMenuOpen(false);
     }
 
     return (
@@ -112,26 +116,45 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
                 <Checkbox value="speech" checked={speechChecked} setChecked={setSpeechChecked}/>
                 <Checkbox value="vision" checked={visionChecked} setChecked={setVisionChecked}/>
             </fieldset>
-            <label htmlFor="genre-select" className={styles["filters-title"]}>Genre Category</label>
-            <div>
-                <button id="genre-select" className={styles["filters-select"]} onClick={(e) => {e.stopPropagation(); setGenreOpen((prev) => !prev);}}>
-                    <p className={styles["dropdown-text"]}>{genre!="" ? toSentenceCase(genre) : "Any Genre"}</p>
-                    {!genreOpen && <ChevronDown size={18} className={styles["dropdown-icon"]}/> }
-                    {genreOpen && <ChevronUp size={18} className={styles["dropdown-icon"]}/> }
-                </button>
-                {genreOpen &&
-                    <div id="genre-options" className={styles["dropdown-options"]}>
-                        {/*<div className={`${styles["filters-option"]} ${genre=="" ? styles["filters-option-selected"] : ""}`}>*/}
-                        {/*    <input type="radio" name="genre" value="" id={`any-genre-radio`} checked={genre==""} onChange={() => setGenre("")}/>*/}
-                        {/*    <label htmlFor={`any-genre-radio`}>Any Genre</label>*/}
-                        {/*</div>*/}
-                        <RadioButton value="" text="Any Genre" group="genre" checked={genre==""} onChange={setGenre} onKeyDown={handleKeys} />
-                        {genres.map((g: string) => (
-                            <RadioButton key={g} value={g} group="genre" checked={genre==g} onChange={setGenre} onKeyDown={handleKeys} />
-                        ))}
-                    </div>
-                }
-            </div>
+            <label htmlFor={genreSelectId} className={styles["filters-title"]}>Genre Category</label>
+            {/* instanceId from this: (because it kept giving a Hydration Error) */}
+            {/* https://stackoverflow.com/questions/61290173/react-select-how-do-i-resolve-warning-prop-id-did-not-match */}
+            <Select
+                inputId={genreSelectId}
+                instanceId={`${genreSelectId}-instance`}
+                value={selectedOption}
+                onChange={(option: Option | null) => setSelectedOption(option)}
+                menuIsOpen={isMenuOpen}
+                onMenuOpen={onMenuOpen}
+                onMenuClose={onMenuClose}
+                options={options}
+                aria-label="Game genre selector"
+                unstyled={true}
+                isSearchable={false}
+                classNames={{
+                    control: () => styles["filters-select"],
+                    option: (state) => state.isFocused ? styles["filters-option-focus"] : styles["filters-option"],
+                }}
+            />
+            {/*<div>*/}
+            {/*    <button id="genre-select" className={styles["filters-select"]} onClick={(e) => {e.stopPropagation(); setGenreOpen((prev) => !prev);}}>*/}
+            {/*        <p className={styles["dropdown-text"]}>{genre!="" ? toSentenceCase(genre) : "Any Genre"}</p>*/}
+            {/*        {!genreOpen && <ChevronDown size={18} className={styles["dropdown-icon"]}/> }*/}
+            {/*        {genreOpen && <ChevronUp size={18} className={styles["dropdown-icon"]}/> }*/}
+            {/*    </button>*/}
+            {/*    {genreOpen &&*/}
+            {/*        <div id="genre-options" className={styles["dropdown-options"]}>*/}
+            {/*            /!*<div className={`${styles["filters-option"]} ${genre=="" ? styles["filters-option-selected"] : ""}`}>*!/*/}
+            {/*            /!*    <input type="radio" name="genre" value="" id={`any-genre-radio`} checked={genre==""} onChange={() => setGenre("")}/>*!/*/}
+            {/*            /!*    <label htmlFor={`any-genre-radio`}>Any Genre</label>*!/*/}
+            {/*            /!*</div>*!/*/}
+            {/*            <RadioButton value="" text="Any Genre" group="genre" checked={genre==""} onChange={setGenre} onKeyDown={handleKeys} />*/}
+            {/*            {genres.map((g: string) => (*/}
+            {/*                <RadioButton key={g} value={g} group="genre" checked={genre==g} onChange={setGenre} onKeyDown={handleKeys} />*/}
+            {/*            ))}*/}
+            {/*        </div>*/}
+            {/*    }*/}
+            {/*</div>*/}
             {/*<select id="genre-select" className={styles["filters-select"]} value={genre} onChange={(e) => setGenre(e.target.value)}>*/}
             {/*    <option value="" className={styles["filters-option"]}>Any Genre</option>*/}
             {/*    {genres.map((g: string) => (*/}
