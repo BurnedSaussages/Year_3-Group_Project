@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/app/lib/data';
 
 interface ReviewPayload {
-    visionRating: number;
-    hearingRating: number;
-    speechRating: number;
-    motorRating: number;
-    cognitiveRating: number;
+    visionRating: number | null;
+    hearingRating: number | null;
+    speechRating: number | null;
+    motorRating: number | null;
+    cognitiveRating: number | null;
     reviewText: string;
     userId?: number;
 }
@@ -45,7 +45,8 @@ export async function POST(
         };
 
         for (const [key, value] of Object.entries(ratingEntries)) {
-            if (typeof value !== 'number' || value < 1 || value > 5) {
+            // Allow null for N/A (not applicable) or integer ratings between 1-5
+            if (value !== null && (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 5)) {
                 return NextResponse.json({ error: `Invalid ${key}` }, { status: 400 });
             }
         }

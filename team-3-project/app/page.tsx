@@ -8,11 +8,11 @@ import SpeechIcon from "../components/icons/speechIcon";
 import styles from "../styles/home.module.css";
 import { Game, getGameDetails } from "./lib/scripts/home"; // import your DB function
 import { JSX } from "react";
+import {Metadata} from "next";
 
-/**
- * Props for the HomePage component.
- */
-interface Props {}
+export const metadata: Metadata = {
+  title: "Access Play",
+};
 
 /**
  * Selects only unique games 
@@ -37,7 +37,7 @@ function limitGames(games: Game[], max = 6): Game[] {
  * HomePage component as a Server Component.
  * Fetches game data from the database and filters by accessibility type.
  */
-export default async function HomePage(props: Props): Promise<JSX.Element> {
+export default async function HomePage(): Promise<JSX.Element> {
   // Fetch games from the database
   const gameData: Game[] = await getGameDetails();
 

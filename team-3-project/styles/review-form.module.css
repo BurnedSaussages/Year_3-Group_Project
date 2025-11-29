@@ -104,6 +104,12 @@
     font-size: 1rem;
 }
 
+.ratingControls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
 .stars {
     display: inline-flex;
     gap: 0.35rem;
@@ -119,14 +125,52 @@
     padding: 0;
 }
 
-.starButton:hover,
-.starButton:focus-visible {
+.starButton:hover:not(:disabled),
+.starButton:focus-visible:not(:disabled) {
     color: var(--star);
     transform: translateY(-1px);
 }
 
 .activeStar {
     color: var(--star);
+}
+
+.disabledStar {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.naButton {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.15s ease;
+    min-width: 3rem;
+}
+
+.naButton:hover:not(:disabled),
+.naButton:focus-visible:not(:disabled) {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+    background: var(--results);
+}
+
+.naButtonActive {
+    background: var(--blue-main);
+    border-color: var(--blue-main);
+    color: white;
+}
+
+.naButtonActive:hover,
+.naButtonActive:focus-visible {
+    background: var(--blue-dark);
+    border-color: var(--blue-dark);
+    color: white;
 }
 
 .reviewField {
@@ -448,6 +492,11 @@
         align-items: flex-start;
     }
 
+    .ratingControls {
+        width: 100%;
+        justify-content: space-between;
+    }
+
     .stars {
         width: 100%;
         justify-content: space-between;
@@ -482,24 +531,6 @@
         max-width: 15rem;
         font-size: 0.875rem;
         padding: 0.625rem 1.25rem;
-    }
-}
-
-
-
-@media (max-width: 640px) {
-    .formCard {
-        padding: 1.5rem;
-    }
-
-    .ratingRow {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .stars {
-        width: 100%;
-        justify-content: space-between;
     }
 }
 

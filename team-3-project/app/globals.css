@@ -16,6 +16,9 @@
   --results: #f0f0f0;
   --results-hover: hsl(0, 0%, 88%);
 
+  --delete: #900000;
+  --delete-hover: #B00000;
+
   --blue-very-dark: #132a6d;
   --purple-very-dark: #3f0d65;
   --blue-dark: #2d54ca;
@@ -56,6 +59,7 @@
   --header: rgba(0,0,0,0.1);
   --font-sans: Arial, Helvetica, sans-serif;
   --font-mono: monospace;
+  --font-size-extra-large:48px;
   --font-size-hero-title:36px;
   --font-size-hero-text:20px;
   --font-size-title:26px;
