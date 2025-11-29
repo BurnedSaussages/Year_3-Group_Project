@@ -107,7 +107,7 @@
     top: 50%;
     transform: translateY(-50%);
     background-color: var(--button);
-    color: white;
+    color: var(--button-text);
     padding: 0 32px;
     height: 40px;
     border-radius: 8px;

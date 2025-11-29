@@ -1,183 +1,241 @@
+/* Main overlay */
 .overlay {
-    position: fixed;
-    inset: 0;
-    background-color: var(--dimming);
-    backdrop-filter: blur(6px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1.25rem;
-    z-index: 40;
-  }
-  
-  .container {
-    background-color: var(--background);
-    color: var(--foreground);
-    border-radius: 1rem;
-    padding: 1.75rem;
-    max-width: 26rem;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-shadow: 0 12px 35px var(--header-shadow);
-    animation: popupFade 0.25s ease;
-  }
-  
-  @keyframes popupFade {
-    from { opacity: 0; transform: scale(0.97); }
-    to { opacity: 1; transform: scale(1); }
-  }
-  
-  .title {
-    font-size: var(--font-size-title);
-    font-weight: 600;
-    margin-bottom: 1.25rem;
-    color: var(--text-primary);
-  }
-  
-  .fontSizeContainer {
-    margin-bottom: 1.75rem;
-  }
-  
-  .fontSizeLabel {
-    margin-bottom: 0.5rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-  }
-  
-  .rangeInput {
-    width: 100%;
-    accent-color: var(--button);
-  }
-  
-  .colorGroups {
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-  }
-  
-  .groupRow {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: var(--card-background);
-    padding: 0.85rem 1rem;
-    border-radius: 0.75rem;
-    border: 1px solid var(--border-color);
-    transition: background 0.15s ease, border-color 0.15s ease;
-  }
-  
-  .groupRow:hover {
-    background-color: var(--card-background-hover);
-    border-color: var(--text-secondary);
-  }
-  
-  .colorButton {
-    width: 1.9rem;
-    height: 1.9rem;
-    border-radius: 0.35rem;
-    border: 1px solid var(--border-color);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  
-  .colorButton:hover {
-    transform: scale(1.08);
-    box-shadow: 0 0 0 3px var(--border-color);
-  }
-  
-  .defaultColorButton {
-    margin-left: 10px;
-    padding: 6px 12px;
-    font-size: 12px;
-    border: 1px solid var(--border-color);
-    background: var(--results);
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
-    white-space: nowrap;
-  }
-  
-  .defaultColorButton:hover {
-    background: var(--results-hover);
-    border-color: var(--text-secondary);
-  }
-  
-  .closeMainButton {
-    margin-top: 1.75rem;
-    width: 100%;
-    padding: 0.6rem;
-    border-radius: 0.65rem;
-    background-color: var(--card-background-hover);
-    font-weight: 500;
-    color: var(--foreground);
-    border: none;
-    transition: background 0.15s ease;
-  }
-  
-  .closeMainButton:hover {
-    background-color: var(--results-hover);
-  }
-  
-  .pickerOverlay {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1.25rem;
-    z-index: 50;
-    backdrop-filter: blur(6px);
-  }
-  
-  .pickerContainer {
-    background-color: var(--background);
-    border-radius: 1rem;
-    padding: 1.25rem;
-    max-width: 22rem;
-    width: 100%;
-    box-shadow: 0 12px 35px var(--header-shadow);
-    animation: popupFade 0.25s ease;
-  }
-  
-  .pickerTitle {
-    font-size: var(--font-size-text);
-    font-weight: 600;
-    margin-bottom: 1rem;
-    color: var(--text-primary);
-  }
-  
-  .swatchGrid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 0.6rem;
-  }
-  
-  .swatch {
-    width: 2.6rem;
-    height: 2.6rem;
-    border-radius: 0.5rem;
-    border: 1px solid var(--border-color);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  
-  .swatch:hover {
-    transform: scale(1.07);
-    box-shadow: 0 0 0 3px var(--border-color);
-  }
-  
-  .closeButton {
-    margin-top: 1rem;
-    width: 100%;
-    padding: 0.55rem;
-    border-radius: 0.5rem;
-    background-color: var(--card-background-hover);
-    font-weight: 500;
-    color: var(--foreground);
-    border: none;
-    transition: background 0.15s ease;
-  }
-  
-  .closeButton:hover {
-    background-color: var(--results-hover);
-  }
-  
+  position: fixed;
+  inset: 0;
+  background-color: var(--dimming);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 40;
+}
+
+/* Main container */
+.container {
+  background-color: var(--background);
+  color: var(--foreground);
+  border-radius: 1rem;
+  padding: 1.75rem;
+  max-width: 26rem;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 12px 35px var(--header-shadow);
+  animation: popupFade 0.25s ease;
+}
+
+/* Title */
+.title {
+  font-size: var(--font-size-title);
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+  color: var(--text-primary);
+}
+
+/* Font size section */
+.fontSizeContainer {
+  margin-bottom: 1.75rem;
+}
+
+.fontSizeLabel {
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.rangeInput {
+  width: 100%;
+  accent-color: var(--button);
+}
+
+/* Color groups */
+.colorGroups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.groupRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--card-background);
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-color);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.groupRow:hover {
+  background-color: var(--card-background-hover);
+  border-color: var(--text-secondary);
+}
+
+.colorButton {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--border-color);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.colorButton:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 3px var(--border-color);
+}
+
+.defaultColorButton {
+  margin-left: 10px;
+  padding: 6px 12px;
+  font-size: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--results);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.defaultColorButton:hover {
+  background: var(--results-hover);
+  border-color: var(--text-secondary);
+}
+
+/* Bottom buttons */
+.bottomButtons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+}
+
+.defaultAllButton {
+  flex: 1;
+  padding: 0.6rem;
+  border-radius: 0.65rem;
+  background-color: var(--card-background-hover);
+  font-weight: 500;
+  color: var(--foreground);
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.defaultAllButton:hover {
+  background-color: var(--results-hover);
+  transform: scale(1.02);
+}
+
+.closeMainButton {
+  flex: 1;
+  padding: 0.6rem;
+  border-radius: 0.65rem;
+  background-color: var(--card-background-hover);
+  font-weight: 500;
+  color: var(--foreground);
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.closeMainButton:hover {
+  background-color: var(--results-hover);
+  transform: scale(1.02);
+}
+
+/* Popup fade animation */
+@keyframes popupFade {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Picker overlay */
+.pickerOverlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 50;
+  backdrop-filter: blur(6px);
+}
+
+/* Picker container */
+.pickerContainer {
+  background-color: var(--background);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  max-width: 22rem;
+  width: 100%;
+  box-shadow: 0 12px 35px var(--header-shadow);
+  animation: popupFade 0.25s ease;
+}
+
+/* Picker header with arrows */
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.pageHeader h3 {
+  font-size: var(--font-size-text);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pageHeader button {
+  background: var(--card-background-hover);
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.pageHeader button:hover {
+  background: var(--results-hover);
+  transform: scale(1.1);
+}
+
+/* Swatch grid */
+.swatchGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.6rem;
+}
+
+.swatch {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-color);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.swatch:hover {
+  transform: scale(1.07);
+  box-shadow: 0 0 0 3px var(--border-color);
+}
+
+/* Picker close button */
+.closeButton {
+  margin-top: 1rem;
+  width: 100%;
+  padding: 0.55rem;
+  border-radius: 0.5rem;
+  background-color: var(--card-background-hover);
+  font-weight: 500;
+  color: var(--foreground);
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.closeButton:hover {
+  background-color: var(--results-hover);
+  transform: scale(1.02);
+}

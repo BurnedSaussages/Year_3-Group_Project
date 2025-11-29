@@ -85,7 +85,7 @@
 
 .signin-btn {
   background-color: var(--button);
-  color: white;
+  color: var(--button-text);
   padding: 10px 28px;
   border-radius: 10px;
   font-size: var(--font-size-text);
@@ -182,7 +182,7 @@
   
   .signin-btn {
     background-color: var(--button);
-    color: white;
+    color: var(--button-text);
     padding: 10px 28px;
     border-radius: 10px;
     font-size: var(--font-size-text);

@@ -27,7 +27,6 @@
  *
  * @returns {JSX.Element} The app layout with header and content.
  */
-// app/layout.tsx
 
 import HeaderAccount from "../components/header";
 import { colorGroups } from "@/components/fonts/colors";
@@ -37,16 +36,60 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const setInitialStyles = `
     (function() {
       try {
-        const savedFontSize = localStorage.getItem('fontSize');
-        if(savedFontSize) document.documentElement.style.fontSize = savedFontSize + '%';
+        // Helper to calculate brightness and choose contrasting text color
+        function getBrightness(hex) {
+          const r = parseInt(hex.slice(1,3),16);
+          const g = parseInt(hex.slice(3,5),16);
+          const b = parseInt(hex.slice(5,7),16);
+          return (r*299 + g*587 + b*114) / 1000;
+        }
+        function getContrastingTextColor(hex) {
+          return getBrightness(hex) > 128 ? '#000000' : '#ffffff';
+        }
 
+        // Apply saved font size
+        const savedFontSize = localStorage.getItem('fontSize');
+        if (savedFontSize) {
+          document.documentElement.style.fontSize = savedFontSize + '%';
+        }
+
+        // Apply saved colors
         const savedColors = JSON.parse(localStorage.getItem('colors') || '{}');
         const colorGroups = ${JSON.stringify(colorGroups)};
-        Object.entries(savedColors).forEach(([group, palette]) => {
+
+        Object.entries(savedColors).forEach(([group, value]) => {
+          let palette;
+          let page = "Normal";
+          if (typeof value === "object" && value !== null && "palette" in value && "page" in value) {
+            palette = value.palette;
+            page = value.page;
+          } else {
+            palette = value;
+          }
+
           const vars = colorGroups[group];
-          if(vars) vars.forEach((v,i) => document.documentElement.style.setProperty(v, palette[i]));
+          if (vars && Array.isArray(palette)) {
+            vars.forEach((cssVar) => {
+              let color;
+              if (cssVar.includes("-text")) color = palette[0];
+              else if (cssVar.includes("-dark")) color = palette[1];
+              else if (cssVar.includes("-light")) color = palette[3];
+              else if (cssVar.includes("-faded")) color = palette[4];
+              else color = page === "Dark" ? palette[1] : page === "Normal" ? palette[2] : palette[3];
+
+              document.documentElement.style.setProperty(cssVar, color);
+
+              // Auto-set --button-text for contrast if --button is set
+              if (cssVar === '--button') {
+                const textColor = getContrastingTextColor(color);
+                document.documentElement.style.setProperty('--button-text', textColor);
+              }
+            });
+          }
         });
-      } catch(e){}
+      } catch(e) {
+        console.error("Failed to apply saved styles", e);
+      }
     })();
   `;
 
