@@ -28,9 +28,7 @@
 }
 
 /* Focus state for keyboard navigation */
-.reviewItem:focus,
 .reviewItem:focus-visible,
-.replyItem:focus,
 .replyItem:focus-visible {
     outline: 2px solid var(--text-primary);
     outline-offset: 4px;
@@ -126,9 +124,9 @@
     border-color: var(--blue-main);
 }
 
-.viewRatingButton:focus,
-.helpfulButton:focus,
-.replyButton:focus {
+.viewRatingButton:focus-visible,
+.helpfulButton:focus-visible,
+.replyButton:focus-visible {
     outline: 2px solid var(--text-primary);
     outline-offset: 2px;
 }
@@ -154,7 +152,7 @@
     color: var(--like);
 }
 
-.reportButton:focus {
+.reportButton:focus-visible {
     outline: 2px solid var(--like);
     outline-offset: 2px;
 }
@@ -189,7 +187,7 @@
     background-color: var(--results-hover);
 }
 
-.viewRepliesButton:focus {
+.viewRepliesButton:focus-visible {
     outline: 2px solid var(--text-primary);
     outline-offset: 2px;
 }
@@ -207,7 +205,6 @@
     outline: none;
 }
 
-.ratingDetails:focus,
 .ratingDetails:focus-visible {
     outline: 2px solid var(--text-primary);
     outline-offset: 4px;
@@ -300,8 +297,8 @@
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
-.loadMoreButton:focus {
-    outline: 2px solid var(--text-primary);
+.loadMoreButton:focus-visible {
+    outline: 2px solid #79A3FF;
     outline-offset: 2px;
 }
 
@@ -350,7 +347,7 @@
     border-color: var(--blue-main);
 }
 
-.sortButton:focus {
+.sortButton:focus-visible {
     outline: 2px solid var(--text-primary);
     outline-offset: 2px;
 }
