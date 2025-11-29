@@ -2,6 +2,8 @@
  * API Route: GET /api/games/[game_id]
  *
  * Fetches detailed game information from the MariaDB database based on game ID.
+ *
+ * https://nextjs.org/docs/app/api-reference/file-conventions/route
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -27,32 +29,9 @@ export async function GET(
         // Get connection from pool
         conn = await pool.getConnection();
 
-        // Query 1: Get game data with ratings from games table
+        // Get game details from view
         const gameRows = await conn.query(
-            `SELECT
-                 g.game_id,
-                 g.title,
-                 g.thumbnail,
-                 g.developer,
-                 g.description,
-                 g.apple_link,
-                 g.google_link,
-                 g.vision_accessible,
-                 g.hearing_accessible,
-                 g.speech_accessible,
-                 g.motor_accessible,
-                 g.cognitive_accessible,
-                 g.vision_rating,
-                 g.hearing_rating,
-                 g.speech_rating,
-                 g.motor_rating,
-                 g.cognitive_rating,
-                 GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') as categories
-             FROM games g
-                 LEFT JOIN game_categories gc ON g.game_id = gc.game_id
-                 LEFT JOIN categories c ON gc.category_id = c.category_id
-             WHERE g.game_id = ?
-             GROUP BY g.game_id`,
+            `SELECT * FROM game_full_details WHERE game_id = ?`,
             [gameId]
         );
 
@@ -66,23 +45,7 @@ export async function GET(
 
         const game = gameRows[0];
 
-        // Query 2: Get review counts only from reviews table
-        const reviewRows = await conn.query(
-            `SELECT
-                 COUNT(vision_rating) as vision_review_count,
-                 COUNT(hearing_rating) as hearing_review_count,
-                 COUNT(speech_rating) as speech_review_count,
-                 COUNT(motor_rating) as motor_review_count,
-                 COUNT(cognitive_rating) as cognitive_review_count,
-                 COUNT(review_id) as total_review_count
-             FROM reviews
-             WHERE game_id = ?`,
-            [gameId]
-        );
-
-        const reviewData = reviewRows[0] || {};
-
-        // Query 3: Get tags for the game
+        // Get tags for the game
         const tagRows = await conn.query(
             `SELECT t.name
              FROM tags t
@@ -132,14 +95,14 @@ export async function GET(
             motor_rating: game.motor_rating,
             cognitive_rating: game.cognitive_rating,
             overall_rating: overallRating,
-            // Review counts from reviews table
-            vision_review_count: Number(reviewData.vision_review_count) || 0,
-            hearing_review_count: Number(reviewData.hearing_review_count) || 0,
-            speech_review_count: Number(reviewData.speech_review_count) || 0,
-            motor_review_count: Number(reviewData.motor_review_count) || 0,
-            cognitive_review_count: Number(reviewData.cognitive_review_count) || 0,
-            total_review_count: Number(reviewData.total_review_count) || 0,
-            // Tags from tags/game_tags tables
+            // Review counts from view
+            vision_review_count: Number(game.vision_review_count) || 0,
+            hearing_review_count: Number(game.hearing_review_count) || 0,
+            speech_review_count: Number(game.speech_review_count) || 0,
+            motor_review_count: Number(game.motor_review_count) || 0,
+            cognitive_review_count: Number(game.cognitive_review_count) || 0,
+            total_review_count: Number(game.total_review_count) || 0,
+            // Tags
             tags: tags
         }, { status: 200 });
 

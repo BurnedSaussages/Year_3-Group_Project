@@ -22,10 +22,13 @@ beforeAll(() => {
 });
 
 const mockPush = jest.fn();
+// // https://github.com/amannn/next-intl/discussions/331
+const mockUsePathname = jest.fn();
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
   useParams: () => ({ game_id: "1" }),
+  usePathname: () => mockUsePathname(),
 }));
 
 jest.mock("react-speech-recognition", () => ({
@@ -39,6 +42,7 @@ jest.mock("react-speech-recognition", () => ({
 
 beforeEach(() => {
   mockPush.mockClear();
+  mockUsePathname.mockClear();
 
   global.fetch = jest.fn(() =>
     Promise.resolve({
@@ -49,18 +53,23 @@ beforeEach(() => {
 });
 
 describe("Game Page Admin Behavior", () => {
-  test("renders Edit button when isAdmin='/admin'", async () => {
+  test("renders Edit button when on admin route", async () => {
+    mockUsePathname.mockReturnValue("/admin/games/1");
     await act(async () => {
-      render(<Page isAdmin="/admin" />);
+      render(<Page />);
     });
 
     const editButton = await screen.findByLabelText("Edit this game");
     expect(editButton).toBeInTheDocument();
   });
 
-  test("does not render Edit button when isAdmin=''", async () => {
+  test("does not render Edit button when not on admin route", async () => {
     await act(async () => {
-      render(<Page isAdmin="" />);
+      mockUsePathname.mockReturnValue("/games/1");
+    });
+
+    await act(async () => {
+      render(<Page />);
     });
 
     await waitFor(() => {
@@ -68,9 +77,11 @@ describe("Game Page Admin Behavior", () => {
     });
   });
 
-  test("clicking Edit button navigates to /games/[id] when isAdmin='/admin'", async () => {
+  test("clicking Edit button navigates to /admin/games/[id]/edit when on admin route", async () => {
+    mockUsePathname.mockReturnValue("/admin/games/1");
+
     await act(async () => {
-      render(<Page isAdmin="/admin" />);
+      render(<Page />);
     });
 
     const editButton = await screen.findByLabelText("Edit this game");

@@ -1,34 +1,34 @@
 /**
- * Accessibility Details Component
+ * Tags List Component
  *
- * Displays accessibility-related tags for a game in a simple bullet list.
+ * Displays tags for a game in a simple bullet list.
  */
 
 import React from 'react';
 import styles from '@/styles/game-details.module.css';
 
-interface AccessibilityDetailsProps {
+interface TagsListProps {
     tags: string[];
 }
 
 /**
- * AccessibilityDetails Component
+ * Tags List Component
  *
  * @param tags - Array of tag names associated with the game
  * @returns Accessibility details section with tags displayed as a simple bullet list
  */
-export default function AccessibilityDetails({ tags }: AccessibilityDetailsProps) {
+export default function TagsList({ tags }: TagsListProps) {
     const tagsText = tags.length > 0 ? tags.join(', ') : 'none available';
 
     return (
         <section
-            id="accessibility-details-section"
+            id="tags-list-section"
             className={styles.bottomSection}
-            aria-label={`Accessibility Details: ${tagsText}`}
+            aria-label={`Tags List: ${tagsText}`}
             tabIndex={0}
         >
-            <h2 id="accessibility-details-title" className={styles.sectionTitle}>
-                Accessibility Details
+            <h2 id="tags-list-title" className={styles.sectionTitle}>
+                Tags List
             </h2>
             {tags.length > 0 ? (
                 <ul className={styles.tagsList}>
@@ -38,7 +38,7 @@ export default function AccessibilityDetails({ tags }: AccessibilityDetailsProps
                 </ul>
             ) : (
                 <p className={styles.sectionContent}>
-                    No accessibility details available for this game.
+                    No tags available for this game.
                 </p>
             )}
         </section>
