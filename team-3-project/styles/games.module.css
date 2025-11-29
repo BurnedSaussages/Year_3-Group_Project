@@ -10,7 +10,7 @@
 
 /* blurs the background when the filters are open on mobile */
 .dialog-background {
-    filter: none;
+    display: none;
 }
 
 /* utility button class*/
@@ -78,6 +78,7 @@
 }
 
 .filters-container {
+    display: block;
     background-color: var(--card-background);
     margin: 16px 0 16px 32px;
     padding: 16px;
@@ -85,6 +86,9 @@
     width: 20%;
     min-width: 200px;
     height: fit-content;
+}
+.mobile-filters-container {
+    display: none;
 }
 
 .filters-heading {
@@ -341,7 +345,16 @@
 @media (max-width: 768px) {
     /* blurs the background when the filters box is open */
     .dialog-background {
-        filter: blur(var(--blur-xs));
+        /*filter: blur(var(--blur-xs));*/
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
     /* flexbox to keep the icon and text in line */
@@ -356,10 +369,18 @@
 
     /* acts as a modal dialog on mobile */
     .filters-container {
+        display: none;
+    }
+    .mobile-filters-container {
+        display: block;
         position: fixed;
         top: 80px;
+        background-color: var(--background);
+        padding: 16px;
+        border-radius: 0.375rem;
         width: 85%;
-        overflow: auto;
+        height: fit-content;
+        /*overflow: auto;*/
         border: 2px solid;
         border-color: var(--purple-light);
         z-index: 1;
@@ -383,6 +404,16 @@
         padding: 4px 8px;
     }
 
+    .filters-select,
+    .filters-select-focus {
+        font-size: 1.5rem;
+    }
+    .filters-option,
+    .filters-option-focus {
+        padding: 8px;
+        font-size: 1.25rem !important;
+    }
+
     .close-filter-icon {
         display: block;
         width: 44px;
@@ -398,8 +429,8 @@
     .apply-filter-button {
         display: block;
         width: 100%;
-        font-size: 1.2rem;
-        margin-top: 8px;
+        font-size: 1.5rem;
+        margin-top: 16px;
     }
 
     /* MOBILE RESULTS SECTION *************************************************************************************** */

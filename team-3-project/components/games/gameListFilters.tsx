@@ -30,7 +30,7 @@ interface Option { value: string; label: string; }
 let options: Array<Option> = [{value: "", label: "Any Genre"}];
 genres.map((genre: string) => options.push({value: genre, label: toSentenceCase(genre)}));
 
-interface GameListFiltersProps { disabilityFilter: string; genreFilter: string; addVoiceCommands: any }
+export interface GameListFiltersProps { disabilityFilter: string; genreFilter: string; addVoiceCommands: any }
 const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genreFilter, addVoiceCommands })  => {
     const router = useRouter();
     const genreSelectId = useId();
