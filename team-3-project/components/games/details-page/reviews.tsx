@@ -276,6 +276,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
     // Display reviews (already sorted and paginated from API)
     return (
         <section
+            id="reviews-section"
             className={styles.bottomSection}
             aria-label={`There are ${totalReviewCount} reviews.`}
             tabIndex={0}>
@@ -346,6 +347,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
                             reviewRefs.current[index] = el;
                         }}
                         className={styles.reviewItem}
+                        data-review-item="true"
                         aria-label={`Review by ${review.username}, posted ${formatRelativeTime(review.created_at)}. ${review.review_text}`}
                         tabIndex={0}
                     >
@@ -381,6 +383,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
                                     alert('Report functionality coming soon. Need logged-in users to report reviews.');
                                 }}
                                 className={styles.reportButton}
+                                data-report-button="true"
                                 aria-label={`Report ${review.username}'s review`}
                             >
                                 Report
@@ -399,6 +402,8 @@ export default function Reviews({ gameId }: ReviewsProps) {
                             <button
                                 onClick={() => toggleRatingExpansion(review.review_id)}
                                 className={styles.viewRatingButton}
+                                // https://developer.mozilla.org/en-US/docs/Web/HTML/How_to/Use_data_attributes
+                                data-view-rating-button="true"
                                 // https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded
                                 aria-expanded={expandedRating.has(review.review_id)}
                                 aria-controls={`rating-${review.review_id}`}
@@ -413,6 +418,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
                                     alert('Click helpful button functionality coming soon. Need logged-in user to like reviews.');
                                 }}
                                 className={styles.helpfulButton}
+                                data-helpful-button="true"
                                 aria-label={`Like this review. ${review.helpful_count} ${review.helpful_count === 1 ? 'person' : 'people'} found this review helpful.`}
                             >
                                 <ThumbsUp size={16} /> Helpful ({review.helpful_count})
@@ -425,6 +431,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
                                     alert('Reply functionality coming soon. Need logged-in user to reply.');
                                 }}
                                 className={styles.replyButton}
+                                data-reply-button="true"
                                 aria-label={`Reply to ${review.username}'s review`}
                             >
                                 Reply
@@ -436,6 +443,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
                             <div
                                 id={`rating-${review.review_id}`}
                                 className={styles.ratingDetails}
+                                data-rating-details="true"
                                 aria-label={`Accessibility ratings. Vision ${review.vision_rating !== null ? `${review.vision_rating.toFixed(1)} out of 5 stars` : 'no rating'}, Hearing ${review.hearing_rating !== null ? `${review.hearing_rating.toFixed(1)} out of 5 stars` : 'no rating'}, Speech ${review.speech_rating !== null ? `${review.speech_rating.toFixed(1)} out of 5 stars` : 'no rating'}, Motor ${review.motor_rating !== null ? `${review.motor_rating.toFixed(1)} out of 5 stars` : 'no rating'}, Cognitive ${review.cognitive_rating !== null ? `${review.cognitive_rating.toFixed(1)} out of 5 stars` : 'no rating'}`}
                                 tabIndex={0}
                             >
@@ -453,6 +461,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
                                 <button
                                     onClick={() => toggleRepliesExpansion(review.review_id)}
                                     className={styles.viewRepliesButton}
+                                    data-view-replies-button="true"
                                     aria-label={`${expandedReplies.has(review.review_id) ? 'Hide' : 'View'} ${review.reply_count} ${review.reply_count === 1 ? 'reply' : 'replies'}`}
                                     aria-expanded={expandedReplies.has(review.review_id)}
                                 >
@@ -465,6 +474,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
                                         {review.replies.map((reply) => (
                                             <div key={reply.review_reply_id}
                                                  className={styles.replyItem}
+                                                 data-reply-item="true"
                                                  aria-label={`Reply by ${reply.username}, posted ${formatRelativeTime(reply.created_at)}. ${reply.review_text}`}
                                                  tabIndex={0}
                                             >
@@ -502,6 +512,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
                                                             alert('Reply like functionality coming soon. Need logged-in user to like replies.');
                                                         }}
                                                         className={styles.helpfulButton}
+                                                        data-reply-helpful-button="true"
                                                         aria-label={`Like this reply. ${reply.likes || 0} ${(reply.likes || 0) === 1 ? 'person' : 'people'} found this reply helpful.`}
                                                     >
                                                         <ThumbsUp size={16} /> Helpful ({reply.likes || 0})
@@ -523,6 +534,7 @@ export default function Reviews({ gameId }: ReviewsProps) {
                     <button
                         onClick={loadMoreReviews}
                         className={styles.loadMoreButton}
+                        data-load-more-button="true"
                         aria-label={`Load more reviews.`}
                     >
                         {loadingMore ? 'Loading...' : 'Load More Reviews'}

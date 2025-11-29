@@ -28,7 +28,9 @@
 }
 
 /* Focus state for keyboard navigation */
+.reviewItem:focus,
 .reviewItem:focus-visible,
+.replyItem:focus,
 .replyItem:focus-visible {
     outline: 2px solid var(--text-primary);
     outline-offset: 4px;
@@ -205,6 +207,7 @@
     outline: none;
 }
 
+.ratingDetails:focus,
 .ratingDetails:focus-visible {
     outline: 2px solid var(--text-primary);
     outline-offset: 4px;
@@ -433,6 +436,10 @@
 
 /* Dark mode */
 @media (prefers-color-scheme: dark) {
+    .reviewsHeader {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
     .reviewItem {
         border-bottom: 1px solid rgba(255, 255, 255, 0.15);
     }

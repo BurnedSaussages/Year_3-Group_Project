@@ -208,6 +208,18 @@ export default function Page() {
                     tags={gameData.tags}
                 />
 
+                {/* Rate and Review Button Section */}
+                <div className={styles.rateReviewSection}>
+                    <button
+                        className={styles.rateReviewButton}
+                        // https://stackoverflow.com/questions/68804901/using-onclick-to-router-push-fetch-data-and-update-page-in-next-js
+                        onClick={() => router.push(`/games/${gameId}/review`)}
+                        aria-label="Write a review for this game"
+                    >
+                        Rate and Review
+                    </button>
+                </div>
+
                 {/* Reviews Section*/}
                 <Reviews
                     gameId={gameId} />
