@@ -137,6 +137,15 @@
     display: flex;
     flex-direction: row;
 }
+.filters-select-focus {
+    width: 100%;
+    padding: 4px 8px;
+    border: 2px solid white;
+    border-radius: 0.375em;
+    background-color: var(--background-secondary);
+    display: flex;
+    flex-direction: row;
+}
 .filters-select:hover {
     background-color: var(--purple-light);
     cursor: pointer;

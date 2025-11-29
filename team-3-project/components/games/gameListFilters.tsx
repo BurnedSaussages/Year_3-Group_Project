@@ -3,14 +3,24 @@
 "use client";
 
 import React, {useState, useEffect, useId} from "react";
-import Select from "react-select";
+import Select, {SingleValue, AriaOnFocus} from "react-select";
+import Fuse from "fuse.js";
 import { useDebounce } from "use-debounce";
 import {toSentenceCase} from "@/components/games/filterBox";
 import {useRouter} from "next/navigation";
 import styles from "@/styles/games.module.css";
-import SpeechRecognition, {useSpeechRecognition} from "react-speech-recognition";
 
 export type GameFilter = { disability: string; genre: string; }
+
+/**
+ * Utility type to get the filter's controller from a Fuse.js search
+ */
+type DisabilityCheckboxSetter = { name: string; setter: any; }
+
+/**
+ * List of disabilities for the filters to use
+ */
+const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
 
 const genres = [
     "action", "adventure", "arcade", "board", "card", "casino", "casual", "educational", "music", "puzzle", "racing",
@@ -20,13 +30,14 @@ interface Option { value: string; label: string; }
 let options: Array<Option> = [{value: "", label: "Any Genre"}];
 genres.map((genre: string) => options.push({value: genre, label: toSentenceCase(genre)}));
 
-interface GameListFiltersProps { disabilityFilter: string; genreFilter: string; }
-const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genreFilter })  => {
+interface GameListFiltersProps { disabilityFilter: string; genreFilter: string; addVoiceCommands: any }
+const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genreFilter, addVoiceCommands })  => {
     const router = useRouter();
     const genreSelectId = useId();
 
     const [genreOpen, setGenreOpen] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [ariaFocusMessage, setAriaFocusMessage] = useState("");
 
     const [cognitiveChecked, setCognitiveChecked] = useState(isFiltered("cognitive", disabilityFilter));
     const [hearingChecked, setHearingChecked] = useState(isFiltered("hearing", disabilityFilter));
@@ -43,23 +54,34 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
     const [debouncedVision] = useDebounce(visionChecked, 1000);
     const [debouncedGenre] = useDebounce(genre, 1000);
 
+    const filterFuse = getFilterFuse(disabilities,
+        [setCognitiveChecked, setHearingChecked, setMotorChecked, setSpeechChecked, setVisionChecked]
+    );
+
     const commands = [
+        {
+            command: ["Filter (by) *", "Select (filter) * (filter)", "Add * filter", "Add filter *", "Check (filter) * (filter)"],
+            callback: (filterName: string) => applyFilter(filterName, true)
+        },
+        {
+            command: ["Unselect (filter) * (filter)", "Remove * filter", "Remove filter *", "Uncheck (filter) * (filter)"],
+            callback: (filterName: string) => applyFilter(filterName, false)
+        },
         {
             command: ["Open genre(s) (category)", "Click genre(s) (category)", "Show genre(s) (category)"],
             callback: () => setIsMenuOpen(true)
         },
         {
-            command: ["Click * (genre) (category)", "Select * (genre) (category)"],
+            command: ["Click (genre) * (genre) (category)", "Select (genre) * (genre) (category)"],
             callback: (g: string) => selectGenreOption(g)
-        }
+        },
+        {
+            command: ["Close genre(s) (category)", "Hide genre(s) (category)"],
+            callback: () => setIsMenuOpen(false)
+        },
+        {command: "Clear (all) filters", callback: () => router.push("/games?query=&disability=&genre=")}
     ];
-    /** only starts listening if the browser supports speech recognition */
-    const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
-    useEffect(() => {
-        if (browserSupportsSpeechRecognition) {
-            SpeechRecognition.startListening({ continuous: true });
-        }
-    }, [browserSupportsSpeechRecognition]);
+    addVoiceCommands(commands);
 
     useEffect(() => {
         let query = "";
@@ -95,10 +117,31 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
 
     const onMenuOpen = () => setIsMenuOpen(true);
     const onMenuClose = () => setIsMenuOpen(false);
+    // const onFocus: AriaOnFocus<Option> = ({ focused }) => {
+    //     const msg = `You are currently focused on option ${focused.label}`;
+    //     setAriaFocusMessage(msg);
+    //     return msg;
+    // };
+
+    /**
+     * Local function to identify the filter checkbox that the user asked for, and clicks it to apply/remove the filter
+     * @param {string} filterName - name of the filter said by the user
+     * @param {boolean} value - whether the filter should be checked or unchecked
+     * @example
+     * // clicks the checkbox with the id "hearingCheckbox"
+     * applyFilter("hearing");
+     */
+    function applyFilter(filterName: string, value: boolean) {
+        const possibleMatches = filterFuse.search(filterName);
+        console.log(filterName);
+        if (possibleMatches.length > 0) {
+            possibleMatches[0].item.setter(value);
+        }
+    }
 
     function selectGenreOption(g: string) {
         console.log(g);
-        if (g.toLowerCase()=="any genre") {
+        if (g.toLowerCase().includes("any")) {
             setSelectedOption({value: "", label: "Any Genre"});
         } else if (genres.includes(g.toLowerCase())) {
             setSelectedOption({value: g, label: toSentenceCase(g)});
@@ -116,14 +159,16 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
                 <Checkbox value="speech" checked={speechChecked} setChecked={setSpeechChecked}/>
                 <Checkbox value="vision" checked={visionChecked} setChecked={setVisionChecked}/>
             </fieldset>
-            <label htmlFor={genreSelectId} className={styles["filters-title"]}>Genre Category</label>
+            <label id="genres-label" htmlFor={genreSelectId} className={styles["filters-title"]}>Genre Category</label>
             {/* instanceId from this: (because it kept giving a Hydration Error) */}
             {/* https://stackoverflow.com/questions/61290173/react-select-how-do-i-resolve-warning-prop-id-did-not-match */}
             <Select
                 inputId={genreSelectId}
                 instanceId={`${genreSelectId}-instance`}
+                aria-labelledby="genres-label"
+                // ariaLiveMessages={{onFocus,}}
                 value={selectedOption}
-                onChange={(option: Option | null) => setSelectedOption(option)}
+                onChange={(option) => setSelectedOption({value: option!.value, label: option!.label})}
                 menuIsOpen={isMenuOpen}
                 onMenuOpen={onMenuOpen}
                 onMenuClose={onMenuClose}
@@ -132,35 +177,10 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
                 unstyled={true}
                 isSearchable={false}
                 classNames={{
-                    control: () => styles["filters-select"],
+                    control: (state) => state.isFocused ? styles["filters-select-focus"] : styles["filters-select"],
                     option: (state) => state.isFocused ? styles["filters-option-focus"] : styles["filters-option"],
                 }}
             />
-            {/*<div>*/}
-            {/*    <button id="genre-select" className={styles["filters-select"]} onClick={(e) => {e.stopPropagation(); setGenreOpen((prev) => !prev);}}>*/}
-            {/*        <p className={styles["dropdown-text"]}>{genre!="" ? toSentenceCase(genre) : "Any Genre"}</p>*/}
-            {/*        {!genreOpen && <ChevronDown size={18} className={styles["dropdown-icon"]}/> }*/}
-            {/*        {genreOpen && <ChevronUp size={18} className={styles["dropdown-icon"]}/> }*/}
-            {/*    </button>*/}
-            {/*    {genreOpen &&*/}
-            {/*        <div id="genre-options" className={styles["dropdown-options"]}>*/}
-            {/*            /!*<div className={`${styles["filters-option"]} ${genre=="" ? styles["filters-option-selected"] : ""}`}>*!/*/}
-            {/*            /!*    <input type="radio" name="genre" value="" id={`any-genre-radio`} checked={genre==""} onChange={() => setGenre("")}/>*!/*/}
-            {/*            /!*    <label htmlFor={`any-genre-radio`}>Any Genre</label>*!/*/}
-            {/*            /!*</div>*!/*/}
-            {/*            <RadioButton value="" text="Any Genre" group="genre" checked={genre==""} onChange={setGenre} onKeyDown={handleKeys} />*/}
-            {/*            {genres.map((g: string) => (*/}
-            {/*                <RadioButton key={g} value={g} group="genre" checked={genre==g} onChange={setGenre} onKeyDown={handleKeys} />*/}
-            {/*            ))}*/}
-            {/*        </div>*/}
-            {/*    }*/}
-            {/*</div>*/}
-            {/*<select id="genre-select" className={styles["filters-select"]} value={genre} onChange={(e) => setGenre(e.target.value)}>*/}
-            {/*    <option value="" className={styles["filters-option"]}>Any Genre</option>*/}
-            {/*    {genres.map((g: string) => (*/}
-            {/*        <option key={g} value={g} className={styles["filters-option"]}>{toSentenceCase(g)}</option>*/}
-            {/*    ))}*/}
-            {/*</select>*/}
         </div>
     );
 }
@@ -188,4 +208,21 @@ function RadioButton({value, group, checked, onChange, onKeyDown, text=value}: R
             <label htmlFor={`${value}-${group}-radio`}>{toSentenceCase(text)}</label>
         </div>
     )
+}
+
+/**
+ * Creates a Fuse instance to return the checkbox id for a specific filter, using the list of disabilities to create a
+ * list of filter names and checkboxes, with the custom FilterCheckboxID type defined at the top of the page.
+ *
+ * This is needed because the voice recognition kept thinking I was saying "here ring" instead of "hearing"
+ * @param {string[]} disabilities - the list of disability categories
+ * @param {any[]} setters - state setters
+ * @returns {Fuse<DisabilityCheckboxSetter>} the Fuse instance that applyFilter() will use to tick the right checkbox
+ */
+function getFilterFuse(disabilities: string[], setters: any[]): Fuse<DisabilityCheckboxSetter> {
+    let filters: DisabilityCheckboxSetter[] = [];
+    for (let i in disabilities) {
+        filters.push({name: disabilities[i], setter: setters[i]});
+    }
+    return new Fuse<DisabilityCheckboxSetter>(filters, {keys: ["name"], threshold: 0.4});
 }
