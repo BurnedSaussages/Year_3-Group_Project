@@ -18,43 +18,33 @@ interface ColorPickerProps {
   activeGroup?: string | null;
 }
 
-const ColorPicker = ({
-  open,
-  onClose,
-  onSelect,
-  page = "Normal",
-  activeGroup,
-}: ColorPickerProps) => {
+const ColorPicker = ({ open, onClose, onSelect, page = "Normal", activeGroup }: ColorPickerProps) => {
   const pages: Page[] = ["Dark", "Normal", "Light"];
   const [currentPage, setCurrentPage] = useState<Page>(page);
-
   if (!open) return null;
 
   const getIndexForPage = (page: Page) => (page === "Dark" ? 1 : page === "Normal" ? 2 : 3);
   const handlePrev = () => setCurrentPage(pages[(pages.indexOf(currentPage) + pages.length - 1) % pages.length]);
   const handleNext = () => setCurrentPage(pages[(pages.indexOf(currentPage) + 1) % pages.length]);
-
-  // Only show arrows if editing logos or button
   const showArrows = activeGroup === "Logo left" || activeGroup === "Logo right" || activeGroup === "Button";
 
   return (
-    <div className={styles.pickerOverlay}>
-      <div className={styles.pickerContainer}>
+    <div className={styles.pickerOverlay} onClick={onClose}>
+      <div className={styles.pickerContainer} onClick={e => e.stopPropagation()}>
         <div className={styles.pageHeader}>
           {showArrows && <button onClick={handlePrev}>&lt;</button>}
           <h3>{currentPage}</h3>
           {showArrows && <button onClick={handleNext}>&gt;</button>}
         </div>
-
         <div className={styles.swatchGrid}>
           {Object.entries(colors).map(([name, paletteColors]) => {
-            const colorIndex = getIndexForPage(currentPage);
+            const index = getIndexForPage(currentPage);
             return (
               <button
                 key={name}
                 className={styles.swatch}
                 style={{
-                  background: `linear-gradient(135deg, ${paletteColors[colorIndex]}, color-mix(in srgb, white 30%, ${paletteColors[colorIndex]}))`,
+                  background: `linear-gradient(135deg, ${paletteColors[index]}, color-mix(in srgb, white 30%, ${paletteColors[index]}))`,
                 }}
                 onClick={() => {
                   onSelect(paletteColors, currentPage);
@@ -64,7 +54,6 @@ const ColorPicker = ({
             );
           })}
         </div>
-
         <button onClick={onClose} className={styles.closeButton}>
           Close
         </button>
@@ -73,85 +62,137 @@ const ColorPicker = ({
   );
 };
 
+const ORIGINAL_FONT_SIZES: Record<string, number> = {
+  "--font-size-extra-large": 48,
+  "--font-size-hero-title": 36,
+  "--font-size-hero-text": 20,
+  "--font-size-title": 26,
+  "--font-size-text": 16,
+  "--font-size-description": 12,
+};
+
+const FONT_LIST = [
+  "Arial",
+  "Helvetica",
+  "Times New Roman",
+  "Courier New",
+  "Verdana",
+  "Georgia",
+  "Palatino",
+  "Garamond",
+  "Bookman",
+  "Comic Sans MS",
+  "Trebuchet MS",
+  "Impact",
+  "Lucida Console",
+  "Tahoma",
+  "Candara",
+  "Century Gothic",
+  "Futura",
+  "Chiller",
+  "Goudy Stout",
+  "Herculanum",
+];
+
 export default function FontColorPopup({ onClose }: { onClose: () => void }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeGroup, setActiveGroup] = useState<string | null>(null);
-  const [activePalette, setActivePalette] = useState<string[]>([]);
-  const [currentPage, setCurrentPage] = useState<Page>("Normal");
   const [fontSize, setFontSize] = useState(100);
+  const [currentPage, setCurrentPage] = useState<Page>("Normal");
+  const [fontFamily, setFontFamily] = useState<string>(FONT_LIST[0]);
 
-  // Helper to get palette index for a CSS variable
+  const applyFontSizes = (scalePercent: number) => {
+    Object.entries(ORIGINAL_FONT_SIZES).forEach(([cssVar, base]) => {
+      const newSize = Math.round(base * (scalePercent / 100));
+      document.documentElement.style.setProperty(cssVar, `${newSize}px`);
+    });
+  };
+
+  const updateGlobalStyles = () => {
+    const colorsState = JSON.parse(localStorage.getItem("colors") || "{}");
+    const styles = {
+      fontSize,
+      fontFamily,
+      colors: colorsState,
+    };
+    document.documentElement.style.setProperty("--styles", JSON.stringify(styles));
+  };
+
+  const handleFontSizeChange = (size: number) => {
+    const rounded = Math.round(size / 5) * 5;
+    setFontSize(rounded);
+    applyFontSizes(rounded);
+    localStorage.setItem("fontSize", rounded.toString());
+    updateGlobalStyles();
+  };
+
+  const handleFontFamilyChange = (font: string) => {
+    setFontFamily(font);
+    document.documentElement.style.setProperty("--font-sans", font);
+    localStorage.setItem("fontFamily", font);
+    updateGlobalStyles();
+  };
+
   const getColorIndex = (cssVar: string, page: Page) => {
     if (cssVar.includes("-text")) return 0;
     if (cssVar.includes("-dark")) return 1;
     if (cssVar.includes("-faded")) return 4;
     if (cssVar.includes("-light")) return 3;
-    // normal/mid
     return page === "Dark" ? 1 : page === "Normal" ? 2 : 3;
   };
-  
+
   const getBrightness = (hex: string) => {
-    // Convert hex to RGB
     const r = parseInt(hex.slice(1, 3), 16);
     const g = parseInt(hex.slice(3, 5), 16);
     const b = parseInt(hex.slice(5, 7), 16);
-    // Standard perceived brightness formula
     return (r * 299 + g * 587 + b * 114) / 1000;
   };
-  
-  const getContrastingTextColor = (hex: string) => {
-    console.log(getBrightness(hex))
-    return getBrightness(hex) > 128 ? "#000000" : "#ffffff";
-  };
-  
+
+  const getContrastingTextColor = (hex: string) => (getBrightness(hex) > 128 ? "#000000" : "#ffffff");
+
   useEffect(() => {
-    // Load font size
-    const savedFontSize = localStorage.getItem("fontSize");
-    if (savedFontSize) {
-      const size = Math.round(parseInt(savedFontSize) / 5) * 5;
-      setFontSize(size);
-      document.documentElement.style.fontSize = `${size}%`;
+    const savedFontSize = parseInt(localStorage.getItem("fontSize") || "100", 10);
+    setFontSize(savedFontSize);
+    applyFontSizes(savedFontSize);
+
+    const savedFontFamily = localStorage.getItem("fontFamily");
+    if (savedFontFamily) {
+      setFontFamily(savedFontFamily);
+      document.documentElement.style.setProperty("--font-sans", savedFontFamily);
     }
 
-    // Load saved colors
     const savedColors: Record<string, SavedColor | string[]> = JSON.parse(localStorage.getItem("colors") || "{}");
-
     Object.entries(savedColors).forEach(([group, value]) => {
       let paletteArray: string[];
       let page: Page = "Normal";
-
-      if (typeof value === "object" && value !== null && "palette" in value && "page" in value) {
+      if (typeof value === "object" && value !== null && "palette" in value) {
         paletteArray = (value as SavedColor).palette;
         page = (value as SavedColor).page;
       } else {
         paletteArray = value as string[];
       }
-
       const vars = colorGroups[group];
-      if (vars && Array.isArray(paletteArray)) {
-        vars.forEach((cssVar) => {
+      if (vars) {
+        vars.forEach(cssVar => {
           const index = getColorIndex(cssVar, page);
-          document.documentElement.style.setProperty(cssVar, paletteArray[index]);
+          const color = paletteArray[index];
+          document.documentElement.style.setProperty(cssVar, color);
+          if (cssVar === "--button") {
+            const textColor = getContrastingTextColor(color);
+            document.documentElement.style.setProperty("--button-text", textColor);
+          }
         });
       }
     });
+
+    updateGlobalStyles();
   }, []);
 
   const openPicker = (group: string) => {
     const savedColors: Record<string, SavedColor | string[]> = JSON.parse(localStorage.getItem("colors") || "{}");
-    let palette: string[] = Object.values(colors)[0];
     let page: Page = "Normal";
-
-    const value = savedColors[group];
-    if (value && typeof value === "object" && "palette" in value && "page" in value) {
-      palette = (value as SavedColor).palette;
-      page = (value as SavedColor).page;
-    } else if (Array.isArray(value)) {
-      palette = value;
-    }
-
+    if (savedColors[group] && "page" in savedColors[group]) page = (savedColors[group] as SavedColor).page;
     setActiveGroup(group);
-    setActivePalette(palette);
     setCurrentPage(page);
     setPickerOpen(true);
   };
@@ -159,51 +200,47 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
   const applyColor = (palette: string[], page: Page = "Normal") => {
     if (!activeGroup) return;
     const vars = colorGroups[activeGroup];
-  
-    vars.forEach((cssVar) => {
+    vars.forEach(cssVar => {
       const index = getColorIndex(cssVar, page);
       const color = palette[index];
       document.documentElement.style.setProperty(cssVar, color);
-  
-      // If it's the button background, also set the button text color
       if (cssVar === "--button") {
         const textColor = getContrastingTextColor(color);
         document.documentElement.style.setProperty("--button-text", textColor);
       }
     });
-  
     const savedColors: Record<string, SavedColor> = JSON.parse(localStorage.getItem("colors") || "{}");
     savedColors[activeGroup] = { palette, page };
     localStorage.setItem("colors", JSON.stringify(savedColors));
+    updateGlobalStyles();
   };
-  
 
   const resetAllToDefault = () => {
-    Object.keys(colorGroups).forEach((group) => {
-      colorGroups[group].forEach((cssVar) => {
-        document.documentElement.style.removeProperty(cssVar);
-      });
-    });
+    Object.keys(colorGroups).forEach(group => colorGroups[group].forEach(cssVar => document.documentElement.style.removeProperty(cssVar)));
     localStorage.removeItem("colors");
+    updateGlobalStyles();
   };
 
   const resetGroupToDefault = (group: string) => {
-    colorGroups[group].forEach((cssVar) => document.documentElement.style.removeProperty(cssVar));
+    colorGroups[group].forEach(cssVar => document.documentElement.style.removeProperty(cssVar));
     const savedColors: Record<string, SavedColor> = JSON.parse(localStorage.getItem("colors") || "{}");
     delete savedColors[group];
     localStorage.setItem("colors", JSON.stringify(savedColors));
+    updateGlobalStyles();
   };
 
-  const handleFontSizeChange = (size: number) => {
-    const rounded = Math.round(size / 5) * 5;
-    setFontSize(rounded);
-    document.documentElement.style.fontSize = `${rounded}%`;
-    localStorage.setItem("fontSize", rounded.toString());
-  };
+  // Close popup on ESC key
+  useEffect(() => {
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleEsc);
+    return () => document.removeEventListener("keydown", handleEsc);
+  }, [onClose]);
 
   return (
-    <div className={styles.overlay}>
-      <div className={styles.container}>
+    <div className={styles.overlay} onClick={onClose}>
+      <div className={styles.container} onClick={e => e.stopPropagation()}>
         <h1 className={styles.title}>Accessibility Settings</h1>
 
         <div className={styles.fontSizeContainer}>
@@ -211,16 +248,32 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
           <input
             type="range"
             min={50}
-            max={200}
+            max={150}
             step={5}
             value={fontSize}
-            onChange={(e) => handleFontSizeChange(parseInt(e.target.value))}
+            onChange={e => handleFontSizeChange(parseInt(e.target.value))}
             className={styles.rangeInput}
           />
         </div>
 
+        <div className={styles.fontFamilyContainer}>
+          <label htmlFor="fontFamilySelect">Font:</label>
+          <select
+            id="fontFamilySelect"
+            value={fontFamily}
+            onChange={e => handleFontFamilyChange(e.target.value)}
+            className={styles.fontDropdown}
+          >
+            {FONT_LIST.map(f => (
+              <option key={f} value={f} style={{ fontFamily: f }}>
+                {f}
+              </option>
+            ))}
+          </select>
+        </div>
+
         <div className={styles.colorGroups}>
-          {Object.keys(colorGroups).map((group) => (
+          {Object.keys(colorGroups).map(group => (
             <div key={group} className={styles.groupRow}>
               <span>{group}</span>
               <button className={styles.defaultColorButton} onClick={() => resetGroupToDefault(group)}>

@@ -2,11 +2,11 @@ export const colorGroups: Record<string, string[]> = {
     "Logo left": ["--logo-left"],
     "Logo right": ["--logo-right"],
     "Button": ["--button"],
-    Visual: ["--visual-text","--visual-faded"],
-    Cognitive: ["--cognitive-text","--cognitive-faded"],
-    Speech: ["--speech-text","--speech-faded"],
-    Hearing: ["--hearing-text","--hearing-faded"],
-    Mobility: ["--mobility-text","--mobility-faded"]
+    "Visual": ["--visual-text","--visual-faded"],
+    "Cognitive": ["--cognitive-text","--cognitive-faded"],
+    "Speech": ["--speech-text","--speech-faded"],
+    "Hearing": ["--hearing-text","--hearing-faded"],
+    "Mobility": ["--mobility-text","--mobility-faded"]
 };
 
 export const colors: Record<string, string[]> = {

@@ -104,7 +104,7 @@ html, body {
     align-items: center;
     justify-content: center;
     background: color-mix(in srgb, white 20%, var(--button));
-    color: color-mix(in srgb, black 20%, var(--button));
+    color: var(--button-text);
     font-size: var(--font-size-title);
     z-index: 1;
     transition: transform 0.2s ease;
@@ -138,6 +138,6 @@ html, body {
     }
     .iconWrapper {
         background: color-mix(in srgb, white 20%, var(--button));
-        color: white;
+        color: var(--button-text);
     }
 }

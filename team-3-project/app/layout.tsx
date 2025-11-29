@@ -33,65 +33,81 @@ import { colorGroups } from "@/components/fonts/colors";
 import "@/app/globals.css";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+
   const setInitialStyles = `
-    (function() {
-      try {
-        // Helper to calculate brightness and choose contrasting text color
-        function getBrightness(hex) {
-          const r = parseInt(hex.slice(1,3),16);
-          const g = parseInt(hex.slice(3,5),16);
-          const b = parseInt(hex.slice(5,7),16);
-          return (r*299 + g*587 + b*114) / 1000;
-        }
-        function getContrastingTextColor(hex) {
-          return getBrightness(hex) > 128 ? '#000000' : '#ffffff';
-        }
-
-        // Apply saved font size
-        const savedFontSize = localStorage.getItem('fontSize');
-        if (savedFontSize) {
-          document.documentElement.style.fontSize = savedFontSize + '%';
-        }
-
-        // Apply saved colors
-        const savedColors = JSON.parse(localStorage.getItem('colors') || '{}');
-        const colorGroups = ${JSON.stringify(colorGroups)};
-
-        Object.entries(savedColors).forEach(([group, value]) => {
-          let palette;
-          let page = "Normal";
-          if (typeof value === "object" && value !== null && "palette" in value && "page" in value) {
-            palette = value.palette;
-            page = value.page;
-          } else {
-            palette = value;
-          }
-
-          const vars = colorGroups[group];
-          if (vars && Array.isArray(palette)) {
-            vars.forEach((cssVar) => {
-              let color;
-              if (cssVar.includes("-text")) color = palette[0];
-              else if (cssVar.includes("-dark")) color = palette[1];
-              else if (cssVar.includes("-light")) color = palette[3];
-              else if (cssVar.includes("-faded")) color = palette[4];
-              else color = page === "Dark" ? palette[1] : page === "Normal" ? palette[2] : palette[3];
-
-              document.documentElement.style.setProperty(cssVar, color);
-
-              // Auto-set --button-text for contrast if --button is set
-              if (cssVar === '--button') {
-                const textColor = getContrastingTextColor(color);
-                document.documentElement.style.setProperty('--button-text', textColor);
-              }
-            });
+  (function () {
+    try {
+      const ORIGINALS = {
+        "--font-size-extra-large": 48,
+        "--font-size-hero-title": 36,
+        "--font-size-hero-text": 20,
+        "--font-size-title": 26,
+        "--font-size-text": 16,
+        "--font-size-description": 12
+      };
+  
+      // Font size
+      const savedFontSize = parseInt(localStorage.getItem("fontSize") || "100", 10);
+      const scale = savedFontSize / 100;
+      Object.entries(ORIGINALS).forEach(([varName, base]) => {
+        document.documentElement.style.setProperty(varName, Math.round(base * scale) + "px");
+      });
+  
+      // Font family
+      const savedFontFamily = localStorage.getItem("fontFamily") || "Arial";
+      document.documentElement.style.setProperty("--font-sans", savedFontFamily);
+  
+      // Colors — read directly from localStorage.colors
+      const savedColors = JSON.parse(localStorage.getItem("colors") || "{}");
+      const colorGroups = ${JSON.stringify(colorGroups)};
+  
+      function getBrightness(hex) {
+        const r = parseInt(hex.slice(1,3),16);
+        const g = parseInt(hex.slice(3,5),16);
+        const b = parseInt(hex.slice(5,7),16);
+        return (r*299 + g*587 + b*114)/1000;
+      }
+  
+      function getContrastingTextColor(hex) {
+        return getBrightness(hex) > 128 ? "#000000" : "#ffffff";
+      }
+  
+      Object.entries(savedColors).forEach(([group, value]) => {
+        const palette = value.palette || value;
+        const page = value.page || "Normal";
+        const vars = colorGroups[group];
+        if (!vars) return;
+  
+        vars.forEach(cssVar => {
+          let color;
+          if (cssVar.includes("-text")) color = palette[0];
+          else if (cssVar.includes("-dark")) color = palette[1];
+          else if (cssVar.includes("-light")) color = palette[3];
+          else if (cssVar.includes("-faded")) color = palette[4];
+          else color = page === "Dark" ? palette[1] : page === "Normal" ? palette[2] : palette[3];
+  
+          document.documentElement.style.setProperty(cssVar, color);
+  
+          if (cssVar === "--button") {
+            document.documentElement.style.setProperty("--button-text", getContrastingTextColor(color));
           }
         });
-      } catch(e) {
-        console.error("Failed to apply saved styles", e);
-      }
-    })();
+      });
+  
+      // Store all styles in --styles
+      const allStyles = {
+        fontSize: savedFontSize,
+        fontFamily: savedFontFamily,
+        colors: savedColors
+      };
+      document.documentElement.style.setProperty("--styles", JSON.stringify(allStyles));
+  
+    } catch(e) {
+      console.error("Failed to apply saved styles", e);
+    }
+  })();
   `;
+  
 
   return (
     <html lang="en">

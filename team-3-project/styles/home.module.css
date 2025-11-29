@@ -40,7 +40,7 @@
     font-size: var(--font-size-hero-title);
     line-height: 48px;
     color: var(--hero-text);
-    font-family: 'Inter:Bold', sans-serif;
+    
     text-align: center;
     margin-bottom: 16px;
   }
@@ -49,7 +49,7 @@
     font-size: var(--font-size-hero-text);
     line-height: 28px;
     color: var(--hero-text);
-    font-family: 'Inter:Regular', sans-serif;
+    
     text-align: center;
     margin-bottom: 48px;
     max-width: 630px;
@@ -89,7 +89,7 @@
     padding-right: 0px;
     font-size: var(--font-size-text);
     color: var(--text-primary);
-    font-family: 'Inter:Regular', sans-serif;
+    
   }
   
   .search-input::placeholder {
@@ -112,7 +112,7 @@
     height: 40px;
     border-radius: 8px;
     font-size: var(--font-size-text);
-    font-family: 'Inter:Regular', sans-serif;
+    
     border: none;
     cursor: pointer;
   }
@@ -137,7 +137,7 @@
     align-items: center;
     gap: 8px;
     font-size: var(--font-size-text);
-    font-family: 'Inter:Regular', sans-serif;
+    
     border: none;
     cursor: pointer;
   }
@@ -259,12 +259,12 @@
   .section-title {
     font-size: var(--font-size-title);
     color: var(--text-primary);
-    font-family: 'Inter:Bold', sans-serif;
+    
   }
   
   .view-all-btn {
     font-size: var(--font-size-text);
-    font-family: 'Inter:Medium', sans-serif;
+    
     background: none;
     border: none;
     cursor: pointer;
@@ -390,7 +390,7 @@
   .game-title {
     font-size: var(--font-size-text);
     color: var(--text-primary);
-    font-family: 'Inter:Semi_Bold', sans-serif;
+    
     margin-bottom: 8px;
   }
   
@@ -398,7 +398,7 @@
     font-size: var(--font-size-text);
     line-height: 20px;
     color: var(--text-secondary);
-    font-family: 'Inter:Regular', sans-serif;
+    
   }
   
   /* Responsive Design */

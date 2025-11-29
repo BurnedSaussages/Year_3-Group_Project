@@ -6,7 +6,6 @@
  * @description 
  * Accessible navigation header for Access Play with dynamic content for Admin, User, and Guest navigation.
  */
-
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
@@ -96,18 +95,19 @@ export default function Header({ role = "admin" }: Props) {
         aria-label="Main navigation"
       >
         {/* Mobile menu toggle button */}
-        <button
-          className={styles["menu-toggle"]}
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-        >
-          {/* Hamburger bars with animation when menu is open */}
-          <div className={`${styles.bar} ${menuOpen ? styles.bar1open : ""}`}></div>
-          <div className={`${styles.bar} ${menuOpen ? styles.bar2open : ""}`}></div>
-          <div className={`${styles.bar} ${menuOpen ? styles.bar3open : ""}`}></div>
-        </button>
+        {!showPopup && (
+          <button
+            className={styles["menu-toggle"]}
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+          >
+            <div className={`${styles.bar} ${menuOpen ? styles.bar1open : ""}`}></div>
+            <div className={`${styles.bar} ${menuOpen ? styles.bar2open : ""}`}></div>
+            <div className={`${styles.bar} ${menuOpen ? styles.bar3open : ""}`}></div>
+          </button>
+        )}
 
         {/* Logo and brand name */}
         <Link
@@ -208,6 +208,7 @@ export default function Header({ role = "admin" }: Props) {
           ) : user ? (
             // User-specific mobile menu
             <>
+              <button onClick={() => setShowPopup(true)} className={styles["nav-link"]} aria-label="Open accessibility settings">Accessibility</button>
               <Link href="/favourites" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Your Games</Link>
               <Link href="/games" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Games</Link>
               <Link href="/about" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>About</Link>
@@ -216,6 +217,7 @@ export default function Header({ role = "admin" }: Props) {
           ) : isAdmin ? (
             // Admin-specific mobile menu
             <>
+              <button onClick={() => {setShowPopup(true); setMenuOpen(false)}} className={styles["mobile-link"]}  aria-label="Open accessibility settings" >Accessibility</button>
               <Link href="/admin" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Admin</Link>
               <Link href="/favourites" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Your Games</Link>
               <Link href="/games" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Games</Link>

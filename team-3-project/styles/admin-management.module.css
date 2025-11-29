@@ -82,11 +82,11 @@ body, html {
   align-items: center;
   padding: 8px 14px;
   border-radius: 0.5rem;
-  font-size: 1.75rem;
+  font-size: var(--font-size-hero-title);
   font-weight: 700;
-  background: var(--background);
+  background: var(--button);
   backdrop-filter: blur(12px);
-  color: var(--foreground);
+  color: var(--button-text);
   border: 1px solid var(--border-color);
   cursor: pointer;
   transition: all 0.25s ease;
@@ -96,7 +96,7 @@ body, html {
 
 .button:hover,
 .addButton:hover {
-  background: var(--background);
+  background: color-mix(in srgb, black 20%, var(--button));
   transform: translateY(-2px) scale(1.1);
   border: 1px solid var(--button);
 }
@@ -179,7 +179,7 @@ body, html {
 }
 
 .itemName {
-  font-size: 1.2rem;
+  font-size: var(--font-size-hero-text);
   font-weight: 600;
   z-index: 1;
   color: var(--text-primary);

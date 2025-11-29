@@ -270,13 +270,13 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
                 <stop offset="100%" stopColor="var(--logo-left)" stopOpacity={0.8}/>
               </linearGradient>
             </defs>
-            <XAxis dataKey="label" tick={{ fontSize: 14, fill: "var(--text-secondary)" }} interval={0} angle={-20} textAnchor="end"/>
-            <YAxis tick={{ fontSize: 14, fill: "var(--text-secondary)" }}/>
+            <XAxis dataKey="label" tick={{ fontSize: "var(--font-size-text)", fill: "var(--text-secondary)" }} interval={0} angle={-20} textAnchor="end"/>
+            <YAxis tick={{ fontSize: "var(--font-size-text)", fill: "var(--text-secondary)" }}/>
             <Tooltip  
               cursor={false}
-              contentStyle={{ backgroundColor: "var(--background)", boxShadow: "none", borderRadius: 8, padding: "8px 12px" }}
-              labelStyle={{ color: "var(--text-secondary)", fontSize: 14 }}
-              itemStyle={{ color: "var(--text-primary)", fontSize: 14 }}
+              contentStyle={{ backgroundColor: "var(--background)", boxShadow: "none", borderRadius: 8, padding: "8px 12px", fontSize: "var(--font-size-text)" }}
+              labelStyle={{ color: "var(--text-secondary)", fontSize: "var(--font-size-text)" }}
+              itemStyle={{ color: "var(--text-primary)", fontSize: "var(--font-size-text)" }}
             />  
             <Bar 
               dataKey="value"
