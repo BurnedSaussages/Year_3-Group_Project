@@ -97,7 +97,7 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFil
             {!isOpen &&
                 <aside aria-label="Search Filters" className={styles["filters-container"]}>
                     <h2 className={styles["filters-heading"]}>Search Filters</h2>
-                    <GameListFilters disabilityFilter={disabilityFilter} genreFilter={genreFilter} addVoiceCommands={updateCommands}/>
+                    <GameListFilters disabilityFilter={disabilityFilter} genreFilter={genreFilter} addVoiceCommands={updateCommands} isAdmin={isAdmin}/>
                 </aside>
             }
             <div id="games-page-background" className={styles["flex-container"]}>
@@ -105,8 +105,17 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFil
                     <h1 className={styles["search-heading"]}>{results.length} results found</h1>
                     <button aria-label="Open filters" onClick={() => setIsOpen(true)} className={`${styles["primary-button"]} ${styles["show-filter-button"]}`}>
                         <FilterIcon color="var(--text-primary)" className={styles["filter-icon"]}/>
-                        <p>Filter</p>
+                        {isAdmin !== "/admin" && <p>Filter</p>}
                     </button>
+                    {isAdmin === "/admin" && (
+                        <button
+                            aria-label="Add new game"
+                            className={styles.addButton}
+                            onClick={() => router.push("/admin/games/add")}
+                        >
+                            +
+                        </button>
+                    )}
                     {isOpen &&
                         <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} ref={modalRef}>
                             <FocusTrap focusTrapOptions={{ clickOutsideDeactivates: true, escapeDeactivates: true }}>
@@ -117,7 +126,7 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFil
                                             <CloseIcon className={styles["close-filter-icon"]} color="var(--purple-main)"/>
                                         </button>
                                     </div>
-                                    <GameListFilters disabilityFilter={disabilityFilter} genreFilter={genreFilter} addVoiceCommands={updateCommands}/>
+                                    <GameListFilters disabilityFilter={disabilityFilter} genreFilter={genreFilter} addVoiceCommands={updateCommands} isAdmin={isAdmin}/>
                                     <button onClick={() => setIsOpen(false)} className={`${styles["primary-button"]} ${styles["apply-filter-button"]}`}>Close Filters</button>
                                 </div>
                             </FocusTrap>

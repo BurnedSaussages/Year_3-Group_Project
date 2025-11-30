@@ -1,6 +1,7 @@
 import React from "react";
 import GamePageContent from "@/components/games/gamePageContent";
 import {getGameOverviews} from "@/app/lib/data";
+import {GameFilter} from "@/components/games/gameListFilters";
 
 /**
  * Displays all the games in the database for the user, and allows them to filter the games by disability category. The
@@ -10,15 +11,18 @@ import {getGameOverviews} from "@/app/lib/data";
  * @returns fully rendered games page
  * */
 export default async function Page({ searchParams, }: {
-    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+    searchParams: Promise<{ [key: string]: string | undefined }>
 }) {
-    // gets search results from the database
-    const disability = await searchParams.then(value => value.disability?.toString().toLowerCase());
-    const results = await getGameOverviews(disability);
+    const x = await searchParams;
+    const filters: GameFilter = {
+        disability: x.disability || "",
+        genre: x.genre || "",
+    };
+    const results = await getGameOverviews(filters.disability, filters.genre);
     console.log(await searchParams);
     return (
         <main>
-            <GamePageContent results={results} disabilityFilter={disability?.toString()} isAdmin={"/admin"}/>
+            <GamePageContent results={results} disabilityFilter={filters.disability} genreFilter={filters.genre} isAdmin={"/admin"}/>
         </main>
     );
 }

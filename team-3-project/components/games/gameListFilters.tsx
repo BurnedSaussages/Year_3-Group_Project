@@ -30,8 +30,8 @@ interface Option { value: string; label: string; }
 let options: Array<Option> = [{value: "", label: "Any Genre"}];
 genres.map((genre: string) => options.push({value: genre, label: toSentenceCase(genre)}));
 
-export interface GameListFiltersProps { disabilityFilter: string; genreFilter: string; addVoiceCommands: any }
-const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genreFilter, addVoiceCommands })  => {
+export interface GameListFiltersProps { disabilityFilter: string; genreFilter: string; addVoiceCommands: any, isAdmin: string }
+const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genreFilter, addVoiceCommands, isAdmin })  => {
     const router = useRouter();
     const genreSelectId = useId();
 
@@ -111,7 +111,7 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
         }
 
         if (paramsChanged) {
-            router.replace(`/games${query}`);
+            router.replace(`${isAdmin}/games${query}`);
         }
     }, [disabilityFilter, debouncedCognitive, debouncedHearing, debouncedMotor, debouncedSpeech, debouncedVision, genreFilter, selectedOption, router]);
 
