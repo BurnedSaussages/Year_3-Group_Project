@@ -34,16 +34,17 @@ export function useVoiceCommands(): object {
         {command: 'clear and focus apple link', callback: () => clearAndFocusField('apple_link')},
         {command: 'clear and focus google link', callback: () => clearAndFocusField('google_link')},
         // Accessibility checkbox commands
-        {command: 'check vision', callback: () => toggleCheckbox('has_vision_support', true)},
-        {command: 'uncheck vision', callback: () => toggleCheckbox('has_vision_support', false)},
-        {command: 'check hearing', callback: () => toggleCheckbox('has_hearing_support', true)},
-        {command: 'uncheck hearing', callback: () => toggleCheckbox('has_hearing_support', false)},
-        {command: 'check speech', callback: () => toggleCheckbox('has_speech_support', true)},
-        {command: 'uncheck speech', callback: () => toggleCheckbox('has_speech_support', false)},
-        {command: 'check motor', callback: () => toggleCheckbox('has_motor_support', true)},
-        {command: 'uncheck motor', callback: () => toggleCheckbox('has_motor_support', false)},
-        {command: 'check cognitive', callback: () => toggleCheckbox('has_cognitive_support', true)},
-        {command: 'uncheck cognitive', callback: () => toggleCheckbox('has_cognitive_support', false)},
+        {command: ['check *', 'enable * support', 'enable * accessibility'], callback: (feature: string) => toggleAccessibility(feature, true)},
+        {command: ['uncheck *', 'disable * support', 'disable * accessibility'], callback: (feature: string) => toggleAccessibility(feature, false)},
+
+        // Category checkbox commands
+        {command: ['check *', 'check the * category', 'select *', 'select the * category'], callback: (categoryName: string) => toggleCategory(categoryName, true)},
+        {command: ['uncheck *', 'uncheck the * category', 'deselect *', 'deselect the * category'], callback: (categoryName: string) => toggleCategory(categoryName, false)},
+
+        // Tags checkbox commands
+        {command: ['check *', 'tag *', 'add tag *', 'add the tag *', 'select tag *'], callback: (tagName: string) => toggleTag(tagName, true)},
+        {command: ['uncheck *', 'untag *', 'remove tag *', 'remove the tag *', 'deselect tag *'], callback: (tagName: string) => toggleTag(tagName, false)},
+
         // Form submission - multiple commands
         {command: 'add game', callback: () => clickSubmitButton()},
         {command: 'submit form', callback: () => clickSubmitButton()},
@@ -352,16 +353,55 @@ function setDate(day: string, month: string, year: string) {
 }
 
 /**
- * Toggle a checkbox by name
- *
- * @param {string} checkboxName - The name attribute of the checkbox
- * @param {boolean} checked - Whether to check or uncheck the box
+ * Toggle an accessibility checkbox by feature name
+ * @param feature - The accessibility feature (e.g., "vision", "hearing")
+ * @param checked - Whether to check or uncheck the box
  */
-function toggleCheckbox(checkboxName: string, checked: boolean) {
-    const checkbox = document.querySelector(`input[name="${checkboxName}"]`) as HTMLInputElement
-    if (checkbox) {
-        checkbox.checked = checked
-    }
+function toggleAccessibility(feature: string, checked: boolean) {
+    const checkbox = document.querySelector(`input[name="has_${feature}_support"]`) as HTMLInputElement
+    if (checkbox) checkbox.checked = checked
+}
+
+/**
+ * Toggle a category checkbox by name
+ * @param categoryName - The name of the category (e.g., "action", "puzzle")
+ * @param checked - Whether to check or uncheck the box
+ */
+function toggleCategory(categoryName: string, checked: boolean) {
+    // Normalize the category name (lowercase, trim whitespace)
+    const normalizedName = categoryName.toLowerCase().trim()
+
+    // Find all category checkboxes
+    const checkboxes = document.querySelectorAll('input[name="categories"]')
+
+    // Find the checkbox whose label matches the category name
+    checkboxes.forEach((checkbox) => {
+        const label = checkbox.parentElement?.textContent?.toLowerCase().trim()
+        if (label === normalizedName) {
+            (checkbox as HTMLInputElement).checked = checked
+        }
+    })
+}
+
+/**
+ * Toggle a tag checkbox by name
+ * @param tagName - The name of the tag (e.g., "multiplayer", "offline")
+ * @param checked - Whether to check or uncheck the box
+ */
+function toggleTag(tagName: string, checked: boolean) {
+    // Normalize the tag name (lowercase, trim whitespace)
+    const normalizedName = tagName.toLowerCase().trim()
+
+    // Find all tag checkboxes
+    const checkboxes = document.querySelectorAll('input[name="tags"]')
+
+    // Find the checkbox whose label matches the tag name
+    checkboxes.forEach((checkbox) => {
+        const label = checkbox.parentElement?.textContent?.toLowerCase().trim()
+        if (label === normalizedName) {
+            (checkbox as HTMLInputElement).checked = checked
+        }
+    })
 }
 
 /**
