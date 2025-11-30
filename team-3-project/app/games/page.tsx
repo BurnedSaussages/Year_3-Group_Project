@@ -33,10 +33,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
         search: x.query || "",
         disability: x.disability || "",
         genre: x.genre || "",
+        platform: x.platform || ""
     };
-    const results = await getGameOverviews(filters.search, filters.disability, filters.genre);
+    const results = await getGameOverviews(filters.search, filters.disability, filters.genre, filters.platform);
 
     return (
-        <GamePageContent results={results} searchFilter={filters.search} disabilityFilter={filters.disability} genreFilter={filters.genre} isAdmin={""}/>
+        <GamePageContent results={results} searchFilter={filters.search} disabilityFilter={filters.disability} genreFilter={filters.genre} platformFilter={filters.platform} isAdmin={""}/>
     );
 }

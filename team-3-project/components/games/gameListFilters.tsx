@@ -10,7 +10,7 @@ import {toSentenceCase} from "@/components/games/filterBox";
 import {useRouter} from "next/navigation";
 import styles from "@/styles/games.module.css";
 
-export type GameFilter = { search: string; disability: string; genre: string; }
+export type GameFilter = { search: string; disability: string; genre: string; platform: string; }
 
 /**
  * Utility type to get the filter's controller from a Fuse.js search
@@ -30,10 +30,11 @@ interface Option { value: string; label: string; }
 let options: Array<Option> = [{value: "", label: "Any Genre"}];
 genres.map((genre: string) => options.push({value: genre, label: toSentenceCase(genre)}));
 
-export interface GameListFiltersProps { searchFilter: string; disabilityFilter: string; genreFilter: string; addVoiceCommands: any; isAdmin: string }
-const GameListFilters: React.FC<GameListFiltersProps> = ({searchFilter, disabilityFilter, genreFilter, addVoiceCommands, isAdmin })  => {
+export interface GameListFiltersProps { searchFilter: string; disabilityFilter: string; genreFilter: string; platformFilter: string; addVoiceCommands: any; isAdmin: string }
+const GameListFilters: React.FC<GameListFiltersProps> = ({searchFilter, disabilityFilter, genreFilter, platformFilter, addVoiceCommands, isAdmin })  => {
     const router = useRouter();
     const searchInputId = useId();
+    const searchLabelId = useId();
     const genreSelectId = useId();
 
     const [genreOpen, setGenreOpen] = useState(false);
@@ -48,6 +49,7 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({searchFilter, disabili
     const [visionChecked, setVisionChecked] = useState(isFiltered("vision", disabilityFilter));
     const [genre, setGenre] = useState(genreFilter);
     const [selectedOption, setSelectedOption] = useState<Option>({value: genreFilter, label: genreFilter!="" ? toSentenceCase(genreFilter) : "Any Genre"})
+    const [platform, setPlatform] = useState(platformFilter);
 
     const [debouncedSearch] = useDebounce(searchQuery, 1000);
     const [debouncedCognitive] = useDebounce(cognitiveChecked, 1000);
@@ -55,7 +57,8 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({searchFilter, disabili
     const [debouncedMotor] = useDebounce(motorChecked, 1000);
     const [debouncedSpeech] = useDebounce(speechChecked, 1000);
     const [debouncedVision] = useDebounce(visionChecked, 1000);
-    const [debouncedGenre] = useDebounce(genre, 1000);
+    const [debouncedGenre] = useDebounce(selectedOption, 1000);
+    const [debouncedPlatform] = useDebounce(platform, 1000);
 
     const filterFuse = getFilterFuse(disabilities,
         [setCognitiveChecked, setHearingChecked, setMotorChecked, setSpeechChecked, setVisionChecked]
@@ -90,7 +93,22 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({searchFilter, disabili
             command: ["Close genre(s) (category)", "Hide genre(s) (category)"],
             callback: () => setIsMenuOpen(false)
         },
-        {command: "Clear (all) filters", callback: () => router.push("/games?query=&disability=&genre=")}
+        {
+            command: ["Filter (by) any platform (category)", "Clear platform (category) (filter(s))", "Select any platform (category)", "Click any platform (category)"],
+            callback: () => setPlatform("")
+        },
+        {
+            command: ["Filter (by) Android (platform) (category)", "Select Android (platform) (category) (filter)", "Click Android (platform) (category) (filter)"],
+            callback: () => setPlatform("android")
+        },
+        {
+            command: ["Filter (by) iOS (platform) (category)", "Select iOS (platform) (category) (filter)", "Click iOS (platform) (category) (filter)"],
+            callback: () => setPlatform("ios")
+        },
+        {
+            command: "Clear (all) filters",
+            callback: () => clearFilters()
+        }
     ];
     addVoiceCommands(commands);
 
@@ -107,21 +125,27 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({searchFilter, disabili
 
         const newDisabilityString = newDisabilities.join("+");
 
-        if (searchFilter != debouncedSearch || disabilityFilter != newDisabilityString || genreFilter != selectedOption.value) {
-            if (debouncedSearch!="") {
+        if (searchFilter != debouncedSearch || disabilityFilter != newDisabilityString || genreFilter != debouncedGenre.value
+            || platformFilter != debouncedPlatform) {
+            if (debouncedSearch != "") {
                 if (!query.includes("?")) { query = query.concat("?"); }
                 else { query = query.concat("&"); }
                 query = query.concat(`query=${debouncedSearch}`);
             }
-            if (newDisabilityString!="") {
+            if (newDisabilityString != "") {
                 if (!query.includes("?")) { query = query.concat("?"); }
                 else { query = query.concat("&"); }
                 query = query.concat(`disability=${newDisabilities.join("+")}`);
             }
-            if (selectedOption.value!="") {
+            if (debouncedGenre.value != "") {
                 if (!query.includes("?")) { query = query.concat("?"); }
                 else { query = query.concat("&"); }
-                query = query.concat(`genre=${selectedOption.value}`);
+                query = query.concat(`genre=${debouncedGenre.value}`);
+            }
+            if (debouncedPlatform != "") {
+                if (!query.includes("?")) { query = query.concat("?"); }
+                else { query = query.concat("&"); }
+                query = query.concat(`platform=${debouncedPlatform}`);
             }
             paramsChanged = true;
         }
@@ -129,7 +153,9 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({searchFilter, disabili
         if (paramsChanged) {
             router.replace(`${isAdmin}/games${query}`);
         }
-    }, [searchFilter, debouncedSearch, disabilityFilter, debouncedCognitive, debouncedHearing, debouncedMotor, debouncedSpeech, debouncedVision, genreFilter, selectedOption, router]);
+    }, [searchFilter, debouncedSearch, disabilityFilter, debouncedCognitive, debouncedHearing, debouncedMotor,
+        debouncedSpeech, debouncedVision, genreFilter, debouncedGenre, platformFilter, debouncedPlatform, router]
+    );
 
     const onMenuOpen = () => setIsMenuOpen(true);
     const onMenuClose = () => setIsMenuOpen(false);
@@ -165,10 +191,21 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({searchFilter, disabili
         setIsMenuOpen(false);
     }
 
+    function clearFilters() {
+        setSearchQuery("");
+        setCognitiveChecked(false);
+        setHearingChecked(false);
+        setMotorChecked(false);
+        setSpeechChecked(false);
+        setVisionChecked(false);
+        setSelectedOption({value: "", label: "Any Genre"});
+        setPlatform("");
+    }
+
     return (
         <div>
-            <label className={styles["filters-title"]} id="search-input-label" htmlFor={searchInputId}>Search Games</label>
-            <input className={styles["search-input"]} value={searchQuery} type="text" id={searchInputId} aria-labelledby="search-input-label"
+            <label className={styles["filters-title"]} id={searchLabelId} htmlFor={searchInputId}>Search Games</label>
+            <input className={styles["search-input"]} value={searchQuery} type="text" id={searchInputId} aria-labelledby={searchLabelId}
                    onChange={(e) => setSearchQuery(e.target.value)}  placeholder="Game title..."/>
             <fieldset>
                 <legend className={styles["filters-title"]}>Disability Category</legend>
@@ -200,6 +237,12 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({searchFilter, disabili
                     option: (state) => state.isFocused ? styles["filters-option-focus"] : styles["filters-option"],
                 }}
             />
+            <fieldset>
+                <legend className={styles["filters-title"]}>Platform Category</legend>
+                <RadioButton value="" group="platform" checked={platform==""} text="Any" onChange={setPlatform}/>
+                <RadioButton value="android" group="platform" checked={platform.toLowerCase()=="android"} text="Android" onChange={setPlatform}/>
+                <RadioButton value="ios" group="platform" checked={platform.toLowerCase()=="ios"} text="iOS" onChange={setPlatform}/>
+            </fieldset>
         </div>
     );
 }
@@ -219,12 +262,12 @@ function Checkbox({value, checked, setChecked}: CheckboxProps) {
     );
 }
 
-interface RadioButtonProps { value: string; group: string; checked: boolean; onChange: any; onKeyDown: any; text?: string}
-function RadioButton({value, group, checked, onChange, onKeyDown, text=value}: RadioButtonProps) {
+interface RadioButtonProps { value: string; group: string; checked: boolean; onChange: any; text?: string}
+function RadioButton({value, group, checked, onChange, text=value}: RadioButtonProps) {
     return (
-        <div className={`${styles["filters-option"]} ${checked ? styles["filters-option-selected"] : ""}`} onClick={() => onChange(value)} onKeyDown={(e) => onKeyDown(e)}>
-            <input type="radio" name={group} value={value} id={`${value}-${group}-radio`} checked={checked} onChange={() => onChange(value)} onKeyDown={(e) => onKeyDown(e)} />
-            <label htmlFor={`${value}-${group}-radio`}>{toSentenceCase(text)}</label>
+        <div className={styles["radio-button"]}>
+            <input type="radio" name={group} value={value} id={`${value}-${group}-radio`} checked={checked} onChange={() => onChange(value)}/>
+            <label htmlFor={`${value}-${group}-radio`}>{text}</label>
         </div>
     )
 }

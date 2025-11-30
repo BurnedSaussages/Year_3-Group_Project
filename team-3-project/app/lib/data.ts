@@ -26,11 +26,11 @@ const genres = [
     "role playing", "simulation", "sports", "strategy", "trivia", "word"
 ];
 
-export async function getGameOverviews(search?: string, disability?: string, genre?: string) {
+export async function getGameOverviews(search?: string, disability?: string, genre?: string, platform?: string) {
     let conn;
     try {
         conn = await pool.getConnection();
-        const statement = constructFilterQuery(search, disability, genre);
+        const statement = constructFilterQuery(search, disability, genre, platform);
         console.log(statement);
         let parameters = [];
         if (search!=null && search!="") { parameters.push(`%${search}%`); }
@@ -404,7 +404,7 @@ export default pool;
 //     pool.end();
 // });
 
-function constructFilterQuery(searchFilter?: string, disabilityFilter?: string, genreFilter?: string): string {
+function constructFilterQuery(searchFilter?: string, disabilityFilter?: string, genreFilter?: string, platformFilter?: string): string {
     let query = "SELECT * FROM game_overviews";
     if (searchFilter!=null && searchFilter!="") {
         if (!query.includes("WHERE")) { query = query.concat(" WHERE"); }
@@ -427,6 +427,18 @@ function constructFilterQuery(searchFilter?: string, disabilityFilter?: string, 
                 else { query = query.concat(" AND"); }
                 query = query.concat(` categories LIKE '%${genre}%'`);
             }
+        }
+    }
+    if (platformFilter!=null) {
+        if (platformFilter.toLowerCase()=="ios") {
+            if (!query.includes("WHERE")) { query = query.concat(" WHERE"); }
+            else { query = query.concat(" AND"); }
+            query = query.concat(" apple_available = TRUE");
+        }
+        if (platformFilter.toLowerCase()=="android") {
+            if (!query.includes("WHERE")) { query = query.concat(" WHERE"); }
+            else { query = query.concat(" AND"); }
+            query = query.concat(" google_available = TRUE");
         }
     }
     query = query.concat(" ORDER BY average_rating DESC;");
