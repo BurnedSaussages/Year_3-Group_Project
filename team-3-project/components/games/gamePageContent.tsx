@@ -15,7 +15,7 @@ import styles from "@/styles/games.module.css";
 /**
  * Props for the GamePageContent component
  */
-interface GamePageContentProps { results: GameOverview[], disabilityFilter: string, genreFilter: string, isAdmin: string }
+interface GamePageContentProps { results: GameOverview[], searchFilter: string, disabilityFilter: string, genreFilter: string, isAdmin: string }
 
 /**
  * Container component to hold all the client-side logic in one place, including the voice commands. Returns the
@@ -24,7 +24,7 @@ interface GamePageContentProps { results: GameOverview[], disabilityFilter: stri
  * @param {string} disabilityFilter - which (if any) disabilities are filtered, to pass to FilterBox
  * @param {string} genreFilter - which (if any) genre is selected, to pass to GameListFilters
  */
-const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFilter, genreFilter, isAdmin}) => {
+const GamePageContent: React.FC<GamePageContentProps> = ({results, searchFilter, disabilityFilter, genreFilter, isAdmin}) => {
     const router = useRouter();
     const [isMobile, setIsMobile] = useState(false);
     const modalRef = useRef(null);
@@ -96,8 +96,8 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFil
         <div className={styles["games-page"]}>
             {!isOpen &&
                 <aside aria-label="Search Filters" className={styles["filters-container"]}>
-                    <h2 className={styles["filters-heading"]}>Search Filters</h2>
-                    <GameListFilters disabilityFilter={disabilityFilter} genreFilter={genreFilter} addVoiceCommands={updateCommands} isAdmin={isAdmin}/>
+                    <h2 className={styles["filters-heading"]}>Filters</h2>
+                    <GameListFilters searchFilter={searchFilter} disabilityFilter={disabilityFilter} genreFilter={genreFilter} addVoiceCommands={updateCommands} isAdmin={isAdmin}/>
                 </aside>
             }
             <div id="games-page-background" className={styles["flex-container"]}>
@@ -121,12 +121,12 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFil
                             <FocusTrap focusTrapOptions={{ clickOutsideDeactivates: true, escapeDeactivates: true }}>
                                 <div>
                                     <div className={styles["flex-row-container"]}>
-                                        <h2 className={styles["filters-heading"]}>Search Filters</h2>
+                                        <h2 className={styles["filters-heading"]}>Filters</h2>
                                         <button aria-label="Close filters" onClick={() => setIsOpen(false)}>
                                             <CloseIcon className={styles["close-filter-icon"]} color="var(--purple-main)"/>
                                         </button>
                                     </div>
-                                    <GameListFilters disabilityFilter={disabilityFilter} genreFilter={genreFilter} addVoiceCommands={updateCommands} isAdmin={isAdmin}/>
+                                    <GameListFilters searchFilter={searchFilter} disabilityFilter={disabilityFilter} genreFilter={genreFilter} addVoiceCommands={updateCommands} isAdmin={isAdmin}/>
                                     <button onClick={() => setIsOpen(false)} className={`${styles["primary-button"]} ${styles["apply-filter-button"]}`}>Close Filters</button>
                                 </div>
                             </FocusTrap>

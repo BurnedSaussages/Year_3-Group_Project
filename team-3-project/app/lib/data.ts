@@ -26,13 +26,15 @@ const genres = [
     "role playing", "simulation", "sports", "strategy", "trivia", "word"
 ];
 
-export async function getGameOverviews(disability?: string, genre?: string) {
+export async function getGameOverviews(search?: string, disability?: string, genre?: string) {
     let conn;
     try {
         conn = await pool.getConnection();
-        const statement = constructFilterQuery(disability, genre);
+        const statement = constructFilterQuery(search, disability, genre);
         console.log(statement);
-        const rows = await conn.query<Array<GameOverview>>(statement);
+        let parameters = [];
+        if (search!=null && search!="") { parameters.push(`%${search}%`); }
+        const rows = await conn.query<Array<GameOverview>>(statement, parameters);
         // console.log(rows);
         conn.end();
         return rows;
@@ -402,14 +404,19 @@ export default pool;
 //     pool.end();
 // });
 
-function constructFilterQuery(disabilityFilter?: string, genreFilter?: string): string {
+function constructFilterQuery(searchFilter?: string, disabilityFilter?: string, genreFilter?: string): string {
     let query = "SELECT * FROM game_overviews";
+    if (searchFilter!=null && searchFilter!="") {
+        if (!query.includes("WHERE")) { query = query.concat(" WHERE"); }
+        else { query = query.concat(" AND"); }
+        query = query.concat(` title LIKE ?`);
+    }
     if (disabilityFilter!=null) {
         for (let disability of disabilities) {
             if (disabilityFilter.includes(disability.toLowerCase())) {
                 if (!query.includes("WHERE")) { query = query.concat(" WHERE"); }
                 else { query = query.concat(" AND"); }
-                query = query.concat(` ${disability}_accessible = TRUE`)
+                query = query.concat(` ${disability}_accessible = TRUE`);
             }
         }
     }

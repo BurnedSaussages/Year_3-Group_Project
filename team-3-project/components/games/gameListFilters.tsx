@@ -10,7 +10,7 @@ import {toSentenceCase} from "@/components/games/filterBox";
 import {useRouter} from "next/navigation";
 import styles from "@/styles/games.module.css";
 
-export type GameFilter = { disability: string; genre: string; }
+export type GameFilter = { search: string; disability: string; genre: string; }
 
 /**
  * Utility type to get the filter's controller from a Fuse.js search
@@ -30,15 +30,17 @@ interface Option { value: string; label: string; }
 let options: Array<Option> = [{value: "", label: "Any Genre"}];
 genres.map((genre: string) => options.push({value: genre, label: toSentenceCase(genre)}));
 
-export interface GameListFiltersProps { disabilityFilter: string; genreFilter: string; addVoiceCommands: any, isAdmin: string }
-const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genreFilter, addVoiceCommands, isAdmin })  => {
+export interface GameListFiltersProps { searchFilter: string; disabilityFilter: string; genreFilter: string; addVoiceCommands: any; isAdmin: string }
+const GameListFilters: React.FC<GameListFiltersProps> = ({searchFilter, disabilityFilter, genreFilter, addVoiceCommands, isAdmin })  => {
     const router = useRouter();
+    const searchInputId = useId();
     const genreSelectId = useId();
 
     const [genreOpen, setGenreOpen] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [ariaFocusMessage, setAriaFocusMessage] = useState("");
 
+    const [searchQuery, setSearchQuery] = useState(searchFilter);
     const [cognitiveChecked, setCognitiveChecked] = useState(isFiltered("cognitive", disabilityFilter));
     const [hearingChecked, setHearingChecked] = useState(isFiltered("hearing", disabilityFilter));
     const [motorChecked, setMotorChecked] = useState(isFiltered("motor", disabilityFilter));
@@ -47,6 +49,7 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
     const [genre, setGenre] = useState(genreFilter);
     const [selectedOption, setSelectedOption] = useState<Option>({value: genreFilter, label: genreFilter!="" ? toSentenceCase(genreFilter) : "Any Genre"})
 
+    const [debouncedSearch] = useDebounce(searchQuery, 1000);
     const [debouncedCognitive] = useDebounce(cognitiveChecked, 1000);
     const [debouncedHearing] = useDebounce(hearingChecked, 1000);
     const [debouncedMotor] = useDebounce(motorChecked, 1000);
@@ -59,6 +62,14 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
     );
 
     const commands = [
+        {
+            command: ["Search *", "Search for *", "Search by *"],
+            callback: (gameTitle: string) => { console.log(gameTitle); setSearchQuery(gameTitle);}
+        },
+        {
+            command: ["Clear search", "Remove search"],
+            callback: () => setSearchQuery("")
+        },
         {
             command: ["Filter (by) *", "Select (filter) * (filter)", "Add * filter", "Add filter *", "Check (filter) * (filter)"],
             callback: (filterName: string) => applyFilter(filterName, true)
@@ -96,7 +107,12 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
 
         const newDisabilityString = newDisabilities.join("+");
 
-        if (disabilityFilter != newDisabilityString || genreFilter != selectedOption.value) {
+        if (searchFilter != debouncedSearch || disabilityFilter != newDisabilityString || genreFilter != selectedOption.value) {
+            if (debouncedSearch!="") {
+                if (!query.includes("?")) { query = query.concat("?"); }
+                else { query = query.concat("&"); }
+                query = query.concat(`query=${debouncedSearch}`);
+            }
             if (newDisabilityString!="") {
                 if (!query.includes("?")) { query = query.concat("?"); }
                 else { query = query.concat("&"); }
@@ -113,7 +129,7 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
         if (paramsChanged) {
             router.replace(`${isAdmin}/games${query}`);
         }
-    }, [disabilityFilter, debouncedCognitive, debouncedHearing, debouncedMotor, debouncedSpeech, debouncedVision, genreFilter, selectedOption, router]);
+    }, [searchFilter, debouncedSearch, disabilityFilter, debouncedCognitive, debouncedHearing, debouncedMotor, debouncedSpeech, debouncedVision, genreFilter, selectedOption, router]);
 
     const onMenuOpen = () => setIsMenuOpen(true);
     const onMenuClose = () => setIsMenuOpen(false);
@@ -151,6 +167,9 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({disabilityFilter, genr
 
     return (
         <div>
+            <label className={styles["filters-title"]} id="search-input-label" htmlFor={searchInputId}>Search Games</label>
+            <input className={styles["search-input"]} value={searchQuery} type="text" id={searchInputId} aria-labelledby="search-input-label"
+                   onChange={(e) => setSearchQuery(e.target.value)}  placeholder="Game title..."/>
             <fieldset>
                 <legend className={styles["filters-title"]}>Disability Category</legend>
                 <Checkbox value="cognitive" checked={cognitiveChecked} setChecked={setCognitiveChecked}/>

@@ -30,12 +30,13 @@ import ResultsList from "@/components/games/resultsList";
 export default async function Page({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }>}) {
     const x = await searchParams;
     const filters: GameFilter = {
+        search: x.query || "",
         disability: x.disability || "",
         genre: x.genre || "",
     };
-    const results = await getGameOverviews(filters.disability, filters.genre);
+    const results = await getGameOverviews(filters.search, filters.disability, filters.genre);
 
     return (
-        <GamePageContent results={results} disabilityFilter={filters.disability} genreFilter={filters.genre} isAdmin={""}/>
+        <GamePageContent results={results} searchFilter={filters.search} disabilityFilter={filters.disability} genreFilter={filters.genre} isAdmin={""}/>
     );
 }
