@@ -18,9 +18,10 @@ export default async function Page({ searchParams, }: {
         search: x.query || "",
         disability: x.disability || "",
         genre: x.genre || "",
-        platform: x.platform || ""
+        platform: x.platform || "",
+        sort: x.sort || ""
     };
-    const results = await getGameOverviews(filters.search, filters.disability, filters.genre, filters.platform);
+    const results = await getGameOverviews(filters.search, filters.disability, filters.genre, filters.platform, filters.sort);
     console.log(await searchParams);
     return (
         <main>
@@ -30,6 +31,7 @@ export default async function Page({ searchParams, }: {
                 disabilityFilter={filters.disability}
                 genreFilter={filters.genre}
                 platformFilter={filters.platform}
+                sort={filters.sort}
                 isAdmin={"/admin"}/>
         </main>
     );

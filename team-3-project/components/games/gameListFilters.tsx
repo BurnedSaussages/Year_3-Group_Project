@@ -10,7 +10,7 @@ import {toSentenceCase} from "@/components/games/filterBox";
 import {useRouter} from "next/navigation";
 import styles from "@/styles/games.module.css";
 
-export type GameFilter = { search: string; disability: string; genre: string; platform: string; }
+export type GameFilter = { search: string; disability: string; genre: string; platform: string; sort: string }
 
 /**
  * Utility type to get the filter's controller from a Fuse.js search
@@ -30,12 +30,11 @@ interface Option { value: string; label: string; }
 let options: Array<Option> = [{value: "", label: "Any Genre"}];
 genres.map((genre: string) => options.push({value: genre, label: toSentenceCase(genre)}));
 
-export interface GameListFiltersProps { searchFilter: string; disabilityFilter: string; genreFilter: string; platformFilter: string; addVoiceCommands: any; isAdmin: string }
-const GameListFilters: React.FC<GameListFiltersProps> = ({searchFilter, disabilityFilter, genreFilter, platformFilter, addVoiceCommands, isAdmin })  => {
+export interface GameListFiltersProps { searchFilter: string; disabilityFilter: string; genreFilter: string; platformFilter: string; sort: string; addVoiceCommands: any; isAdmin: string }
+const GameListFilters: React.FC<GameListFiltersProps> = ({searchFilter, disabilityFilter, genreFilter, platformFilter, sort, addVoiceCommands, isAdmin })  => {
     const router = useRouter();
-    const searchInputId = useId();
-    const searchLabelId = useId();
     const genreSelectId = useId();
+    const genreLabelId = useId();
 
     const [genreOpen, setGenreOpen] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -150,6 +149,10 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({searchFilter, disabili
             paramsChanged = true;
         }
 
+        if (!query.includes("?")) { query = query.concat("?"); }
+        else { query = query.concat("&"); }
+        query = query.concat(`sort=${sort}`);
+
         if (paramsChanged) {
             router.replace(`${isAdmin}/games${query}`);
         }
@@ -204,8 +207,8 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({searchFilter, disabili
 
     return (
         <div>
-            <label className={styles["filters-title"]} id={searchLabelId} htmlFor={searchInputId}>Search Games</label>
-            <input className={styles["search-input"]} value={searchQuery} type="text" id={searchInputId} aria-labelledby={searchLabelId}
+            <label className={styles["filters-title"]} id="search-label" htmlFor="search-input">Search Games</label>
+            <input className={styles["search-input"]} value={searchQuery} type="text" id="search-input" aria-labelledby="search-label"
                    onChange={(e) => setSearchQuery(e.target.value)}  placeholder="Game title..."/>
             <fieldset>
                 <legend className={styles["filters-title"]}>Disability Category</legend>
@@ -215,13 +218,13 @@ const GameListFilters: React.FC<GameListFiltersProps> = ({searchFilter, disabili
                 <Checkbox value="speech" checked={speechChecked} setChecked={setSpeechChecked}/>
                 <Checkbox value="vision" checked={visionChecked} setChecked={setVisionChecked}/>
             </fieldset>
-            <label id="genres-label" htmlFor={genreSelectId} className={styles["filters-title"]}>Genre Category</label>
+            <label id={genreLabelId} htmlFor={genreSelectId} className={styles["filters-title"]}>Genre Category</label>
             {/* instanceId from this: (because it kept giving a Hydration Error) */}
             {/* https://stackoverflow.com/questions/61290173/react-select-how-do-i-resolve-warning-prop-id-did-not-match */}
             <Select
                 inputId={genreSelectId}
                 instanceId={`${genreSelectId}-instance`}
-                aria-labelledby="genres-label"
+                aria-labelledby={genreLabelId}
                 // ariaLiveMessages={{onFocus,}}
                 value={selectedOption}
                 onChange={(option) => setSelectedOption({value: option!.value, label: option!.label})}

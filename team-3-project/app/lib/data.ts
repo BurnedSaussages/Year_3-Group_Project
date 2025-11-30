@@ -25,12 +25,20 @@ const genres = [
     "action", "adventure", "arcade", "board", "card", "casino", "casual", "educational", "music", "puzzle", "racing",
     "role playing", "simulation", "sports", "strategy", "trivia", "word"
 ];
+type SortType = {name: string, value: string}
+const sorts: SortType[] = [
+    {name: "rating", value: "average_rating DESC"},
+    {name: "reviews", value: "review_count DESC"},
+    {name: "recent", value: "date_added DESC"},
+    {name: "a-z", value: "title ASC"},
+    {name: "z-a", value: "title DESC"}
+];
 
-export async function getGameOverviews(search?: string, disability?: string, genre?: string, platform?: string) {
+export async function getGameOverviews(search?: string, disability?: string, genre?: string, platform?: string, sort?: string) {
     let conn;
     try {
         conn = await pool.getConnection();
-        const statement = constructFilterQuery(search, disability, genre, platform);
+        const statement = constructFilterQuery(search, disability, genre, platform, sort);
         console.log(statement);
         let parameters = [];
         if (search!=null && search!="") { parameters.push(`%${search}%`); }
@@ -404,7 +412,7 @@ export default pool;
 //     pool.end();
 // });
 
-function constructFilterQuery(searchFilter?: string, disabilityFilter?: string, genreFilter?: string, platformFilter?: string): string {
+function constructFilterQuery(searchFilter?: string, disabilityFilter?: string, genreFilter?: string, platformFilter?: string, sortFilter?: string): string {
     let query = "SELECT * FROM game_overviews";
     if (searchFilter!=null && searchFilter!="") {
         if (!query.includes("WHERE")) { query = query.concat(" WHERE"); }
@@ -413,7 +421,7 @@ function constructFilterQuery(searchFilter?: string, disabilityFilter?: string, 
     }
     if (disabilityFilter!=null) {
         for (let disability of disabilities) {
-            if (disabilityFilter.includes(disability.toLowerCase())) {
+            if (disabilityFilter.toLowerCase().includes(disability.toLowerCase())) {
                 if (!query.includes("WHERE")) { query = query.concat(" WHERE"); }
                 else { query = query.concat(" AND"); }
                 query = query.concat(` ${disability}_accessible = TRUE`);
@@ -441,6 +449,15 @@ function constructFilterQuery(searchFilter?: string, disabilityFilter?: string, 
             query = query.concat(" google_available = TRUE");
         }
     }
-    query = query.concat(" ORDER BY average_rating DESC;");
+    if (sortFilter!=null) {
+        for (let sortType of sorts) {
+            if (sortFilter.toLowerCase()==sortType.name) {
+                query = query.concat(` ORDER BY ${sortType.value}`);
+            }
+        }
+    } else {
+        query = query.concat(" ORDER BY average_rating DESC");
+    }
+    query = query.concat(";");
     return query;
 }
