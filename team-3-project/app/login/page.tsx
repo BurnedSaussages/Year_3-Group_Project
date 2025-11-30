@@ -57,6 +57,7 @@ export default function Page() {
         // On page load, check if session exists via /api/auth/me
         fetch("/api/auth/me", { credentials: "include" })
             .then((r) => {
+                console.log("redir? " + r.statusText);
                 if (r.ok) {
                     // User is authenticated → redirect immediately
                     router.replace(decodeURIComponent(redirectTo));

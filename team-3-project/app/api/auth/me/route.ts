@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
             // Step 4: Fetch latest user data from database
             // Always re-fetch from DB — never fully trust JWT data (except ID)
             // This ensures up-to-date info (e.g., if username/email/role was changed)
-            const [rows]: any = await conn.query(
+            const [user]: any = await conn.query(
                 `SELECT user_id, username, email, role 
                  FROM users 
                  WHERE user_id = ? 
@@ -50,14 +50,12 @@ export async function GET(request: NextRequest) {
             );
 
             // User no longer exists (e.g., account deleted after token issued)
-            if (!rows || rows.length === 0) {
+            if (user === undefined) {
                 return NextResponse.json(
                     { error: 'User not found' },
                     { status: 401 }
                 );
             }
-
-            const user = rows[0];
 
             // Step 5: Return safe user object (never include password or sensitive fields)
             return NextResponse.json({

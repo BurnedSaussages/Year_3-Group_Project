@@ -21,7 +21,8 @@
     "react-dom": "19.2.0",
     "react-email": "^5.0.5",
     "react-speech-recognition": "^4.0.1",
-    "resend": "^6.5.2"
+    "resend": "^6.5.2",
+    "swr": "^2.3.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

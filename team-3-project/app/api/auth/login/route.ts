@@ -4,7 +4,9 @@
 
 import { NextRequest, NextResponse } from 'next/server';     // Next.js server request/response utilities
 import pool from '@/app/lib/db';                             // MySQL connection pool (mysql2/promise)
-import { verifyPassword, generateToken } from '@/app/lib/auth'; // Helper functions for password verification & JWT creation
+import { verifyPassword, generateToken } from '@/app/lib/auth';
+import {json} from "node:stream/consumers";
+import {log} from "node:util"; // Helper functions for password verification & JWT creation
 
 /**
  * POST /api/auth/login
@@ -14,7 +16,7 @@ import { verifyPassword, generateToken } from '@/app/lib/auth'; // Helper functi
 export async function POST(request: NextRequest) {
     try {
         // Parse request body
-        const { email, password } = await request.json();
+        const { email, password } =  await request.json();
 
         // Basic input validation — ensure both fields are provided
         if (!email || !password) {
@@ -30,21 +32,19 @@ export async function POST(request: NextRequest) {
         try {
             // Query user by email — fetch necessary fields including hashed password
             // Using parameterized query to prevent SQL injection
-            const [rows]: any = await conn.query(
+            const [user]: any = await conn.query(
                 'SELECT user_id, username, email, password, role FROM users WHERE email = ? LIMIT 1',
                 [email]
             );
 
             // Safely check if user exists (avoid timing attacks by not early-returning too distinctly)
-            if (!rows || rows.length === 0) {
+            if (user === undefined) {
                 // Always return generic message — prevents username/email enumeration
                 return NextResponse.json(
                     { error: 'Invalid credentials' },
                     { status: 401 } // Unauthorized
                 );
             }
-
-            const user = rows[0];
 
             // Verify the provided password against the stored hash (e.g., bcrypt, argon2)
             const isValid = await verifyPassword(password, user.password);
@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
 
     } catch (error) {
         // Log full error server-side for debugging (never expose to client)
-        console.error('Login error:', error);
+        console.error('Login error 2:', error);
 
         // Return generic error — don't leak internal details
         return NextResponse.json(
