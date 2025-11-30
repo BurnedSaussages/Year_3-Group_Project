@@ -91,6 +91,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           if (cssVar === "--button") {
             document.documentElement.style.setProperty("--button-text", getContrastingTextColor(color));
           }
+          const logoLeft = getComputedStyle(document.documentElement).getPropertyValue("--logo-left").trim();
+          const logoRight = getComputedStyle(document.documentElement).getPropertyValue("--logo-right").trim();
+          if (logoLeft && logoRight) {
+            const avgBrightness = (getBrightness(logoLeft) + getBrightness(logoRight)) / 2;
+            document.documentElement.style.setProperty("--title", avgBrightness < 90 ? "#ffffff" : "#000000");
+          }
         });
       });
   

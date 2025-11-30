@@ -118,6 +118,7 @@ export default function Header({ role = "admin" }: Props) {
         >
           <div className={styles["logo-icon"]}>
             <div className={styles["gamepad-icon-wrapper"]} aria-hidden="true">
+              {/* <GamepadIcon color="var(--title)"/> */}
               <GamepadIcon />
             </div>
           </div>

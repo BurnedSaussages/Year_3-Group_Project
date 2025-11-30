@@ -60,6 +60,5 @@ export const colors: Record<string, string[]> = {
     saddlebrown: ["#4B2E2E", "#603C3C", "#8B4513", "#C78C5D", "#FFEDD5"],
     chocolate:   ["#3D1F00", "#532900", "#D2691E", "#E6A173", "#FFEDD5"],
   
-    white:       ["#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFEDD5"],
   };
   

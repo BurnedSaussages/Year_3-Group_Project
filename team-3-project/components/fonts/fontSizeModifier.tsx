@@ -28,6 +28,11 @@ const ColorPicker = ({ open, onClose, onSelect, page = "Normal", activeGroup }: 
   const handleNext = () => setCurrentPage(pages[(pages.indexOf(currentPage) + 1) % pages.length]);
   const showArrows = activeGroup === "Logo left" || activeGroup === "Logo right" || activeGroup === "Button";
 
+  // Create the palette conditionally
+  const colorEntries = showArrows
+    ? { ...colors, White: ["#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF"], Black: ["#000000", "#000000", "#000000", "#000000"] }
+    : colors;
+
   return (
     <div className={styles.pickerOverlay} onClick={onClose}>
       <div className={styles.pickerContainer} onClick={e => e.stopPropagation()}>
@@ -37,7 +42,7 @@ const ColorPicker = ({ open, onClose, onSelect, page = "Normal", activeGroup }: 
           {showArrows && <button onClick={handleNext}>&gt;</button>}
         </div>
         <div className={styles.swatchGrid}>
-          {Object.entries(colors).map(([name, paletteColors]) => {
+          {Object.entries(colorEntries).map(([name, paletteColors]) => {
             const index = getIndexForPage(currentPage);
             return (
               <button
@@ -100,6 +105,7 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
   const [fontSize, setFontSize] = useState(100);
   const [currentPage, setCurrentPage] = useState<Page>("Normal");
   const [fontFamily, setFontFamily] = useState<string>(FONT_LIST[0]);
+  const [isBold, setIsBold] = useState(false);
 
   const applyFontSizes = (scalePercent: number) => {
     Object.entries(ORIGINAL_FONT_SIZES).forEach(([cssVar, base]) => {
@@ -133,6 +139,13 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
     updateGlobalStyles();
   };
 
+  const handleBoldChange = (checked: boolean) => {
+    setIsBold(checked);
+    document.documentElement.style.setProperty("--font-weight", checked ? "700" : "400");
+    localStorage.setItem("isBold", checked ? "1" : "0");
+    updateGlobalStyles();
+  };
+  
   const getColorIndex = (cssVar: string, page: Page) => {
     if (cssVar.includes("-text")) return 0;
     if (cssVar.includes("-dark")) return 1;
@@ -208,6 +221,23 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
         const textColor = getContrastingTextColor(color);
         document.documentElement.style.setProperty("--button-text", textColor);
       }
+      if (activeGroup === "Logo left" || activeGroup === "Logo right") {
+        const left = getComputedStyle(document.documentElement)
+          .getPropertyValue("--logo-left")
+          .trim();
+    
+        const right = getComputedStyle(document.documentElement)
+          .getPropertyValue("--logo-right")
+          .trim();
+    
+        if (left && right) {
+          const brightLeft = getBrightness(left);
+          const brightRight = getBrightness(right);
+          const avg = (brightLeft + brightRight) / 2;
+          const titleColor = avg < 90 ? "#ffffff" : "#000000";
+          document.documentElement.style.setProperty("--title", titleColor);
+        }
+      }    
     });
     const savedColors: Record<string, SavedColor> = JSON.parse(localStorage.getItem("colors") || "{}");
     savedColors[activeGroup] = { palette, page };
@@ -237,6 +267,12 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
     document.addEventListener("keydown", handleEsc);
     return () => document.removeEventListener("keydown", handleEsc);
   }, [onClose]);
+
+  useEffect(() => {
+    const savedBold = localStorage.getItem("isBold") === "1";
+    setIsBold(savedBold);
+    document.documentElement.style.setProperty("--font-weight", savedBold ? "700" : "400");
+  }, []);
 
   return (
     <div className={styles.overlay} onClick={onClose}>
@@ -270,6 +306,16 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
               </option>
             ))}
           </select>
+
+          {/* Bold toggle checkbox */}
+          <label className={styles.boldCheckbox}>
+            <input
+              type="checkbox"
+              checked={isBold}
+              onChange={e => handleBoldChange(e.target.checked)}
+            />
+            Bold
+          </label>
         </div>
 
         <div className={styles.colorGroups}>

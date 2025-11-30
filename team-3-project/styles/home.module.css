@@ -39,7 +39,7 @@
   .hero-title {
     font-size: var(--font-size-hero-title);
     line-height: 48px;
-    color: var(--hero-text);
+    color: var(--title);
     
     text-align: center;
     margin-bottom: 16px;
@@ -48,7 +48,7 @@
   .hero-subtitle {
     font-size: var(--font-size-hero-text);
     line-height: 28px;
-    color: var(--hero-text);
+    color: var(--title);
     
     text-align: center;
     margin-bottom: 48px;
