@@ -1,5 +1,3 @@
-// https://nextjs.org/docs/app/getting-started/updating-data
-
 'use server'
 
 import { getConnection } from './data'
@@ -9,7 +7,10 @@ import { revalidatePath } from 'next/cache'
  * Server Action: Add Game to Database
  *
  * Processes form data from the game upload form and inserts new game information
- * into the database. Handles all game details including accessibility features.
+ * into the database. Handles all game details including accessibility features
+ * and category associations.
+ *
+ * // https://nextjs.org/docs/app/getting-started/updating-data
  *
  * @param {FormData} formData - Form data containing all game information
  * @returns {Promise<{success: boolean}>} Success status object
@@ -38,6 +39,10 @@ export async function addGame(formData: FormData) {
     const motor_accessible = formData.get('has_motor_support') === 'on'
     const cognitive_accessible = formData.get('has_cognitive_support') === 'on'
 
+    // Extract selected categories and tags
+    const selectedCategories = formData.getAll('categories').map(id => parseInt(id as string))
+    const selectedTags = formData.getAll('tags').map(id => parseInt(id as string))
+
     // Database connection variable
     let conn;
 
@@ -46,8 +51,7 @@ export async function addGame(formData: FormData) {
         conn = await getConnection()
 
         // Insert new game record into database
-        // Uses parameterized query to prevent SQL injection
-        await conn.query(
+        const result = await conn.query<{insertId: number}>(
             `INSERT INTO games
              (title, developer, description, date_released, apple_link, google_link, thumbnail,
               cognitive_accessible, hearing_accessible, motor_accessible, speech_accessible, vision_accessible)
@@ -59,7 +63,7 @@ export async function addGame(formData: FormData) {
                 dateReleased,
                 appleLink || null,
                 googleLink || null,
-                thumbnail || null,
+                thumbnail,
                 cognitive_accessible,
                 hearing_accessible,
                 motor_accessible,
@@ -67,6 +71,29 @@ export async function addGame(formData: FormData) {
                 vision_accessible
             ]
         )
+
+        // Get the newly inserted game's ID
+        const gameId = result.insertId
+
+        // Insert assigned categories into game_categories table
+        if (selectedCategories.length > 0) {
+            for (const categoryId of selectedCategories) {
+                await conn.query(
+                    `INSERT INTO game_categories (game_id, category_id) VALUES (?, ?)`,
+                    [gameId, categoryId]
+                )
+            }
+        }
+
+        // Insert assigned tags into game_tags table
+        if (selectedTags.length > 0) {
+            for (const tagId of selectedTags) {
+                await conn.query(
+                    `INSERT INTO game_tags (game_id, tag_id) VALUES (?, ?)`,
+                    [gameId, tagId]
+                )
+            }
+        }
 
         // Revalidate the admin games list page to show newly added game
         // This clears Next.js cache for the path

@@ -1,9 +1,9 @@
 'use client'
 
 import { useFormStatus } from 'react-dom'
-import React, {JSX, useState} from 'react'
+import React, {forwardRef, JSX, useImperativeHandle, useRef, useState} from 'react'
 import { useVoiceCommands } from './useVoiceCommands'
-import styles from '../../styles/game-add.module.css'
+import styles from '../../styles/admin-game-form.module.css'
 
 /**
  * Submit Button Component
@@ -34,6 +34,17 @@ function SubmitButton(): JSX.Element {
 interface GameFormProps {
     /** Callback function to handle form submission */
     onSubmit: (formData: FormData) => Promise<void>
+    /** Available categories from the database */
+    categories: Array<{ category_id: number, name: string }>
+    /** Available tags from the database */
+    tags: Array<{ tag_id: number, name: string }>
+}
+
+/**
+ * Handle interface for GameForm ref
+ */
+export interface GameFormHandle {
+    resetForm: () => void
 }
 
 /**
@@ -46,13 +57,31 @@ interface GameFormProps {
  * @param {GameFormProps} props - Component props
  * @returns {JSX.Element} The complete game entry form with voice control
  */
-export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
+const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
+    { onSubmit, categories, tags },
+    ref
+) {
     // State for tracking uploaded thumbnail filename
     const [uploadedFilename, setUploadedFilename] = useState('')
     // State for displaying upload error messages
     const [uploadError, setUploadError] = useState('')
     // State to track if a file has been selected
     const [fileSelected, setFileSelected] = useState(false)
+
+    const formRef = useRef<HTMLFormElement>(null)
+
+    // Expose reset function to parent
+    // https://react.dev/reference/react/useImperativeHandle
+    useImperativeHandle(ref, () => ({
+        resetForm: () => {
+            if (formRef.current) {
+                formRef.current.reset()
+                setUploadedFilename('')
+                setFileSelected(false)
+                setUploadError('')
+            }
+        }
+    }))
 
     // Initialize voice commands (runs silently in background)
     useVoiceCommands()
@@ -78,27 +107,13 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
         setFileSelected(true)
         setUploadError('')
 
-        // Get the game title from the form to use for filename
-        const form = event.target.form
-        const titleInput = form?.querySelector('input[name="title"]') as HTMLInputElement
-        const title = titleInput?.value
-
-        // Validate that title exists before uploading
-        if (!title) {
-            setUploadError('Please enter a game title first')
-            setFileSelected(false)
-            event.target.value = '' // Reset input to allow retry
-            return
-        }
-
         // Prepare file upload data
         const formData = new FormData()
         formData.append('file', file)
-        formData.append('title', title)
 
         try {
             // Send file to upload API endpoint
-            const response = await fetch('/api/games/upload', {
+            const response = await fetch('/api/admin/games/add', {
                 method: 'POST',
                 body: formData,
             })
@@ -124,11 +139,39 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
     /**
      * Handles form submission
      *
-     * Adds uploaded thumbnail filename to form data before submitting.
+     * Custom submit handler with category validation, live error clearing, thumbnail injection, and server-action call
      *
-     * @param {FormData} formData - The complete form data
+     * https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/forms_and_events/
+     * https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement
+     *
+     * @param {React.FormEvent<HTMLFormElement>} event - Form submission event
      */
-    async function handleSubmit(formData: FormData) {
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault() // Prevent default form submission
+
+        const formData = new FormData(event.currentTarget)
+
+        // Validate at least one category is selected
+        const selectedCategories = formData.getAll('categories')
+        if (selectedCategories.length === 0) {
+            // Find the first checkbox and set custom validity
+            const firstCheckbox = document.querySelector('input[name="categories"]') as HTMLInputElement
+            if (firstCheckbox) {
+                firstCheckbox.setCustomValidity('Please select at least one category')
+                firstCheckbox.reportValidity()
+
+                // Clear the custom validity on the FIRST checkbox when ANY checkbox changes
+                const allCheckboxes = document.querySelectorAll('input[name="categories"]')
+                allCheckboxes.forEach(checkbox => {
+                    checkbox.addEventListener('change', () => {
+                        // Always clear the error from the first checkbox
+                        firstCheckbox.setCustomValidity('')
+                    }, {once: true})
+                })
+            }
+            return
+        }
+
         // Add uploaded filename to form data
         if (uploadedFilename) {
             formData.set('thumbnail', uploadedFilename)
@@ -137,11 +180,9 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
     }
 
     return (
-        <form action={handleSubmit} className={styles.form} aria-label="Add new game form">
+        <form ref={formRef} onSubmit={handleSubmit} className={styles.form} aria-label="Add new game form">
 
-            {/* BASIC INFORMATION */}
-
-            {/* Game Title Input - Required */}
+            {/* Game Title - Required */}
             <div className={styles.inputGroup}>
                 <label htmlFor="title" className={styles.label}>
                     Title <span className={styles.required} aria-label="required">*</span>
@@ -157,7 +198,7 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
                 />
             </div>
 
-            {/* Developer Input - Required */}
+            {/* Developer - Required */}
             <div className={styles.inputGroup}>
                 <label htmlFor="developer" className={styles.label}>
                     Developer <span className={styles.required} aria-label="required">*</span>
@@ -204,8 +245,6 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
                 />
             </div>
 
-            {/* STORE LINKS - Optional */}
-
             {/* Apple App Store Link - Optional */}
             <div className={styles.inputGroup}>
                 <label htmlFor="apple_link" className={styles.label}>
@@ -242,7 +281,7 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
                 </p>
             </div>
 
-            {/* THUMBNAIL UPLOAD - Required */}
+            {/* Thumbnail - Required */}
             <div className={styles.inputGroup}>
                 <label htmlFor="thumbnail" className={styles.label}>
                     Thumbnail <span className={styles.required} aria-label="required">*</span>
@@ -287,12 +326,10 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
                 )}
 
                 {/* Hidden input to store filename for form submission */}
-                <input type="hidden" name="thumbnail" value={uploadedFilename} />
+                <input type="hidden" name="thumbnail" value={uploadedFilename}/>
             </div>
 
-            {/* ACCESSIBILITY FEATURES */}
-
-            {/* Checkbox group for accessibility support */}
+            {/* Accessibility */}
             <fieldset className={styles.inputGroup}>
                 <legend className={styles.label}>Accessibility Features</legend>
                 <p className={styles.helperText} id="accessibility-description">
@@ -357,12 +394,58 @@ export default function GameForm({ onSubmit }: GameFormProps): JSX.Element {
                 </div>
             </fieldset>
 
-            {/* FORM SUBMISSION */}
+            {/* Categories - Required (minimum 1) */}
+            <fieldset className={styles.inputGroup}>
+                <legend className={styles.label}>
+                    Categories <span className={styles.required} aria-label="required">*</span>
+                </legend>
+                <p className={styles.helperText} id="categories-description">
+                    Select all categories that apply to this game
+                </p>
+                <div className={styles.checkboxGroup} role="group" aria-describedby="categories-description">
+                    {categories.map((category) => (
+                        <label key={category.category_id} className={styles.checkboxLabel}>
+                            <input
+                                type="checkbox"
+                                name="categories"
+                                value={category.category_id}
+                                className={styles.checkbox}
+                                aria-label={`Category: ${category.name}`}
+                            />
+                            <span>{category.name}</span>
+                        </label>
+                    ))}
+                </div>
+            </fieldset>
+
+            {/* Tags */}
+            <fieldset className={styles.inputGroup}>
+                <legend className={styles.label}>Tags</legend>
+                <p className={styles.helperText} id="tags-description">
+                    Select all tags that apply to this game (optional)
+                </p>
+                <div className={styles.checkboxGroup} role="group" aria-describedby="tags-description">
+                    {tags.map((tag) => (
+                        <label key={tag.tag_id} className={styles.checkboxLabel}>
+                            <input
+                                type="checkbox"
+                                name="tags"
+                                value={tag.tag_id}
+                                className={styles.checkbox}
+                                aria-label={`Tag: ${tag.name}`}
+                            />
+                            <span>{tag.name}</span>
+                        </label>
+                    ))}
+                </div>
+            </fieldset>
 
             {/* Submit button with loading state */}
             <div className={styles.buttonWrapper}>
-                <SubmitButton />
+                <SubmitButton/>
             </div>
         </form>
     )
-}
+})
+
+export default GameForm

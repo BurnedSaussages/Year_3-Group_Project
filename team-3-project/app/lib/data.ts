@@ -30,10 +30,11 @@ export async function getGameOverviews(disability?: string) {
         console.log(statement);
         const rows = await conn.query<Array<GameOverview>>(statement);
         // console.log(rows);
-        conn.end();
         return rows;
     } catch (err) {
         throw err;
+    } finally {
+        if (conn) conn.release();
     }
 }
 
@@ -55,11 +56,12 @@ export async function getUsers() {
     let conn;
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<Array<User>>("SELECT UNIQUE * FROM users");
-        conn.end();
+        const rows = await conn.query<Array<User>>("SELECT * FROM users");
         return rows;
     } catch (err) {
         throw err;
+    } finally {
+        if (conn) conn.release();
     }
 }
 
@@ -85,11 +87,11 @@ export async function getFavourites(userId: number): Promise<number[]> {
             "SELECT game_id FROM favourites WHERE user_id = ?",
             [userId]
         );
-        conn.end();
         return rows.map((row) => row.game_id);
     } catch (err) {
-        if (conn) conn.end();
         throw err;
+    } finally {
+        if (conn) conn.release();
     }
 }
 
@@ -97,12 +99,12 @@ export async function getCategories() {
     let conn;
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<Array<Categories>>("SELECT UNIQUE * FROM categories");
-        conn.end();
+        const rows = await conn.query<Array<Categories>>("SELECT * FROM categories");
         return rows;
     } catch (err) {
-        if (conn) conn.end();
         throw err;
+    } finally {
+        if (conn) conn.release();
     }
 }
 
@@ -110,12 +112,12 @@ export async function getTags() {
     let conn;
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<Array<Tag>>("SELECT UNIQUE * FROM tags");
-        conn.end();
+        const rows = await conn.query<Array<Tag>>("SELECT * FROM tags");
         return rows;
     } catch (err) {
-        if (conn) conn.end();
         throw err;
+    } finally {
+        if (conn) conn.release();
     }
 }
 
@@ -123,12 +125,12 @@ export async function getGameReports() {
     let conn;
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<Array<GameReports>>("SELECT UNIQUE * FROM reported_games");
-        conn.end();
+        const rows = await conn.query<Array<GameReports>>("SELECT * FROM reported_games");
         return rows;
     } catch (err) {
-        if (conn) conn.end();
         throw err;
+    } finally {
+        if (conn) conn.release();
     }
 }
 
@@ -136,12 +138,12 @@ export async function getReviewReports() {
     let conn;
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<Array<ReviewReports>>("SELECT UNIQUE * FROM reported_reviews");
-        conn.end();
+        const rows = await conn.query<Array<ReviewReports>>("SELECT * FROM reported_reviews");
         return rows;
     } catch (err) {
-        if (conn) conn.end();
         throw err;
+    } finally {
+        if (conn) conn.release();
     }
 }
 
@@ -149,12 +151,12 @@ export async function getReplyReports() {
     let conn;
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<Array<ReplyReports>>("SELECT UNIQUE * FROM reported_reply");
-        conn.end();
+        const rows = await conn.query<Array<ReplyReports>>("SELECT * FROM reported_reply");
         return rows;
     } catch (err) {
-        if (conn) conn.end();
         throw err;
+    } finally {
+        if (conn) conn.release();
     }
 }
 
@@ -234,12 +236,12 @@ export async function getReviews(): Promise<Review[]> {
     let conn;
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<Array<Review>>("SELECT UNIQUE * FROM reviews");
-        conn.end();
+        const rows = await conn.query<Array<Review>>("SELECT * FROM reviews");
         return rows;
     } catch (err) {
-        if (conn) conn.end();
         throw err;
+    } finally {
+        if (conn) conn.release();
     }
 }
 
@@ -247,12 +249,12 @@ export async function getReviewById(reviewId: number): Promise<Review | null> {
     let conn;
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<Array<Review>>("SELECT UNIQUE * FROM reviews WHERE review_id = ?", [reviewId]);
-        conn.end();
+        const rows = await conn.query<Array<Review>>("SELECT * FROM reviews WHERE review_id = ?", [reviewId]);
         return rows[0] || null;
     } catch (err) {
-        if (conn) conn.end();
         throw err;
+    } finally {
+        if (conn) conn.release();
     }
 }
 
@@ -260,12 +262,12 @@ export async function getReviewReplies(): Promise<ReviewReply[]> {
     let conn;
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<Array<ReviewReply>>("SELECT UNIQUE * FROM review_replies");
-        conn.end();
+        const rows = await conn.query<Array<ReviewReply>>("SELECT * FROM review_replies");
         return rows;
     } catch (err) {
-        if (conn) conn.end();
         throw err;
+    } finally {
+        if (conn) conn.release();
     }
 }
 
@@ -273,12 +275,12 @@ export async function getRepliesByReviewId(reviewId: number): Promise<ReviewRepl
     let conn;
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<Array<ReviewReply>>("SELECT UNIQUE * FROM review_replies where review_id = ?", [reviewId]);
-        conn.end();
+        const rows = await conn.query<Array<ReviewReply>>("SELECT * FROM review_replies where review_id = ?", [reviewId]);
         return rows;
     } catch (err) {
-        if (conn) conn.end();
         throw err;
+    } finally {
+        if (conn) conn.release();
     }
 }
 
@@ -286,12 +288,12 @@ export async function getRepliesByReplyId(replyId: number): Promise<ReviewReply[
     let conn;
     try {
         conn = await pool.getConnection();
-        const rows = await conn.query<Array<ReviewReply>>("SELECT UNIQUE * FROM review_replies where review_reply_id = ?", [replyId]);
-        conn.end();
+        const rows = await conn.query<Array<ReviewReply>>("SELECT * FROM review_replies where review_reply_id = ?", [replyId]);
         return rows;
     } catch (err) {
-        if (conn) conn.end();
         throw err;
+    } finally {
+        if (conn) conn.release();
     }
 }
 
