@@ -112,7 +112,22 @@
     cursor: pointer;
 }
 
-/* File upload – fully accessible */
+/* Current thumbnail display */
+.currentThumbnail {
+    margin-bottom: 1rem;
+}
+
+/* Thumbnail preview image */
+.thumbnailPreview {
+    max-width: 200px;
+    height: auto;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    border: 2px solid var(--border-color, #e5e7eb);
+    object-fit: cover;
+}
+
+/* File upload  */
 .fileUploadWrapper {
     position: relative;
     display: inline-block;
@@ -191,7 +206,7 @@
     transform: none;
 }
 
-/* Success popup – unchanged but using variables */
+/* Success popup */
 .successPopup {
     position: fixed;
     top: 2rem;

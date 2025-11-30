@@ -4,6 +4,7 @@ import { useFormStatus } from 'react-dom'
 import React, {forwardRef, JSX, useImperativeHandle, useRef, useState} from 'react'
 import { useVoiceCommands } from './useVoiceCommands'
 import styles from '../../styles/admin-game-form.module.css'
+import Image from 'next/image'
 
 /**
  * Submit Button Component
@@ -21,9 +22,9 @@ function SubmitButton(): JSX.Element {
             type="submit"
             disabled={pending}
             className={styles.submitButton}
-            aria-label={pending ? 'Adding game, please wait' : 'Add game to database'}
+            aria-label={pending ? 'Saving game, please wait' : 'Submit'}
         >
-            {pending ? 'Adding Game...' : 'Add Game'}
+            {pending ? 'Saving...' : 'Submit'}
         </button>
     )
 }
@@ -38,6 +39,23 @@ interface GameFormProps {
     categories: Array<{ category_id: number, name: string }>
     /** Available tags from the database */
     tags: Array<{ tag_id: number, name: string }>
+    /** Existing game data for edit mode */
+    gameData?: {
+        title: string
+        developer: string
+        description: string
+        date_released: string
+        apple_link: string
+        google_link: string
+        thumbnail: string
+        selectedCategories: number[]
+        selectedTags: number[]
+        has_vision_support: boolean
+        has_hearing_support: boolean
+        has_speech_support: boolean
+        has_motor_support: boolean
+        has_cognitive_support: boolean
+    }
 }
 
 /**
@@ -58,11 +76,11 @@ export interface GameFormHandle {
  * @returns {JSX.Element} The complete game entry form with voice control
  */
 const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
-    { onSubmit, categories, tags },
+    { onSubmit, categories, tags, gameData },
     ref
 ) {
     // State for tracking uploaded thumbnail filename
-    const [uploadedFilename, setUploadedFilename] = useState('')
+    const [uploadedFilename, setUploadedFilename] = useState(gameData?.thumbnail || '')
     // State for displaying upload error messages
     const [uploadError, setUploadError] = useState('')
     // State to track if a file has been selected
@@ -147,7 +165,9 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
      * @param {React.FormEvent<HTMLFormElement>} event - Form submission event
      */
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-        event.preventDefault() // Prevent default form submission
+        // Prevent default form submission
+        // https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault
+        event.preventDefault()
 
         const formData = new FormData(event.currentTarget)
 
@@ -183,6 +203,7 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
         <form ref={formRef} onSubmit={handleSubmit} className={styles.form} aria-label="Add new game form">
 
             {/* Game Title - Required */}
+            {/* Pre-filled in edit mode */}
             <div className={styles.inputGroup}>
                 <label htmlFor="title" className={styles.label}>
                     Title <span className={styles.required} aria-label="required">*</span>
@@ -195,10 +216,13 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                     aria-required="true"
                     className={styles.input}
                     placeholder="Enter game title"
+                    // https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/defaultValue
+                    defaultValue={gameData?.title}
                 />
             </div>
 
             {/* Developer - Required */}
+            {/* Pre-filled in edit mode */}
             <div className={styles.inputGroup}>
                 <label htmlFor="developer" className={styles.label}>
                     Developer <span className={styles.required} aria-label="required">*</span>
@@ -211,10 +235,12 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                     aria-required="true"
                     className={styles.input}
                     placeholder="Enter developer name"
+                    defaultValue={gameData?.developer}
                 />
             </div>
 
             {/* Game Description - Required */}
+            {/* Pre-filled in edit mode */}
             <div className={styles.inputGroup}>
                 <label htmlFor="description" className={styles.label}>
                     Description <span className={styles.required} aria-label="required">*</span>
@@ -227,10 +253,12 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                     rows={5}
                     className={styles.textarea}
                     placeholder="Enter game description"
+                    defaultValue={gameData?.description}
                 />
             </div>
 
             {/* Release Date - Required */}
+            {/* Pre-filled in edit mode */}
             <div className={styles.inputGroup}>
                 <label htmlFor="date_released" className={styles.label}>
                     Release Date <span className={styles.required} aria-label="required">*</span>
@@ -242,10 +270,12 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                     required
                     aria-required="true"
                     className={styles.input}
+                    defaultValue={gameData?.date_released}
                 />
             </div>
 
             {/* Apple App Store Link - Optional */}
+            {/* Pre-filled in edit mode */}
             <div className={styles.inputGroup}>
                 <label htmlFor="apple_link" className={styles.label}>
                     Apple App Store Link
@@ -257,6 +287,7 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                     className={styles.input}
                     placeholder="https://apps.apple.com/..."
                     aria-describedby="apple-link-description"
+                    defaultValue={gameData?.apple_link || ''}
                 />
                 <p id="apple-link-description" className={styles.helperText}>
                     Optional: Link to the game on Apple App Store
@@ -264,6 +295,7 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
             </div>
 
             {/* Google Play Store Link - Optional */}
+            {/* Pre-filled in edit mode */}
             <div className={styles.inputGroup}>
                 <label htmlFor="google_link" className={styles.label}>
                     Google Play Store Link
@@ -275,19 +307,36 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                     className={styles.input}
                     placeholder="https://play.google.com/store/apps/..."
                     aria-describedby="google-link-description"
+                    defaultValue={gameData?.google_link || ''}
                 />
                 <p id="google-link-description" className={styles.helperText}>
                     Optional: Link to the game on Google Play Store
                 </p>
             </div>
 
-            {/* Thumbnail - Required */}
+            {/* THUMBNAIL UPLOAD */}
             <div className={styles.inputGroup}>
                 <label htmlFor="thumbnail" className={styles.label}>
                     Thumbnail <span className={styles.required} aria-label="required">*</span>
                 </label>
 
-                {/* Custom styled file input wrapper */}
+                {/* Show current or newly uploaded thumbnail */}
+                {(gameData?.thumbnail || uploadedFilename) && (
+                    <div className={styles.currentThumbnail}>
+                        <p className={styles.helperText}>
+                            {gameData?.thumbnail && !uploadedFilename ? 'Current thumbnail:' : 'Uploaded thumbnail:'}
+                        </p>
+                        <Image
+                            src={`/${uploadedFilename || gameData?.thumbnail}`}
+                            alt="Game thumbnail preview"
+                            width={200}
+                            height={200}
+                            className={styles.thumbnailPreview}
+                        />
+                    </div>
+                )}
+
+                {/* Thumbnail wrapper */}
                 <div className={styles.fileUploadWrapper}>
                     {/* Hidden file input - styled via label */}
                     <input
@@ -295,26 +344,28 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                         id="thumbnail"
                         name="thumbnail_file"
                         accept="image/png,image/jpeg,image/jpg,image/webp"
-                        required={!uploadedFilename}
+                        required={!uploadedFilename && !gameData?.thumbnail}
                         onChange={handleFileUpload}
                         className={styles.fileInput}
                         aria-describedby="thumbnail-description"
                     />
                     {/* Visual button label for file input */}
                     <label htmlFor="thumbnail" className={styles.fileUploadButton} tabIndex={-1}>
-                        {fileSelected ? 'Change File' : 'Choose File'}
+                        {gameData?.thumbnail ? 'Change Thumbnail' : (fileSelected ? 'Change File' : 'Choose File')}
                     </label>
                 </div>
 
                 {/* Helper text for file requirements */}
                 <p id="thumbnail-description" className={styles.helperText}>
-                    Upload an image for the game (PNG, JPG, or WebP)
+                    {gameData?.thumbnail
+                        ? 'Upload a new image to replace the current thumbnail (optional)'
+                        : 'Upload an image for the game (PNG, JPG, or WebP)'}
                 </p>
 
                 {/* Success feedback - shown after successful upload */}
-                {uploadedFilename && (
+                {uploadedFilename && fileSelected && (
                     <p className={styles.successText} role="status">
-                        ✓ Image uploaded successfully
+                        ✓ {gameData?.thumbnail ? 'New image uploaded successfully' : 'Image uploaded successfully'}
                     </p>
                 )}
 
@@ -326,10 +377,15 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                 )}
 
                 {/* Hidden input to store filename for form submission */}
-                <input type="hidden" name="thumbnail" value={uploadedFilename}/>
+                <input
+                    type="hidden"
+                    name="thumbnail"
+                    value={uploadedFilename || gameData?.thumbnail || ''}
+                />
             </div>
 
             {/* Accessibility */}
+            {/* Pre-checked in edit mode */}
             <fieldset className={styles.inputGroup}>
                 <legend className={styles.label}>Accessibility Features</legend>
                 <p className={styles.helperText} id="accessibility-description">
@@ -343,7 +399,8 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                             type="checkbox"
                             name="has_vision_support"
                             className={styles.checkbox}
-                            aria-label="Game has vision support features"
+                            aria-label="Vision"
+                            defaultChecked={gameData?.has_vision_support || false}
                         />
                         <span>Vision</span>
                     </label>
@@ -354,7 +411,8 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                             type="checkbox"
                             name="has_hearing_support"
                             className={styles.checkbox}
-                            aria-label="Game has hearing support features"
+                            aria-label="Hearing"
+                            defaultChecked={gameData?.has_hearing_support || false}
                         />
                         <span>Hearing</span>
                     </label>
@@ -365,7 +423,8 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                             type="checkbox"
                             name="has_speech_support"
                             className={styles.checkbox}
-                            aria-label="Game has speech support features"
+                            aria-label="Speech"
+                            defaultChecked={gameData?.has_speech_support || false}
                         />
                         <span>Speech</span>
                     </label>
@@ -376,7 +435,8 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                             type="checkbox"
                             name="has_motor_support"
                             className={styles.checkbox}
-                            aria-label="Game has motor support features"
+                            aria-label="Motor"
+                            defaultChecked={gameData?.has_motor_support || false}
                         />
                         <span>Motor</span>
                     </label>
@@ -387,7 +447,8 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                             type="checkbox"
                             name="has_cognitive_support"
                             className={styles.checkbox}
-                            aria-label="Game has cognitive support features"
+                            aria-label="Cognitive"
+                            defaultChecked={gameData?.has_cognitive_support || false}
                         />
                         <span>Cognitive</span>
                     </label>
@@ -395,6 +456,7 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
             </fieldset>
 
             {/* Categories - Required (minimum 1) */}
+            {/* Pre-checked in edit mode */}
             <fieldset className={styles.inputGroup}>
                 <legend className={styles.label}>
                     Categories <span className={styles.required} aria-label="required">*</span>
@@ -410,7 +472,8 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                                 name="categories"
                                 value={category.category_id}
                                 className={styles.checkbox}
-                                aria-label={`Category: ${category.name}`}
+                                aria-label={`${category.name}`}
+                                defaultChecked={gameData?.selectedCategories.includes(category.category_id)}
                             />
                             <span>{category.name}</span>
                         </label>
@@ -419,6 +482,7 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
             </fieldset>
 
             {/* Tags */}
+            {/* Pre-checked in edit mode */}
             <fieldset className={styles.inputGroup}>
                 <legend className={styles.label}>Tags</legend>
                 <p className={styles.helperText} id="tags-description">
@@ -432,7 +496,8 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                                 name="tags"
                                 value={tag.tag_id}
                                 className={styles.checkbox}
-                                aria-label={`Tag: ${tag.name}`}
+                                aria-label={`${tag.name}`}
+                                defaultChecked={gameData?.selectedTags.includes(tag.tag_id)}
                             />
                             <span>{tag.name}</span>
                         </label>

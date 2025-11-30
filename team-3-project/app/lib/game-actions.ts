@@ -4,6 +4,64 @@ import { getConnection } from './data'
 import { revalidatePath } from 'next/cache'
 
 /**
+ * Extracted game data structure from FormData
+ */
+interface ExtractedGameData {
+    title: string
+    developer: string
+    description: string
+    dateReleased: string
+    appleLink: string
+    googleLink: string
+    thumbnail: string
+    vision_accessible: boolean
+    hearing_accessible: boolean
+    speech_accessible: boolean
+    motor_accessible: boolean
+    cognitive_accessible: boolean
+    selectedCategories: number[]
+    selectedTags: number[]
+}
+
+/**
+ * Helper: Extract Game Data from FormData
+ *
+ * Parses FormData and extracts all game-related fields into a structured object.
+ * Used by both addGame and updateGame to avoid code duplication.
+ *
+ * @param {FormData} formData - Form data from game form submission
+ * @returns {Object} Structured game data object
+ */
+function extractGameData(formData: FormData): ExtractedGameData {
+    return {
+        // Basic game info
+        title: formData.get('title') as string,
+        developer: formData.get('developer') as string,
+        description: formData.get('description') as string,
+        dateReleased: formData.get('date_released') as string,
+
+        // Store links
+        appleLink: formData.get('apple_link') as string,
+        googleLink: formData.get('google_link') as string,
+
+        // Thumbnail
+        thumbnail: formData.get('thumbnail') as string,
+
+        // Accessibility features
+        vision_accessible: formData.get('has_vision_support') === 'on',
+        hearing_accessible: formData.get('has_hearing_support') === 'on',
+        speech_accessible: formData.get('has_speech_support') === 'on',
+        motor_accessible: formData.get('has_motor_support') === 'on',
+        cognitive_accessible: formData.get('has_cognitive_support') === 'on',
+
+        // Categories
+        selectedCategories: formData.getAll('categories').map(id => parseInt(id as string)),
+        // Tags
+        selectedTags: formData.getAll('tags').map(id => parseInt(id as string))
+    }
+}
+
+/**
  * Server Action: Add Game to Database
  *
  * Processes form data from the game upload form and inserts new game information
@@ -17,33 +75,10 @@ import { revalidatePath } from 'next/cache'
  * @throws {Error} If database insertion fails
  *
  */
-export async function addGame(formData: FormData) {
-    // Extract required game details from form data
-    const title = formData.get('title') as string
-    const developer = formData.get('developer') as string
-    const description = formData.get('description') as string
-    const dateReleased = formData.get('date_released') as string
+export async function addGame(formData: FormData): Promise<{ success: boolean }> {
+    // Extract all game data using helper function
+    const gameData = extractGameData(formData)
 
-    // Extract optional store links from form data
-    const appleLink = formData.get('apple_link') as string
-    const googleLink = formData.get('google_link') as string
-
-    // Extract uploaded thumbnail filename
-    const thumbnail = formData.get('thumbnail') as string
-
-    // Extract accessibility feature checkboxes
-    // Checkboxes return 'on' when checked, null when unchecked
-    const vision_accessible = formData.get('has_vision_support') === 'on'
-    const hearing_accessible = formData.get('has_hearing_support') === 'on'
-    const speech_accessible = formData.get('has_speech_support') === 'on'
-    const motor_accessible = formData.get('has_motor_support') === 'on'
-    const cognitive_accessible = formData.get('has_cognitive_support') === 'on'
-
-    // Extract selected categories and tags
-    const selectedCategories = formData.getAll('categories').map(id => parseInt(id as string))
-    const selectedTags = formData.getAll('tags').map(id => parseInt(id as string))
-
-    // Database connection variable
     let conn;
 
     try {
@@ -57,18 +92,18 @@ export async function addGame(formData: FormData) {
               cognitive_accessible, hearing_accessible, motor_accessible, speech_accessible, vision_accessible)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
-                title,
-                developer,
-                description,
-                dateReleased,
-                appleLink || null,
-                googleLink || null,
-                thumbnail,
-                cognitive_accessible,
-                hearing_accessible,
-                motor_accessible,
-                speech_accessible,
-                vision_accessible
+                gameData.title,
+                gameData.developer,
+                gameData.description,
+                gameData.dateReleased,
+                gameData.appleLink || null,
+                gameData.googleLink || null,
+                gameData.thumbnail,
+                gameData.cognitive_accessible,
+                gameData.hearing_accessible,
+                gameData.motor_accessible,
+                gameData.speech_accessible,
+                gameData.vision_accessible
             ]
         )
 
@@ -76,8 +111,8 @@ export async function addGame(formData: FormData) {
         const gameId = result.insertId
 
         // Insert assigned categories into game_categories table
-        if (selectedCategories.length > 0) {
-            for (const categoryId of selectedCategories) {
+        if (gameData.selectedCategories.length > 0) {
+            for (const categoryId of gameData.selectedCategories) {
                 await conn.query(
                     `INSERT INTO game_categories (game_id, category_id) VALUES (?, ?)`,
                     [gameId, categoryId]
@@ -86,8 +121,8 @@ export async function addGame(formData: FormData) {
         }
 
         // Insert assigned tags into game_tags table
-        if (selectedTags.length > 0) {
-            for (const tagId of selectedTags) {
+        if (gameData.selectedTags.length > 0) {
+            for (const tagId of gameData.selectedTags) {
                 await conn.query(
                     `INSERT INTO game_tags (game_id, tag_id) VALUES (?, ?)`,
                     [gameId, tagId]
@@ -114,5 +149,89 @@ export async function addGame(formData: FormData) {
     }
 
     // Return success status to client
+    return { success: true }
+}
+
+/**
+ * Server Action: Update Game in Database
+ *
+ * Processes form data from the game edit form and updates game information
+ * in the database. Handles all game details including accessibility features,
+ * category associations, and tag associations.
+ *
+ * @param {FormData} formData - Form data containing all game information
+ * @returns {Promise<{success: boolean}>} Success status object
+ * @throws {Error} If database update fails
+ */
+export async function updateGame(formData: FormData): Promise<{ success: boolean }> {
+    const gameId = parseInt(formData.get('game_id') as string)
+
+    // Extract all game data using helper function
+    const gameData = extractGameData(formData)
+
+    let conn;
+    try {
+        conn = await getConnection()
+
+        // Update game record
+        await conn.query(
+            `UPDATE games SET
+                              title = ?, developer = ?, description = ?, date_released = ?,
+                              apple_link = ?, google_link = ?, thumbnail = ?,
+                              cognitive_accessible = ?, hearing_accessible = ?,
+                              motor_accessible = ?, speech_accessible = ?, vision_accessible = ?
+             WHERE game_id = ?`,
+            [
+                gameData.title,
+                gameData.developer,
+                gameData.description,
+                gameData.dateReleased,
+                gameData.appleLink || null,
+                gameData.googleLink || null,
+                gameData.thumbnail || null,
+                gameData.cognitive_accessible,
+                gameData.hearing_accessible,
+                gameData.motor_accessible,
+                gameData.speech_accessible,
+                gameData.vision_accessible,
+                gameId
+            ]
+        )
+
+        // Delete old categories and tags
+        await conn.query(`DELETE FROM game_categories WHERE game_id = ?`, [gameId])
+        await conn.query(`DELETE FROM game_tags WHERE game_id = ?`, [gameId])
+
+        // Insert new category associations
+        if (gameData.selectedCategories.length > 0) {
+            for (const categoryId of gameData.selectedCategories) {
+                await conn.query(
+                    `INSERT INTO game_categories (game_id, category_id) VALUES (?, ?)`,
+                    [gameId, categoryId]
+                )
+            }
+        }
+
+        // Insert new tag associations
+        if (gameData.selectedTags.length > 0) {
+            for (const tagId of gameData.selectedTags) {
+                await conn.query(
+                    `INSERT INTO game_tags (game_id, tag_id) VALUES (?, ?)`,
+                    [gameId, tagId]
+                )
+            }
+        }
+
+        // Revalidate pages to show updated game
+        revalidatePath(`/admin/games/${gameId}`)
+        revalidatePath('/admin/games')
+
+    } catch (error) {
+        console.error('Database error:', error)
+        throw new Error('Failed to update game.')
+    } finally {
+        if (conn) conn.release()
+    }
+
     return { success: true }
 }

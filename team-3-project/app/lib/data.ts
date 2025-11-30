@@ -1,7 +1,18 @@
 // https://mariadb.com/docs/connectors/mariadb-connector-nodejs/getting-started-with-the-node-js-connector
 
 import mariadb from 'mariadb';
-import { Categories, GameOverview, GameReports, ReplyReports, Review, ReviewReply, ReviewReports, Tag, User } from './definitions';
+import {
+    Categories,
+    GameDetails,
+    GameOverview,
+    GameReports,
+    ReplyReports,
+    Review,
+    ReviewReply,
+    ReviewReports,
+    Tag,
+    User
+} from './definitions';
 
 const pool = mariadb.createPool({
     host: process.env.DB_HOST,
@@ -33,6 +44,20 @@ export async function getGameOverviews(disability?: string) {
         return rows;
     } catch (err) {
         throw err;
+    } finally {
+        if (conn) conn.release();
+    }
+}
+
+export async function getGameDetails(gameId: number): Promise<GameDetails | null> {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<GameDetails[]>("SELECT * FROM games WHERE game_id = ?", [gameId]);
+        return rows[0] || null;
+    } catch (err) {
+        console.error(err);
+        return null;
     } finally {
         if (conn) conn.release();
     }
@@ -413,4 +438,46 @@ function constructFilterQuery(disabilityFilter?: string): string {
     }
     query = query.concat(" ORDER BY average_rating DESC;");
     return query;
+}
+
+/**
+ * Get all category IDs for a specific game
+ * @param gameId - The ID of the game
+ * @returns Array of category IDs
+ */
+export async function getGameCategories(gameId: number): Promise<number[]> {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows: { category_id: number }[] = await conn.query(
+            "SELECT category_id FROM game_categories WHERE game_id = ?",
+            [gameId]
+        );
+        return rows.map((row) => row.category_id);
+    } catch (err) {
+        throw err;
+    } finally {
+        if (conn) conn.release();
+    }
+}
+
+/**
+ * Get all tag IDs for a specific game
+ * @param gameId - The ID of the game
+ * @returns Array of tag IDs
+ */
+export async function getGameTags(gameId: number): Promise<number[]> {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows: { tag_id: number }[] = await conn.query(
+            "SELECT tag_id FROM game_tags WHERE game_id = ?",
+            [gameId]
+        );
+        return rows.map((row) => row.tag_id);
+    } catch (err) {
+        throw err;
+    } finally {
+        if (conn) conn.release();
+    }
 }
