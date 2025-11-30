@@ -20,6 +20,7 @@ import StarRating from "@/components/games/starRating";
 import styles from "@/styles/games.module.css";
 import { GameOverview } from "@/app/lib/definitions";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
+import { useRouter } from "next/navigation";
 
 /**
  * Props for FavouriteGrid component.
@@ -92,6 +93,7 @@ export default function FavouriteGrid({
   setDeleted,
 }: Props) {
   const [gameList, setGameList] = useState<GameOverview[]>(games);
+  const router = useRouter()
 
   /**
    * Handles unliking a game via API and updates state.
@@ -217,7 +219,7 @@ export default function FavouriteGrid({
 
           return (
             <article key={game.game_id} className={styles.container} aria-label={articleDescription}>
-              <Link href={`/games/${game.game_id}`} className={styles["results-container"]}>
+              <div onClick={() => router.push(`/games/${game.game_id}`)} className={styles["results-container"]}>
                 <div className={styles["results-thumbnail-container"]}>
                   <Image
                     className={styles["results-thumbnail"]}
@@ -263,7 +265,7 @@ export default function FavouriteGrid({
                     />
                   </div>
                 </div>
-              </Link>
+              </div>
             </article>
           );
         })

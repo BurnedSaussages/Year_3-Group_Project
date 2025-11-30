@@ -15,7 +15,7 @@ import styles from "@/styles/games.module.css";
 /**
  * Props for the GamePageContent component
  */
-interface GamePageContentProps { results: GameOverview[], disabilityFilter: string; genreFilter: string }
+interface GamePageContentProps { results: GameOverview[], disabilityFilter: string, genreFilter: string, isAdmin: string }
 
 /**
  * Container component to hold all the client-side logic in one place, including the voice commands. Returns the
@@ -24,7 +24,7 @@ interface GamePageContentProps { results: GameOverview[], disabilityFilter: stri
  * @param {string} disabilityFilter - which (if any) disabilities are filtered, to pass to FilterBox
  * @param {string} genreFilter - which (if any) genre is selected, to pass to GameListFilters
  */
-const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFilter, genreFilter}) => {
+const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFilter, genreFilter, isAdmin}) => {
     const router = useRouter();
     const [isMobile, setIsMobile] = useState(false);
     const modalRef = useRef(null);
@@ -124,7 +124,7 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, disabilityFil
                         </Modal>
                     }
                 </div>
-                <ResultsList results={results} addVoiceCommands={updateCommands} />
+                <ResultsList results={results} addVoiceCommands={updateCommands} isAdmin={isAdmin}/>
             </div>
         </div>
     );

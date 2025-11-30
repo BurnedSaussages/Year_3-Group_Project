@@ -15,7 +15,7 @@ type GameTitleID = { title: string; id: number; }
 /**
  * Props for the ResultsList component
  */
-interface ResultsListProps { results: GameOverview[], addVoiceCommands: any }
+interface ResultsListProps { results: GameOverview[], addVoiceCommands: any, isAdmin: string }
 
 /**
  * The list of SearchResults shown to the user on the Games page. Users can use voice commands ("Click" or "Go to") to
@@ -28,7 +28,7 @@ interface ResultsListProps { results: GameOverview[], addVoiceCommands: any }
  * @param {any} addVoiceCommands - adds component-specific voice commands to the parent components list
  * @returns a list element containing all of the SearchResult components
  */
-const ResultsList: React.FC<ResultsListProps> = ({results, addVoiceCommands}) => {
+const ResultsList: React.FC<ResultsListProps> = ({results, addVoiceCommands, isAdmin}) => {
     const router = useRouter();
     // inspired to use Fuse after reading this:
     // https://blogs.perficient.com/2025/03/17/implementing-a-fuzzy-search-in-react-js-using-fuse-js/
@@ -63,7 +63,7 @@ const ResultsList: React.FC<ResultsListProps> = ({results, addVoiceCommands}) =>
         <ul className={styles["results-list"]}>
             {results.map((game: GameOverview) => (
                 <li key={game.game_id}>
-                    <SearchResult game={game}/>
+                    <SearchResult game={game} isAdmin={isAdmin}/>
                 </li>
             ))}
         </ul>

@@ -58,7 +58,7 @@ const GameInfo: React.FC<GameInfoProps> = ({
                                                hearingAccessible,
                                                speechAccessible,
                                                motorAccessible,
-                                               cognitiveAccessible
+                                               cognitiveAccessible,
                                            }) => {
     // Build accessibility support list for screen reader
     const accessibilitySupport = [
@@ -69,6 +69,7 @@ const GameInfo: React.FC<GameInfoProps> = ({
         cognitiveAccessible && 'Cognitive'
     ].filter(Boolean).join(', ');
 
+
     const gameInfoLabel = `${title}. Accessibility support: ${accessibilitySupport || 'none listed'}. Developer: ${developer}. Category: ${categories || 'none specified'}.`;
 
     return (
@@ -78,7 +79,7 @@ const GameInfo: React.FC<GameInfoProps> = ({
             aria-label={gameInfoLabel}
             tabIndex={0}
         >
-            {/* Game Thumbnail - Left side */}
+            {/* Game Thumbnail */}
             {thumbnail && (
                 <div className={styles.imageContainer}>
                     <NextImage
@@ -92,7 +93,7 @@ const GameInfo: React.FC<GameInfoProps> = ({
                 </div>
             )}
 
-            {/* Game Info - Right side */}
+            {/* Game Info */}
             <div className={styles.content}>
                 <h1
                     id="game-title"
@@ -102,7 +103,7 @@ const GameInfo: React.FC<GameInfoProps> = ({
                     {title}
                 </h1>
 
-                {/* Accessibility Badges with wrapper for 3-per-row layout */}
+                {/* Accessibility Badges */}
                 <div className={styles.accessibilityBadgesWrapper}>
                     <AccessibilityBadges
                         visionAccessible={visionAccessible}

@@ -4,6 +4,7 @@ import React, {useEffect, useState} from "react";
 import FilterIcon from "@/components/icons/filterIcon";
 import {GameListFiltersProps} from "@/components/games/gameListFilters";
 import styles from "@/styles/games.module.css";
+import { useRouter } from "next/navigation";
 import CloseIcon from "@/components/icons/closeIcon";
 import {createPortal} from "react-dom";
 import GameListFilters from "@/components/games/gameListFilters";
@@ -11,18 +12,29 @@ import GameListFilters from "@/components/games/gameListFilters";
 /**
  * Props for the SearchHeading component
  */
-interface SearchHeadingProps { totalResults: number; mobileFilterProps: GameListFiltersProps; }
+interface SearchHeadingProps { totalResults: number; mobileFilterProps: GameListFiltersProps; isAdmin: string }
 
 /**
  * Component to display the number of search results found (and the filter button on mobile)
  * @param totalResults - the number of games in the results list
  * @returns div containing the main heading and the mobile filter button (hidden by default)
  */
-const SearchHeading: React.FC<SearchHeadingProps> = ({ totalResults, mobileFilterProps }) => {
+const SearchHeading: React.FC<SearchHeadingProps> = ({ totalResults, mobileFilterProps, isAdmin }) => {
+    const router = useRouter();
     const [isOpen, setIsOpen] = useState(false);
     return (
         <div className={styles["heading-container"]}>
-            <h1 className={styles["search-heading"]}>{totalResults} results found</h1>
+            <h1 className={styles["search-heading"]}>{totalResults} results found {" "}
+            {isAdmin === "/admin" && (
+                <button
+                    aria-label="Add new game"
+                    className={styles.addButton}
+                    onClick={() => router.push("/admin/games/add")}
+                    >
+                        +
+                    </button>
+                )}
+            </h1>
             <button onClick={() => setIsOpen(true)} className={`${styles["primary-button"]} ${styles["show-filter-button"]}`}>
                 <FilterIcon color="var(--text-primary)" className={styles["filter-icon"]}/>
                 <p>Filter</p>

@@ -2,7 +2,7 @@ import React from "react";
 import GamePageContent from "@/components/games/gamePageContent";
 import {getGameOverviews} from "@/app/lib/data";
 import GameListFilters, {GameFilter} from "@/components/games/gameListFilters";
-import styles from "@/styles/games.module.css";
+// import styles from "@/styles/games.module.css";
 import SearchHeading from "@/components/games/searchHeading";
 import ResultsList from "@/components/games/resultsList";
 
@@ -36,6 +36,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     const results = await getGameOverviews(filters.disability, filters.genre);
 
     return (
-        <GamePageContent results={results} disabilityFilter={filters.disability} genreFilter={filters.genre}/>
+        <GamePageContent results={results} disabilityFilter={filters.disability} genreFilter={filters.genre} isAdmin={""}/>
     );
 }

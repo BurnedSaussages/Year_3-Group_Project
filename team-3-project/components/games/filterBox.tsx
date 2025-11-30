@@ -3,6 +3,8 @@
 import {ChangeEvent, useEffect, useState} from "react";
 import { useRouter } from "next/navigation";
 import Form from "next/form";
+// import Checkbox from "@/components/games/checkbox";
+import CloseIcon from "@/components/icons/closeIcon";
 import styles from "@/styles/games.module.css";
 
 /**
@@ -17,7 +19,7 @@ const genres = [
 /**
  * Props for the FilterBox component
  */
-interface FilterBoxProps { disabilityFilter?: string; genreFilter: string }
+interface FilterBoxProps { disabilityFilter?: string; genreFilter: string, isAdmin: string }
 
 /**
  * Sidebar for filtering the list of games, which changes style to a dialog box on mobile. Automatically handles the
@@ -31,7 +33,7 @@ interface FilterBoxProps { disabilityFilter?: string; genreFilter: string }
  * // returns FilterBox with hearing-checkbox and motor-checkbox ticked
  * <FilterBox disabilityFilter="hearing+motor" genreFilter="puzzle"/>
  */
-export default function FilterBox({disabilityFilter, genreFilter}: FilterBoxProps) {
+export default function FilterBox({disabilityFilter, genreFilter, isAdmin}: FilterBoxProps) {
     const router = useRouter();
     console.log(genreFilter);
     // const [genreSelected, setGenreSelected] = useState(genreFilter);
@@ -79,7 +81,7 @@ export default function FilterBox({disabilityFilter, genreFilter}: FilterBoxProp
             query = query.concat(`genre=${genre}`);
         }
         console.log(disability);
-        router.push(`/games${query}`);
+        router.push(`${isAdmin}/games${query}`);
     }
     return (
         // <Form id="filter-box" action={applyFilters} className={`${styles["filters-container"]} ${styles["shown-filters"]}`}>
