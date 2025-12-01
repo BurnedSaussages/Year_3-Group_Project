@@ -43,7 +43,7 @@ export default function Page() {
     const router = useRouter();
     const searchParams = useSearchParams();
     // Allows redirecting user after login (e.g., from a protected page)
-    const redirectTo = searchParams.get("redirectTo") || "/dashboard";
+    const redirectTo = searchParams.get("redirectTo") || "/";
 
     // Refs for accessibility focus management
     const formRef = useRef<HTMLFormElement>(null);
