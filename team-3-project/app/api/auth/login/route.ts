@@ -5,8 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server';     // Next.js server request/response utilities
 import pool from '@/app/lib/db';                             // MySQL connection pool (mysql2/promise)
 import { verifyPassword, generateToken } from '@/app/lib/auth';
-import {json} from "node:stream/consumers";
-import {log} from "node:util"; // Helper functions for password verification & JWT creation
+import { ReturnUserInfo } from "@/app/shared_types";
 
 /**
  * POST /api/auth/login
@@ -62,7 +61,7 @@ export async function POST(request: NextRequest) {
             const token = generateToken(user.user_id, user.role);
 
             // Create successful response with user data (excluding password!)
-            const response = NextResponse.json({
+            const response = NextResponse.json<ReturnUserInfo>({
                 success: true,
                 user: {
                     id: user.user_id,

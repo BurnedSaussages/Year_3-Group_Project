@@ -49,6 +49,18 @@ export async function GET(request: NextRequest) {
                 [userId]
             );
 
+            // Count reviews
+            const [reviewCount] = await conn.query(
+                `SELECT COUNT(*) as count FROM reviews WHERE user_id = ?`,
+                [userId]
+            );
+
+            // Count liked games (favourites)
+            const [likeCount] = await conn.query(
+                `SELECT COUNT(*) as count FROM favourites WHERE user_id = ?`,
+                [userId]
+            );
+
             // User no longer exists (e.g., account deleted after token issued)
             if (user === undefined) {
                 return NextResponse.json(
