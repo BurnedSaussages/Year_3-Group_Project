@@ -26,7 +26,8 @@ interface ResultsListProps { results: GameOverview[], addVoiceCommands: any, isA
  * finding the closest match in the list of game titles, saving lots of frustration.
  * @param {GameOverview[]} results - the list of games from the database
  * @param {any} addVoiceCommands - adds component-specific voice commands to the parent components list
- * @returns a list element containing all of the SearchResult components
+ * @param {string} isAdmin - string to append to the start of a route (either "" or "/admin", depending on the user's role)
+ * @returns a list element containing all the SearchResult components
  */
 const ResultsList: React.FC<ResultsListProps> = ({results, addVoiceCommands, isAdmin}) => {
     const router = useRouter();
@@ -35,12 +36,14 @@ const ResultsList: React.FC<ResultsListProps> = ({results, addVoiceCommands, isA
     // using Fuse to find the game title that most closely matches what the user said
     const gameFuse = getGameFuse(results);
 
+    // voice commands to navigate to the details page for a specific game
     const commands = [
         {
             command: ["Click *", "Go to *"],
             callback: (gameTitle: string) => goToGameDetails(gameTitle)
         }
     ];
+    // adds the commands to the list provided by the parent component (GamePageContent)
     addVoiceCommands(commands);
 
     /**
@@ -55,7 +58,7 @@ const ResultsList: React.FC<ResultsListProps> = ({results, addVoiceCommands, isA
         console.log(title)
         if (possibleMatches.length > 0) {
             const gameId: number = possibleMatches[0].item.id;
-            router.push(`/games/${gameId}`);
+            router.push(`${isAdmin}/games/${gameId}`);
         }
     }
 

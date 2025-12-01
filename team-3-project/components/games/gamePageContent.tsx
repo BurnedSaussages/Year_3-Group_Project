@@ -1,19 +1,28 @@
 "use client";
 
-import React, {RefObject, useEffect, useId, useRef, useState} from "react";
-import {createPortal} from "react-dom";
+import React, {useEffect, useId, useRef, useState} from "react";
 import SpeechRecognition, {useSpeechRecognition} from "react-speech-recognition";
+import Select from "react-select";
 import FocusTrap from "focus-trap-react";
 import {useRouter} from "next/navigation";
-import GameListFilters from "@/components/games/gameListFilters";
+import FilterBox, {addSearchQueryConnector} from "@/components/games/filterBox";
 import ResultsList from "@/components/games/resultsList";
+import ModalDialog from "@/components/games/modalDialog";
 import FilterIcon from "@/components/icons/filterIcon";
 import CloseIcon from "@/components/icons/closeIcon";
 import {GameOverview} from "@/app/lib/definitions";
 import styles from "@/styles/games.module.css";
-import Select from "react-select";
 
+/**
+ * Options for the Select component (from React Select)
+ * value: Select value in the back end and the sort parameter in the URL
+ * label: presented to the users
+ */
 interface Option { value: string; label: string; }
+
+/**
+ * All the sort options for the sortSelectId Select
+ */
 const sortOptions: Array<Option> = [
     {value: "rating", label: "Highly Rated"},
     {value: "reviews", label: "Most Reviewed"},
@@ -22,6 +31,13 @@ const sortOptions: Array<Option> = [
     {value: "z-a", label: "Z to A"}
 ];
 
+/**
+ * Returns an option from sortOptions based on the string provided
+ * (either from a click event changing the value or a voice command)
+ * A sort Option must always be selected, so it returns the first Option as a default ("rating", "Highly Rated")
+ * @param {string} value - text matching either the label or value of a sort Option
+ * @returns {Option}
+ */
 function getSortOption(value: string): Option {
     value = value.toLowerCase();
     for (let option of sortOptions) {
@@ -35,29 +51,47 @@ function getSortOption(value: string): Option {
 /**
  * Props for the GamePageContent component
  */
-interface GamePageContentProps { results: GameOverview[], searchFilter: string, disabilityFilter: string, genreFilter: string, platformFilter: string, sort: string, isAdmin: string }
+interface GamePageContentProps {
+    results: GameOverview[],
+    searchFilter: string,
+    disabilityFilter: string,
+    genreFilter: string,
+    platformFilter: string,
+    sort: string,
+    isAdmin: string
+}
 
 /**
  * Container component to hold all the client-side logic in one place, including the voice commands. Returns the
- * following components: FilterBox, SearchHeading, and ResultsList.
+ * following components: FilterBox and ResultsList. Also contains a modal dialog for the mobile filters.
  * @param {GameOverview[]} results - list of games from the database to pass to ResultsList
- * @param {string} disabilityFilter - which (if any) disabilities are filtered, to pass to FilterBox
- * @param {string} genreFilter - which (if any) genre is selected, to pass to GameListFilters
+ * @param {string} searchFilter - search term to filter the game titles, to pass to FilterBox
+ * @param {string} disabilityFilter - which (if any) disabilities are selected, to pass to FilterBox
+ * @param {string} genreFilter - which (if any) genre is selected, to pass to FilterBox
+ * @param {string} platformFilter - which (if any) platforms are selected, to pass to FilterBox
+ * @param {string} sort - which sort option is selected, to set the state of sortSelectId and pass to FilterBox
+ * @param {string} isAdmin - string to append to the start of a route (either "" or "/admin", depending on the user's role)
+ * @returns the rendered Game Page and all child components
  */
-const GamePageContent: React.FC<GamePageContentProps> = ({results, searchFilter, disabilityFilter, genreFilter, platformFilter, sort, isAdmin}) => {
+const GamePageContent: React.FC<GamePageContentProps> = (
+    {results, searchFilter, disabilityFilter, genreFilter, platformFilter, sort, isAdmin}
+) => {
     const router = useRouter();
 
+    // modal dialog id and variables
     const [isMobile, setIsMobile] = useState(false);
     const modalRef = useRef(null);
     const [isOpen, setIsOpen] = useState(false);
 
+    // sort select id, variables, and handlers
     const sortSelectId = useId();
     const [sortSelected, setSortSelected] = useState(getSortOption(sort));
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const onMenuOpen = () => setIsMenuOpen(true);
     const onMenuClose = () => setIsMenuOpen(false);
 
-    /** setting the voice commands to navigate to the game details page and apply various filters */
+    // setting the voice commands to set the sort order and open the filters dialog on mobile
+    // the rest of the commands will be added by FilterBox and ResultsList
     let commands = [
         {
             command: ["Open sort (options)", "Click sort (options)", "Show sort (options)"],
@@ -65,21 +99,36 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, searchFilter,
         },
         {
             command: ["Click (sort (by)) * (sort) (option)", "Select (sort (by)) * (sort) (option)", "Sort (games) (by) *"],
-            callback: (s: string) => { setSortSelected(getSortOption(s)); setIsMenuOpen(false); }
+            callback: (sortName: string) => { setSortSelected(getSortOption(sortName)); setIsMenuOpen(false); }
         },
         {
             command: ["Close sort (options)", "Hide sort (options)"],
             callback: () => setIsMenuOpen(false)
         },
-        { command: ["Sort (games) (by) *"], callback: (sortName: string) => setSortSelected(getSortOption(sortName)) },
-        { command: ["Open filters", "Show filters"], callback: () => { if (isMobile) { setIsOpen(true) } } },
-        { command: ["Close filters", "Hide filters"], callback: () => { if (isMobile) { setIsOpen(false) } } },
-        { command: ["Click filters"], callback: () => { if (isMobile) { setIsOpen((prev) => !prev) } } }
+        {
+            command: ["Open filters", "Show filters"],
+            callback: () => { if (isMobile) { setIsOpen(true) } }
+        },
+        {
+            command: ["Close filters", "Hide filters"],
+            callback: () => { if (isMobile) { setIsOpen(false) } }
+        },
+        {
+            command: ["Click filters"],
+            callback: () => { if (isMobile) { setIsOpen((prev) => !prev) } }
+        }
     ];
+
+    /**
+     * Local function to pass to the child components that adds their voice commands to GamePageContent's list, so that
+     * there only needs to be one instance of SpeechRecognition running at a time
+     * @param {{command: string[], callback: () => void}[]} newCommands - component-specific commands to add
+     */
     function updateCommands(newCommands: {command: string[]; callback: () => void}[]) {
         newCommands.map((command) => commands.push(command));
     }
-    /** only starts listening if the browser supports speech recognition */
+
+    // only starts listening if the browser supports speech recognition
     const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
     useEffect(() => {
         if (browserSupportsSpeechRecognition) {
@@ -87,10 +136,8 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, searchFilter,
         }
     }, [browserSupportsSpeechRecognition]);
 
-    /**
-     * Adds resize handler to the window, checking to see when the page goes from desktop width to mobile, and toggling
-     * the filters' visibility
-     */
+    // adds resize handler to the window, checking to see when the page goes from desktop width to mobile, and toggling
+    // the filters' visibility
     useEffect(() => {
         // https://developer.mozilla.org/en-US/docs/Web/API/Window/matchMedia
         const mediaQueryList = window.matchMedia("(width >= 768px)");
@@ -111,6 +158,7 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, searchFilter,
     }, []);
 
     // https://medium.com/@libran.ankur/create-a-modal-dialog-component-using-portal-in-next-js-3eb1bccf63e4
+    // adds a keydown and click handler to the window, to close the mobile filters dialog
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === "Escape") {
@@ -133,42 +181,38 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, searchFilter,
         };
     }, [isOpen, setIsOpen, modalRef]);
 
+    // when the sort Option is changed, it recreates the URL query to get the updated results from the database
     useEffect(() => {
-        console.log(sortSelected.value);
         let query = `${isAdmin}/games`;
         if (searchFilter!="") {
-            if (!query.includes("?")) { query = query.concat("?"); }
-            else { query = query.concat("&"); }
+            query = addSearchQueryConnector(query);
             query = query.concat(`query=${searchFilter}`);
         }
         if (disabilityFilter!="") {
-            if (!query.includes("?")) { query = query.concat("?"); }
-            else { query = query.concat("&"); }
+            query = addSearchQueryConnector(query);
             query = query.concat(`disability=${disabilityFilter}`);
         }
         if (genreFilter!="") {
-            if (!query.includes("?")) { query = query.concat("?"); }
-            else { query = query.concat("&"); }
+            query = addSearchQueryConnector(query);
             query = query.concat(`genre=${genreFilter}`);
         }
         if (platformFilter!="") {
-            if (!query.includes("?")) { query = query.concat("?"); }
-            else { query = query.concat("&"); }
+            query = addSearchQueryConnector(query);
             query = query.concat(`platform=${platformFilter}`);
         }
         if (sort != sortSelected.value) {
-            if (!query.includes("?")) { query = query.concat("?"); }
-            else { query = query.concat("&"); }
+            query = addSearchQueryConnector(query);
             router.replace(`${query}sort=${sortSelected.value}`);
         }
     }, [searchFilter, disabilityFilter, genreFilter, platformFilter, sort, sortSelected]);
 
     return (
         <div className={styles["games-page"]}>
+            {/* desktop filters are only displayed when the mobile filters dialog is closed */}
             {!isOpen &&
                 <aside aria-label="Search Filters" className={styles["filters-container"]}>
                     <h2 className={styles["filters-heading"]}>Filters</h2>
-                    <GameListFilters
+                    <FilterBox
                         searchFilter={searchFilter} disabilityFilter={disabilityFilter} genreFilter={genreFilter}
                         platformFilter={platformFilter} sort={sort} addVoiceCommands={updateCommands} isAdmin={isAdmin}
                     />
@@ -177,11 +221,15 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, searchFilter,
             <div id="games-page-background" className={styles["flex-container"]}>
                 <div className={styles["heading-container"]}>
                     <h1 className={styles["search-heading"]}>{results.length} results found</h1>
+                    {/* depending on the size of the page, these buttons with either be displayed next to, or below the
+                    results heading */}
                     <div className={styles["heading-buttons-container"]}>
+                        {/* only shown on small screens */}
                         <button aria-label="Open filters" onClick={() => setIsOpen(true)} className={`${styles["primary-button"]} ${styles["show-filter-button"]}`}>
                             <FilterIcon color="var(--text-primary)" className={styles["filter-icon"]}/>
                             <p>Filter</p>
                         </button>
+                        {/* Select component from https://react-select.com/home */}
                         <Select
                             inputId={sortSelectId}
                             instanceId={`${sortSelectId}-instance`}
@@ -199,6 +247,7 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, searchFilter,
                                 option: (state) => state.isFocused ? styles["sort-option-focus"] : styles["sort-option"],
                             }}
                         />
+                        {/* add button is only displayed if the user is an admin */}
                         {isAdmin === "/admin" && (
                             <button
                                 aria-label="Add new game"
@@ -209,8 +258,10 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, searchFilter,
                             </button>
                         )}
                     </div>
+                    {/* the mobile filters dialog contains another instance of FilterBox, but only one is on the page at
+                     any given time, to avoid messing with the state */}
                     {isOpen &&
-                        <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} ref={modalRef}>
+                        <ModalDialog isOpen={isOpen} onClose={() => setIsOpen(false)} ref={modalRef}>
                             <FocusTrap focusTrapOptions={{ clickOutsideDeactivates: true, escapeDeactivates: true }}>
                                 <div>
                                     <div className={styles["flex-row-container"]}>
@@ -219,8 +270,9 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, searchFilter,
                                             <CloseIcon className={styles["close-filter-icon"]} color="var(--purple-main)"/>
                                         </button>
                                     </div>
+                                    {/* the heading and close button at the bottom are always visible, and the filters inside scroll to fit */}
                                     <div className={styles["scrollable"]}>
-                                        <GameListFilters
+                                        <FilterBox
                                             searchFilter={searchFilter} disabilityFilter={disabilityFilter} genreFilter={genreFilter}
                                             platformFilter={platformFilter} sort={sort} addVoiceCommands={updateCommands} isAdmin={isAdmin}
                                         />
@@ -228,7 +280,7 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, searchFilter,
                                     <button onClick={() => setIsOpen(false)} className={`${styles["primary-button"]} ${styles["apply-filter-button"]}`}>Close Filters</button>
                                 </div>
                             </FocusTrap>
-                        </Modal>
+                        </ModalDialog>
                     }
                 </div>
                 <ResultsList results={results} addVoiceCommands={updateCommands} isAdmin={isAdmin}/>
@@ -237,18 +289,3 @@ const GamePageContent: React.FC<GamePageContentProps> = ({results, searchFilter,
     );
 }
 export default GamePageContent;
-
-// https://www.w3schools.com/react/react_portals.asp
-interface ModalProps { isOpen: boolean; onClose: any; ref: RefObject<any>; children: any;}
-function Modal({ isOpen, onClose, ref, children }: ModalProps) {
-    if (!isOpen) return null;
-
-    return createPortal(
-        <div className={styles["dialog-background"]}>
-            <div className={styles["mobile-filters-container"]} ref={ref}>
-                {children}
-            </div>
-        </div>,
-        document.body
-    );
-}
