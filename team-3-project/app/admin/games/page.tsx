@@ -2,6 +2,9 @@ import React from "react";
 import GamePageContent from "@/components/games/gamePageContent";
 import {getGameOverviews} from "@/app/lib/data";
 import {GameFilter} from "@/app/games/page";
+import {Metadata} from "next";
+
+export const metadata: Metadata = { title: "Admin Browse Games",};
 
 /**
  * Displays all the games in the database for the user, and allows them to filter the games by disability, genre, and

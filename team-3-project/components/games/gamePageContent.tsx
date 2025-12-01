@@ -40,7 +40,7 @@ const sortOptions: Array<Option> = [
  */
 function getSortOption(value: string): Option {
     value = value.toLowerCase();
-    for (let option of sortOptions) {
+    for (const option of sortOptions) {
         if (option.value == value || option.label.toLowerCase() == value) {
             return option;
         }
@@ -92,7 +92,7 @@ const GamePageContent: React.FC<GamePageContentProps> = (
 
     // setting the voice commands to set the sort order and open the filters dialog on mobile
     // the rest of the commands will be added by FilterBox and ResultsList
-    let commands = [
+    const commands = [
         {
             command: ["Open sort (options)", "Click sort (options)", "Show sort (options)"],
             callback: () => setIsMenuOpen(true)

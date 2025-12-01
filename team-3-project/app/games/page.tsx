@@ -1,11 +1,14 @@
 import React from "react";
 import GamePageContent from "@/components/games/gamePageContent";
 import {getGameOverviews} from "@/app/lib/data";
+import {Metadata} from "next";
 
 /**
  * Type to contain the game filters after being extracted from the URL (also used by the admin games page)
  */
 export type GameFilter = { search: string; disability: string; genre: string; platform: string; sort: string }
+
+export const metadata: Metadata = { title: "Browse Games",};
 
 /**
  * Displays all the games in the database for the user, and allows them to filter the games by disability, genre, and
