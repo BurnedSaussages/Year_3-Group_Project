@@ -66,6 +66,8 @@ export async function POST(
         const resolvedUserId = typeof userId === 'number' ? userId : 1;
 
         conn = await pool.getConnection();
+
+        // Insert the new review row
         await conn.query(
             `INSERT INTO reviews (
                 game_id,
@@ -86,6 +88,43 @@ export async function POST(
                 speechRating,
                 visionRating,
                 trimmedReview
+            ]
+        );
+
+        // Recalculate accessibility ratings for this game and update games table
+        const averageRows = await conn.query(
+            `SELECT
+                AVG(vision_rating)   AS vision_avg,
+                AVG(hearing_rating)  AS hearing_avg,
+                AVG(speech_rating)   AS speech_avg,
+                AVG(motor_rating)    AS motor_avg,
+                AVG(cognitive_rating) AS cognitive_avg
+             FROM reviews
+             WHERE game_id = ?`,
+            [gameId]
+        );
+
+        const averages = Array.isArray(averageRows) && averageRows.length > 0 ? averageRows[0] : {};
+
+        const toIntegerOrNull = (value: unknown) =>
+            value === null || value === undefined ? null : Math.round(Number(value));
+
+        await conn.query(
+            `UPDATE games
+             SET
+                vision_rating    = ?,
+                hearing_rating   = ?,
+                speech_rating    = ?,
+                motor_rating     = ?,
+                cognitive_rating = ?
+             WHERE game_id = ?`,
+            [
+                toIntegerOrNull(averages.vision_avg),
+                toIntegerOrNull(averages.hearing_avg),
+                toIntegerOrNull(averages.speech_avg),
+                toIntegerOrNull(averages.motor_avg),
+                toIntegerOrNull(averages.cognitive_avg),
+                gameId
             ]
         );
 

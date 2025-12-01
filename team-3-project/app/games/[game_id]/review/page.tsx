@@ -6,7 +6,6 @@
  * This component provides a comprehensive review submission interface with:
  * - Keyboard navigation and accessibility features (WCAG 2.1 AA compliant)
  * - Voice control support (Deepgram + browser fallback)
- * - Text size adjustment controls
  * - Star rating system for accessibility categories
  * - Form validation and error handling
  * 
@@ -67,9 +66,6 @@ interface GameSummary {
     overall_rating: number | null;
 }
 
-/** Available text size options for accessibility */
-type TextSize = 'normal' | 'large' | 'xl';
-
 /**
  * ReviewPage Component
  * 
@@ -116,16 +112,11 @@ export default function ReviewPage() {
     const [submitError, setSubmitError] = useState<string | null>(null);
 
     // ============================================================================
-    // Accessibility Features State
-    // ============================================================================
-    /** Current text size setting for accessibility (normal/large/xl) */
-    const [textSize, setTextSize] = useState<TextSize>('normal');
-
-    // ============================================================================
     // Voice Control State
     // ============================================================================
     const [isListening, setIsListening] = useState(false);
     const [voiceFeedback, setVoiceFeedback] = useState('');
+    const [isDictating, setIsDictating] = useState(false);
     const socketRef = useRef<WebSocket | null>(null);
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
@@ -140,6 +131,8 @@ export default function ReviewPage() {
     const mainContentRef = useRef<HTMLElement>(null);
     /** Ref to form element for focus trap implementation */
     const formRef = useRef<HTMLFormElement>(null);
+    /** Ref to review textarea for voice dictation */
+    const reviewTextRef = useRef<HTMLTextAreaElement>(null);
 
     /**
      * Text-to-Speech Utility Function
@@ -174,8 +167,42 @@ export default function ReviewPage() {
         socketRef.current = null;
 
         setIsListening(false);
+        setIsDictating(false);
         setVoiceFeedback('');
     }, []);
+
+    /**
+     * Handle N/A Selection (Toggle)
+     * 
+     * Toggles a category between N/A (not applicable) and enabled state.
+     * When N/A is selected, star ratings are disabled and rating is set to 0.
+     * When N/A is clicked again, it deselects N/A and enables star ratings.
+     * 
+     * @param {CategoryId} categoryId - The accessibility category to toggle N/A for
+     */
+    const handleNaSelect = useCallback((categoryId: CategoryId) => {
+        const isCurrentlyNa = naSelected[categoryId];
+        
+        if (isCurrentlyNa) {
+            // If N/A is already selected, deselect it and enable ratings
+            setNaSelected((prev) => ({ ...prev, [categoryId]: false }));
+            // Reset rating to 0 so user can select a new rating
+            setRatings((prev) => ({ ...prev, [categoryId]: 0 }));
+            
+            // Provide audio feedback
+            const categoryLabel = CATEGORY_CONFIG.find(c => c.id === categoryId)?.label;
+            speak(`${categoryLabel} ratings enabled`);
+        } else {
+            // If N/A is not selected, select it and disable ratings
+            setNaSelected((prev) => ({ ...prev, [categoryId]: true }));
+            // Set rating to 0
+            setRatings((prev) => ({ ...prev, [categoryId]: 0 }));
+            
+            // Provide audio feedback
+            const categoryLabel = CATEGORY_CONFIG.find(c => c.id === categoryId)?.label;
+            speak(`${categoryLabel} marked as not applicable`);
+        }
+    }, [naSelected, speak]);
 
     /**
      * Handle recognized voice commands and map them to in-app actions.
@@ -188,36 +215,6 @@ export default function ReviewPage() {
         // Wake phrase
         if (command.includes("hey access") || command.includes("hello access")) {
             speak("Yes, I'm here.");
-            return;
-        }
-
-        // Navigation - Sign in
-        if (command.includes("sign in") || command.includes("login") || command.includes("log in") || command.includes("create account")) {
-            speak("Opening sign in page");
-            router.push("/login");
-            return;
-        }
-
-        // Navigation - Explore games
-        if (command.includes("explore games") || command.includes("show games") || command.includes("games") || command.includes("go to games") || command.includes("back to games")) {
-            speak("Opening games directory");
-            router.push("/games");
-            return;
-        }
-
-        // Text size up
-        if (command.includes("larger") || command.includes("increase")) {
-            if (textSize === "normal") setTextSize("large");
-            else if (textSize === "large") setTextSize("xl");
-            speak("Text size increased");
-            return;
-        }
-
-        // Text size down
-        if (command.includes("smaller") || command.includes("decrease") || command.includes("normal size")) {
-            if (textSize === "xl") setTextSize("large");
-            else if (textSize === "large") setTextSize("normal");
-            speak("Text size decreased");
             return;
         }
 
@@ -289,6 +286,17 @@ export default function ReviewPage() {
             }
         }
 
+        // N/A toggle commands, e.g. "vision N A", "hearing not applicable", "mark motor N A"
+        const naPattern = command.match(/(vision|visual|hearing|audio|speech|voice|motor|mobility|cognitive|thinking)\s+(?:na|n a|not applicable)/);
+        if (naPattern) {
+            const categoryName = naPattern[1];
+            const categoryId = categoryMap[categoryName];
+            if (categoryId) {
+                handleNaSelect(categoryId);
+                return;
+            }
+        }
+
         // Turn off
         if (command.includes("stop listening") || command.includes("turn off")) {
             stopListening();
@@ -296,17 +304,86 @@ export default function ReviewPage() {
             return;
         }
 
+        // Start writing review / Dictation mode
+        // Handles: "write a review", "write review", "start writing", "dictate review", etc.
+        if (command.includes("write a review") || command.includes("write review") || 
+            command.includes("start writing") || command.includes("dictate review") || 
+            command.includes("begin writing") ||
+            (command.includes("writing") && (command.includes("start") || command.includes("begin")))) {
+            setIsDictating(true);
+            // Focus the textarea immediately
+            setTimeout(() => {
+                reviewTextRef.current?.focus();
+            }, 100);
+            speak("Dictation mode started. Speak your review. Say 'stop writing' when finished.");
+            setVoiceFeedback("Dictation mode: Speak your review");
+            return;
+        }
+
+        // Stop writing review / Exit dictation mode
+        if (command.includes("stop writing") || command.includes("finish writing") || 
+            command.includes("done writing") || command.includes("end writing") ||
+            (command.includes("writing") && (command.includes("stop") || command.includes("finish") || command.includes("done") || command.includes("end")))) {
+            setIsDictating(false);
+            // Blur the textarea to remove focus and prevent further dictation
+            reviewTextRef.current?.blur();
+            speak("Dictation mode stopped");
+            setVoiceFeedback("Dictation mode stopped");
+            setTimeout(() => setVoiceFeedback(""), 2000);
+            return;
+        }
+
         // Help command
         if (command.includes("help") || command.includes("what can i say")) {
-            speak("You can say: rate vision 5 stars, submit review, go to games, cancel, or larger text");
+            speak("You can say: rate vision 5 stars, start writing review, submit review, or cancel");
             return;
+        }
+
+        // Only treat speech as dictation input when dictation mode is explicitly active
+        if (isDictating) {
+            if (command.length > 0) {
+                // Filter out command phrases that might appear in the dictation
+                let dictationText = command.trim();
+                // Remove common command phrases if they appear at the start or anywhere
+                const commandPhrases = [
+                    "write a review", "write review", "start writing", 
+                    "dictate review", "begin writing",
+                    "stop writing", "finish writing", "done writing", "end writing"
+                ];
+                for (const phrase of commandPhrases) {
+                    const lowerText = dictationText.toLowerCase();
+                    if (lowerText.startsWith(phrase)) {
+                        dictationText = dictationText.substring(phrase.length).trim();
+                        break;
+                    }
+                    // Also check if the phrase appears anywhere in the text
+                    if (lowerText.includes(phrase)) {
+                        dictationText = dictationText.replace(new RegExp(phrase, 'gi'), '').trim();
+                        break;
+                    }
+                }
+                
+                // Only add text if there's actual content after filtering
+                if (dictationText.length > 0) {
+                    setReviewText((prev) => {
+                        const currentText = prev.trim();
+                        // Add space if there's existing text and it doesn't end with punctuation
+                        const needsSpace = currentText.length > 0 && 
+                            !currentText.match(/[.!?,;:]$/);
+                        return needsSpace ? `${currentText} ${dictationText}` : `${currentText}${needsSpace ? ' ' : ''}${dictationText}`;
+                    });
+                    // Update feedback to show dictation is active
+                    setVoiceFeedback(`Dictating: "${dictationText}"`);
+                }
+                return;
+            }
         }
 
         // Unknown command - only speak if it's not just background noise
         if (command.length > 3) {
-            speak("I didn't catch that. Try commands like rate vision 5 stars, submit review, or cancel.");
+            speak("I didn't catch that. Try commands like rate vision 5 stars, start writing review, submit review, or cancel.");
         }
-    }, [ratings, reviewText, submitting, textSize, router, stopListening, setRatings, setTextSize, formRef, speak, naSelected]);
+    }, [ratings, reviewText, submitting, router, stopListening, setRatings, setReviewText, formRef, speak, naSelected, handleNaSelect, isDictating]);
 
     // Keep ref updated with latest handleVoiceCommand
     useEffect(() => {
@@ -402,49 +479,18 @@ export default function ReviewPage() {
         }
     }, [isListening, speak, stopListening]);
 
-    /**
-     * Toggle the voice listening state.
-     */
-    const toggleListening = useCallback(() => {
-        if (isListening) {
-            stopListening();
-            speak("Voice control turned off");
-        } else {
+    // Auto-start voice control when component mounts and game data is loaded
+    useEffect(() => {
+        if (!loading && game && !isListening) {
             startListening();
         }
-    }, [isListening, stopListening, startListening, speak]);
+    }, [loading, game, isListening, startListening]);
 
     // Cleanup on unmount
     useEffect(() => {
         return () => stopListening();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-
-    /**
-     * Apply Text Size to Root Element
-     * 
-     * Accessibility feature: Dynamically adjusts text size across the entire page.
-     * Applies CSS classes to document root for global text scaling.
-     * 
-     * Text Size Options:
-     * - normal: Base text size (text-base)
-     * - large: 1.125rem (text-lg)
-     * - xl: 1.25rem (text-xl)
-     * 
-     * Dependencies:
-     * - textSize: Current text size setting
-     */
-    useEffect(() => {
-        const root = document.documentElement;
-        
-        // Remove all text size classes to prevent conflicts
-        root.classList.remove('text-base', 'text-lg', 'text-xl');
-        
-        // Apply current text size class
-        if (textSize === 'normal') root.classList.add('text-base');
-        if (textSize === 'large') root.classList.add('text-lg');
-        if (textSize === 'xl') root.classList.add('text-xl');
-    }, [textSize]);
 
     /**
      * Handle Cancel Action
@@ -634,39 +680,6 @@ export default function ReviewPage() {
     };
 
     /**
-     * Handle N/A Selection (Toggle)
-     * 
-     * Toggles a category between N/A (not applicable) and enabled state.
-     * When N/A is selected, star ratings are disabled and rating is set to 0.
-     * When N/A is clicked again, it deselects N/A and enables star ratings.
-     * 
-     * @param {CategoryId} categoryId - The accessibility category to toggle N/A for
-     */
-    const handleNaSelect = (categoryId: CategoryId) => {
-        const isCurrentlyNa = naSelected[categoryId];
-        
-        if (isCurrentlyNa) {
-            // If N/A is already selected, deselect it and enable ratings
-            setNaSelected((prev) => ({ ...prev, [categoryId]: false }));
-            // Reset rating to 0 so user can select a new rating
-            setRatings((prev) => ({ ...prev, [categoryId]: 0 }));
-            
-            // Provide audio feedback
-            const categoryLabel = CATEGORY_CONFIG.find(c => c.id === categoryId)?.label;
-            speak(`${categoryLabel} ratings enabled`);
-        } else {
-            // If N/A is not selected, select it and disable ratings
-            setNaSelected((prev) => ({ ...prev, [categoryId]: true }));
-            // Set rating to 0
-            setRatings((prev) => ({ ...prev, [categoryId]: 0 }));
-            
-            // Provide audio feedback
-            const categoryLabel = CATEGORY_CONFIG.find(c => c.id === categoryId)?.label;
-            speak(`${categoryLabel} marked as not applicable`);
-        }
-    };
-
-    /**
      * Handle Form Submission
      * 
      * Submits review data to API and handles success/error states.
@@ -807,44 +820,6 @@ export default function ReviewPage() {
             </a>
 
             {/* 
-                Text Size Controls (Accessibility Feature)
-                
-                Allows users to adjust text size for better readability.
-                Options: Normal, Large, Extra Large
-                
-                WCAG 2.1: Resize Text
-            */}
-            <div className={styles.textSizeControls}>
-                <span className={styles.textSizeLabel}>Text Size:</span>
-                <div className={styles.textSizeButtons}>
-                    <button
-                        onClick={() => setTextSize('normal')}
-                        aria-label="Normal text size"
-                        aria-pressed={textSize === 'normal'}
-                        className={`${styles.textSizeButton} ${textSize === 'normal' ? styles.textSizeActive : ''}`}
-                    >
-                        A
-                    </button>
-                    <button
-                        onClick={() => setTextSize('large')}
-                        aria-label="Large text size"
-                        aria-pressed={textSize === 'large'}
-                        className={`${styles.textSizeButton} ${styles.textSizeLarge} ${textSize === 'large' ? styles.textSizeActive : ''}`}
-                    >
-                        A
-                    </button>
-                    <button
-                        onClick={() => setTextSize('xl')}
-                        aria-label="Extra large text size"
-                        aria-pressed={textSize === 'xl'}
-                        className={`${styles.textSizeButton} ${styles.textSizeXL} ${textSize === 'xl' ? styles.textSizeActive : ''}`}
-                    >
-                        A
-                    </button>
-                </div>
-            </div>
-
-            {/* 
                 Main Content Area
                 
                 Semantic HTML5 main element with ID for skip link navigation.
@@ -873,7 +848,6 @@ export default function ReviewPage() {
                             className={styles.avatar}
                         />
                         <div className={styles.headerContent}>
-                            <p className={styles.subtitle}>Write your public review</p>
                             <h1 className={styles.title}>{game.title}</h1>
                             <p className={styles.subtitle}>
                                 {game.developer} · Overall rating {game.overall_rating ?? '—'}
@@ -895,7 +869,7 @@ export default function ReviewPage() {
                     >
                         {/* Form Heading */}
                         <div className={styles.formHeading}>
-                            <h2>Project ratings</h2>
+                            <h2>Game ratings</h2>
                             <p>Select a star rating for each accessibility area below.</p>
                         </div>
 
@@ -1005,19 +979,25 @@ export default function ReviewPage() {
                         <div className={styles.reviewField}>
                             <label htmlFor="reviewText" id="review-label">
                                 Write your review
+                                {isDictating && (
+                                    <span className={styles.dictationIndicator} aria-live="polite">
+                                        {' '}🎤 Dictation mode active
+                                    </span>
+                                )}
                             </label>
                             <textarea
                                 id="reviewText"
                                 name="reviewText"
+                                ref={reviewTextRef}
                                 className={styles.textarea}
-                                placeholder="Share thoughts about the game and its accessibility features."
+                                placeholder={isDictating ? "Speak your review... Say 'stop writing' when finished." : "Share thoughts about the game and its accessibility features."}
                                 maxLength={MAX_REVIEW_LENGTH}
                                 minLength={MIN_REVIEW_LENGTH}
                                 value={reviewText}
                                 onChange={(event) => setReviewText(event.target.value)}
                                 // ARIA attributes for screen reader support
                                 aria-labelledby="review-label"
-                                aria-describedby="review-help"
+                                aria-describedby={isDictating ? "review-help review-dictation" : "review-help"}
                                 aria-required="true"
                                 required
                             />
@@ -1026,6 +1006,11 @@ export default function ReviewPage() {
                                 <span>Write at least {MIN_REVIEW_LENGTH} characters.</span>
                                 <span>{reviewText.length}/{MAX_REVIEW_LENGTH}</span>
                             </div>
+                            {isDictating && (
+                                <div id="review-dictation" className={styles.dictationHint} role="status" aria-live="polite">
+                                    Speak your review. Say &quot;stop writing&quot; when finished.
+                                </div>
+                            )}
                         </div>
 
                         {/* 
@@ -1088,40 +1073,18 @@ export default function ReviewPage() {
             </main>
 
             {/* 
-                Voice Control UI (Accessibility Feature)
+                Voice Control Feedback (Accessibility Feature)
                 
-                Floating voice control button with visual feedback.
-                Supports hands-free form interaction via voice commands.
+                Displays voice feedback for hands-free form interaction via voice commands.
+                Voice control starts automatically when the page loads.
             */}
-            <div className={styles.voiceControlContainer}>
-                {voiceFeedback && (
+            {voiceFeedback && (
+                <div className={styles.voiceControlContainer}>
                     <div className={styles.voiceFeedback} role="status" aria-live="polite">
                         {voiceFeedback}
                     </div>
-                )}
-                <button
-                    onClick={toggleListening}
-                    aria-label={isListening ? 'Stop voice control' : 'Start voice control'}
-                    className={`${styles.voiceButton} ${isListening ? styles.voiceButtonActive : ''}`}
-                >
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className={styles.voiceIcon}
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        aria-hidden="true"
-                    >
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
-                        />
-                    </svg>
-                </button>
-                <p className={styles.voiceHint}>Say &quot;Hey Access&quot;</p>
-            </div>
+                </div>
+            )}
         </>
     );
 }

@@ -1,3 +1,7 @@
 export default function Page() {
-    return <p>Login/Sign Up Page</p>;
+    return (
+        <main>
+            <p>Login/Sign Up Page</p>
+        </main>
+    );
 }

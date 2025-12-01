@@ -1,59 +1,32 @@
-'use client'
+import {getCategories, getTags} from '@/app/lib/data'
+import AddGame from '@/components/admin/addGame'
+import styles from '../../../../styles/admin-game-form.module.css'
+import {JSX} from "react";
+import {Metadata} from "next";
 
-import { addGame } from '@/app/lib/game-actions'
-import {useState, useEffect, JSX} from 'react'
-import GameForm from '@/components/admin/GameForm'
-import SuccessPopup from '@/components/admin/SuccessPopup'
-import styles from '../../../../styles/game-add.module.css'
+export const metadata: Metadata = {
+    title: "Add Game form",
+};
 
 /**
  * Add Game Page
  *
- * Admin page for adding new games to the database.
- * Handles form submission and displays success notification.
+ * Page for admin to add new games using the Add Game form.
  *
  * https://legacy.reactjs.org/docs/introducing-jsx.html
  *
- * @returns {JSX.Element} The add game page with form and success popup
+ * @returns {Promise<JSX.Element>} The add game page
  */
-export default function Page(): JSX.Element {
-    // State to control success popup visibility
-    const [showSuccess, setShowSuccess] = useState(false)
+export default async function Page(): Promise<JSX.Element> {
+    // Fetch categories server-side
+    const categories = await getCategories()
+    const tags = await getTags()
 
-    /**
-     * Auto-hide success popup after 3 seconds
-     */
-    useEffect(() => {
-        if (showSuccess) {
-            const timer = setTimeout(() => setShowSuccess(false), 3000)
-            return () => clearTimeout(timer)
-        }
-    }, [showSuccess])
-
-    /**
-     * Handles form submission by calling the server action
-     * and displaying success notification
-     *
-     * @param {FormData} formData - The form data containing game details
-     */
-    async function handleSubmit(formData: FormData) {
-        try {
-            await addGame(formData)
-            setShowSuccess(true)
-        } catch (error) {
-            console.error('Form submission error:', error)
-        }
-    }
 
     return (
         <main className={styles.container}>
-            {/* Success notification popup */}
-            {showSuccess && <SuccessPopup message="Game successfully added!" />}
-
             <h1 className={styles.title}>Add New Game</h1>
-
-            {/* Main game input form */}
-            <GameForm onSubmit={handleSubmit} />
+            <AddGame categories={categories} tags={tags} />
         </main>
     )
 }
