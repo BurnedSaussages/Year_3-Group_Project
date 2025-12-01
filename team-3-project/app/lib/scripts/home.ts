@@ -16,7 +16,11 @@ export interface Game {
   title: string;
   description: string;
   image: string;
-  access_type: string;
+  cognitive_accessible: boolean;
+  hearing_accessible: boolean;
+  motor_accessible: boolean;
+  speech_accessible: boolean;
+  vision_accessible: boolean;
 }
 
 export async function getGameDetails(): Promise<Game[]> {
@@ -25,20 +29,32 @@ export async function getGameDetails(): Promise<Game[]> {
     conn = await pool.getConnection();
 
     const rows = await conn.query(`
-      SELECT game_id, title, description, thumbnail, accessibility_description
+      SELECT
+        game_id,
+        title,
+        description,
+        thumbnail,
+        cognitive_accessible,
+        hearing_accessible,
+        motor_accessible,
+        speech_accessible,
+        vision_accessible
       FROM games;
     `);
     const games: Game[] = (rows as any[]).map((g) => ({
-        id: g.game_id,
-        title: g.title,
-        description: g.description,
-        image: g.thumbnail,
-        access_type: g.accessibility_description,
-      }));
+      id: g.game_id,
+      title: g.title,
+      description: g.description,
+      image: g.thumbnail,
+      cognitive_accessible: g.cognitive_accessible,
+      hearing_accessible: g.hearing_accessible,
+      motor_accessible: g.motor_accessible,
+      speech_accessible: g.speech_accessible,
+      vision_accessible: g.vision_accessible,
+    }));
 
     return games as Game[];
   } catch (err) {
-    console.error("Error fetching game details:", err);
     throw err;
   } finally {
     if (conn) conn.release();
