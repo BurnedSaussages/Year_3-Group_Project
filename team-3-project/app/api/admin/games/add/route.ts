@@ -1,6 +1,7 @@
 import { writeFile } from 'fs/promises';
 import { join } from 'path';
 import { NextRequest, NextResponse } from 'next/server';
+import {randomUUID} from "node:crypto";
 
 /**
  * File Upload API Endpoint
@@ -18,19 +19,13 @@ import { NextRequest, NextResponse } from 'next/server';
  */
 export async function POST(req: NextRequest): Promise<NextResponse> {
     try {
-        // Extract file and title from form data
+        // Extract file from form data
         const formData = await req.formData();
         const file = formData.get('file') as File;
-        const title = formData.get('title') as string;
 
         // Validate file upload
         if (!file) {
             return NextResponse.json({ error: 'No file uploaded' }, { status: 400 });
-        }
-
-        // Validate game title has been input (needed for filename)
-        if (!title) {
-            return NextResponse.json({ error: 'No title provided' }, { status: 400 });
         }
 
         // Convert file to buffer
@@ -40,15 +35,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         // Get file extension from uploaded file
         const extension = file.name.split('.').pop()?.toLowerCase() || 'png';
 
-        // Use title as-is with proper capitalization and spaces
-        // Only remove truly problematic characters like / \ : * ? " < > |
-        const sanitizedTitle = title
-            .replace(/[/\\:*?"<>|]/g, '')
-            .trim();
-
-        // Create file name: "Game Name.jpg" (keeps capitalization and spaces)
-        // This matches the homepage setup.
-        const filename = `${sanitizedTitle}.${extension}`;
+        // Generate random filename using UUID
+        // https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID
+        const randomName = randomUUID();
+        const filename = `${randomName}.${extension}`;
 
         // Save to public directory
         const filepath = join(process.cwd(), 'public', filename);

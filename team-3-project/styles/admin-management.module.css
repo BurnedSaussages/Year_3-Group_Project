@@ -61,7 +61,7 @@ body, html {
 .input:hover,
 .searchInput:hover {
   background: var(--background);
-  border-color: color-mix(in srgb, white 20%, var(--button));
+  border-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
 }
 
 .input:focus,
@@ -96,7 +96,7 @@ body, html {
 
 .button:hover,
 .addButton:hover {
-  background: color-mix(in srgb, black 20%, var(--button));
+  background: color-mix(in srgb, var(--button-text) 20%, var(--button));
   transform: translateY(-2px) scale(1.1);
   border: 1px solid var(--button);
 }

@@ -118,7 +118,7 @@
   }
   
   .search-btn:hover {
-    background-color: color-mix(in srgb, black 20%, var(--button));
+    background-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
   }
   
   /* Filter Buttons */

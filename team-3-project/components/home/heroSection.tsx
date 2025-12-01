@@ -99,7 +99,7 @@ const HeroSection: FC = (): JSX.Element => {
    */
   const handleFilterClick = (filterType: string): void => {
     router.push(
-      `/games?query=${encodeURIComponent(searchText)}&filter=${encodeURIComponent(filterType)}`
+      `/games?query=${encodeURIComponent(searchText)}&disability=${encodeURIComponent(filterType)}`
     );
   };
 

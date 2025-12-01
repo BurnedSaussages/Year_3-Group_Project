@@ -125,7 +125,7 @@
 .helpfulButton:hover,
 .replyButton:hover {
     background-color: var(--results-hover);
-    border-color: color-mix(in srgb, black 20%, var(--button));
+    border-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
 }
 
 .viewRatingButton:focus-visible,
@@ -284,7 +284,7 @@
     display: block;
     margin: 2rem auto 0;
     padding: 0.75rem 2rem;
-    background-color: color-mix(in srgb, black 20%, var(--button));
+    background-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
     color: var(--button-text);
     border: none;
     border-radius: 0.375rem;
@@ -348,7 +348,7 @@
 
 .sortButton:hover {
     background-color: var(--results-hover);
-    border-color: color-mix(in srgb, black 20%, var(--button));
+    border-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
 }
 
 .sortButton:focus-visible {
@@ -386,7 +386,7 @@
 }
 
 .sortDropdown::-webkit-scrollbar-thumb {
-    background-color: color-mix(in srgb, black 20%, var(--button));
+    background-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
     border-radius: 10px;
     border: 2px solid var(--results);
 }
@@ -397,7 +397,7 @@
 
 .sortDropdown {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, black 20%, var(--button)) var(--results);
+    scrollbar-color: color-mix(in srgb, var(--button-text) 20%, var(--button)) var(--results);
 }
 
 .sortOption {
@@ -416,12 +416,12 @@
 
 .sortOption:focus {
     background: var(--results-hover);
-    outline: 2px solid color-mix(in srgb, black 20%, var(--button));
+    outline: 2px solid color-mix(in srgb, var(--button-text) 20%, var(--button));
     outline-offset: -2px;
 }
 
 .sortSelected {
-    background: color-mix(in srgb, black 20%, var(--button)) !important;
+    background: color-mix(in srgb, var(--button-text) 20%, var(--button)) !important;
     color: var(--button-text);
     font-weight: 600;
 }
@@ -431,7 +431,7 @@
 }
 
 .sortSelected:focus {
-    background: color-mix(in srgb, black 20%, var(--button)) !important;
+    background: color-mix(in srgb, var(--button-text) 20%, var(--button)) !important;
     outline: 2px solid white;
     outline-offset: -2px;
 }

@@ -140,12 +140,12 @@
 }
 
 .storeButton:hover:not(.disabled) {
-    background-color: color-mix(in srgb, black 20%, var(--button));
+    background-color: color-mix(in srgb, var(--background) 20%, var(--button));
     color: var(--button-text) !important;
 }
 
 .storeButton:focus:not(.disabled) {
-    outline: 2px solid color-mix(in srgb, white 60%, var(--button));
+    outline: 2px solid color-mix(in srgb, var(--button-text)60%, var(--button));
     outline-offset: 2px;
 }
 
