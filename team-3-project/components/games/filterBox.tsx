@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import Checkbox from "@/components/games/checkbox";
 import RadioButton from "@/components/games/radioButton";
 import styles from "@/styles/games.module.css";
+import {connectSearchQuery} from "@/app/lib/utils/connectSearchQuery";
+import {toSentenceCase} from "@/app/lib/utils/toSentenceCase";
 
 /**
  * Utility type to get the filter's controller from a Fuse.js search
@@ -41,7 +43,7 @@ genres.map((genre: string) => options.push({value: genre, label: toSentenceCase(
 /**
  * Props for the FilterBox component
  */
-export interface FilterBoxProps {
+interface FilterBoxProps {
     searchFilter: string;
     disabilityFilter: string;
     genreFilter: string;
@@ -178,27 +180,22 @@ export default function FilterBox(
             if (searchFilter != debouncedSearch || disabilityFilter != newDisabilityString || genreFilter != debouncedGenre.value
                 || platformFilter != debouncedPlatform) {
                 if (debouncedSearch != "") {
-                    query = addSearchQueryConnector(query);
-                    query = query.concat(`query=${debouncedSearch}`);
+                    query = connectSearchQuery(query, `query=${debouncedSearch}`);
                 }
                 if (newDisabilityString != "") {
-                    query = addSearchQueryConnector(query);
-                    query = query.concat(`disability=${newDisabilities.join("+")}`);
+                    query = connectSearchQuery(query, `disability=${newDisabilities.join("+")}`);
                 }
                 if (debouncedGenre.value != "") {
-                    query = addSearchQueryConnector(query);
-                    query = query.concat(`genre=${debouncedGenre.value}`);
+                    query = connectSearchQuery(query, `genre=${debouncedGenre.value}`);
                 }
                 if (debouncedPlatform != "") {
-                    query = addSearchQueryConnector(query);
-                    query = query.concat(`platform=${debouncedPlatform}`);
+                    query = connectSearchQuery(query, `platform=${debouncedPlatform}`);
                 }
                 paramsChanged = true;
             }
 
             // sort is handled in GamePageContent, so it remains static for this function
-            query = addSearchQueryConnector(query);
-            query = query.concat(`sort=${sort}`);
+            query = connectSearchQuery(query, `sort=${sort}`);
 
             // only updates the URL parameters if the filters are different
             if (paramsChanged) {
@@ -315,21 +312,6 @@ function isFiltered(name: string, filter?: string): boolean {
 }
 
 /**
- * Utility function to make the first letter in a string uppercase and the rest of the letters lowercase. Mostly used to
- * turn the lowercase filter name into a format presentable for the user
- * @param {string} words - the string to turn into sentence case
- * @returns {string} the uppercase first letter and lowercase other letters as a single string
- * @example
- * // returns "Vision"
- * toSentenceCase("vision");
- */
-export function toSentenceCase(words: string): string {
-    let x = words.slice(0, 1).toUpperCase();
-    let y = words.slice(1).toLowerCase();
-    return x+y;
-}
-
-/**
  * Creates a Fuse instance to return the checkbox id for a specific filter, using the list of disabilities to create a
  * list of filter names and checkboxes, with the custom FilterCheckboxID type defined at the top of the page.
  *
@@ -344,26 +326,4 @@ function getFilterFuse(disabilities: string[], setters: any[]): Fuse<DisabilityC
         filters.push({name: disabilities[i], setter: setters[i]});
     }
     return new Fuse<DisabilityCheckboxSetter>(filters, {keys: ["name"], threshold: 0.4});
-}
-
-/**
- * Utility function to put the right separator between each section of the URL query. This code was repeated in
- * each section of the useEffect, so it was abstracted out into its own function to tidy up the code and make
- * it clearer to understand
- * @param {string} query - the initial URL query string
- * @returns {string} the same query with "?" or "+" appended to it
- * @example
- * // returns "?"
- * addQueryConnector("")
- * @example
- * // returns "?disability=vision+"
- * addQueryConnector("?disability=vision")
- */
-export function addSearchQueryConnector(query: string): string {
-    if (!query.includes("?")) {
-        query = query.concat("?");
-    } else {
-        query = query.concat("&");
-    }
-    return query;
 }

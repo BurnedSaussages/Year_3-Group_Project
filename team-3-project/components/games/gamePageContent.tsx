@@ -5,13 +5,14 @@ import SpeechRecognition, {useSpeechRecognition} from "react-speech-recognition"
 import Select from "react-select";
 import FocusTrap from "focus-trap-react";
 import {useRouter} from "next/navigation";
-import FilterBox, {addSearchQueryConnector} from "@/components/games/filterBox";
+import FilterBox from "@/components/games/filterBox";
 import ResultsList from "@/components/games/resultsList";
 import ModalDialog from "@/components/games/modalDialog";
 import FilterIcon from "@/components/icons/filterIcon";
 import CloseIcon from "@/components/icons/closeIcon";
 import {GameOverview} from "@/app/lib/definitions";
 import styles from "@/styles/games.module.css";
+import {connectSearchQuery} from "@/app/lib/utils/connectSearchQuery";
 
 /**
  * Options for the Select component (from React Select)
@@ -185,24 +186,20 @@ const GamePageContent: React.FC<GamePageContentProps> = (
     useEffect(() => {
         let query = `${isAdmin}/games`;
         if (searchFilter!="") {
-            query = addSearchQueryConnector(query);
-            query = query.concat(`query=${searchFilter}`);
+            query = connectSearchQuery(query, `query=${searchFilter}`);
         }
         if (disabilityFilter!="") {
-            query = addSearchQueryConnector(query);
-            query = query.concat(`disability=${disabilityFilter}`);
+            query = connectSearchQuery(query, `disability=${disabilityFilter}`);
         }
         if (genreFilter!="") {
-            query = addSearchQueryConnector(query);
-            query = query.concat(`genre=${genreFilter}`);
+            query = connectSearchQuery(query, `genre=${genreFilter}`);
         }
         if (platformFilter!="") {
-            query = addSearchQueryConnector(query);
-            query = query.concat(`platform=${platformFilter}`);
+            query = connectSearchQuery(query, `platform=${platformFilter}`);
         }
         if (sort != sortSelected.value) {
-            query = addSearchQueryConnector(query);
-            router.replace(`${query}sort=${sortSelected.value}`);
+            query = connectSearchQuery(query, `sort=${sortSelected.value}`);
+            router.replace(`${query}`);
         }
     }, [searchFilter, disabilityFilter, genreFilter, platformFilter, sort, sortSelected]);
 
