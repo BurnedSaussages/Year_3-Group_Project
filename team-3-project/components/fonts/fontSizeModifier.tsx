@@ -6,13 +6,56 @@ import FocusTrap from "focus-trap-react";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 import Fuse from "fuse.js";
 
-type Page = "Dark" | "Normal" | "Light";
+/**
+ * Represents the available shade pages used when choosing a color palette.
+ * 
+ * - `"Dark"`   → uses index 1 of the palette  
+ * - `"Normal"` → uses index 2 of the palette  
+ * - `"Light"`  → uses index 3 of the palette  
+ */
+export type Page = "Dark" | "Normal" | "Light";
 
+/**
+ * Structure stored in localStorage representing a saved palette for a color group.
+ */
 interface SavedColor {
   palette: string[];
   page: Page;
 }
 
+/**
+ * Props for the ColorPicker component.
+ * 
+ * The picker allows selecting a color palette (with different shade pages)
+ * for a given UI "group" such as Button, Logo left, Logo right, etc.
+ */
+interface ColorPickerProps {
+  open: boolean;
+  onClose: () => void;
+
+  /**
+   * Called when a palette is selected.
+   * @param palette The selected color palette.
+   * @param page The shade page used when selecting.
+   */
+  onSelect: (palette: string[], page: Page) => void;
+
+  /** Current shade page ("Dark" | "Normal" | "Light"). */
+  page?: Page;
+
+  /** The currently active color group being edited. */
+  activeGroup?: string | null;
+}
+
+/**
+ * A modal color picker UI which allows:
+ * - switching between shade pages (Dark/Normal/Light)
+ * - selecting a palette from the available predefined colors
+ * - closing via outside click or Escape
+ *
+ * This component does not handle applying styles itself; it
+ * receives callbacks so the parent component can apply them.
+ */
 interface ColorPickerProps {
   open: boolean;
   onClose: () => void;
@@ -114,7 +157,23 @@ const ColorPicker = ({
     </FocusTrap>
   );
 };
-
+/**
+ * Main accessibility settings popup.
+ *
+ * This component controls:
+ * - font size scaling
+ * - font family selection (with dropdown + keyboard support)
+ * - bold toggle
+ * - color group customization
+ * - color picker modal
+ * - voice command handling via react-speech-recognition
+ * - persistence of all settings via localStorage
+ *
+ * It also updates CSS variables directly on :root to apply
+ * visual changes instantly across the entire application.
+ *
+ * @param onClose Called when the user closes the popup.
+ */
 export default function FontColorPopup({ onClose }: { onClose: () => void }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeGroup, setActiveGroup] = useState<string | null>(null);

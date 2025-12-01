@@ -228,9 +228,9 @@ export default function Header({ role = "admin" }: Props) {
           ) : null}
         </div>
       )}
-      <p style={{position: 'absolute', top: '100px', left: '20px', color: 'red'}}>
+      {/* <p style={{position: 'absolute', top: '100px', left: '20px', color: 'red'}}>
         {listening ? transcript : "Nothing"}
-      </p>
+      </p> */}
       {showPopup && (
         <FontColorPopup onClose={() => setShowPopup(false)}/>
       )}
