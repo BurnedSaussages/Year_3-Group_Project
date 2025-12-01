@@ -18,7 +18,7 @@ html, body {
 
 /* blurs the background when the filters are open on mobile */
 .dialog-background {
-    filter: none;
+    display: none;
 }
 
 /* utility button class*/
@@ -56,14 +56,31 @@ html, body {
     display: flex;
     flex-direction: row;
     width: 100%;
+    align-items: end;
+    padding-right: 32px;
 }
 
 .search-heading {
-    font-size: 1.5rem;
+    font-size: 1.75rem;
     font-weight: 700;
     padding-top: 16px;
-    margin-left: 32px;
+    margin: 0 32px;
     width: 100%;
+    align-self: center;
+}
+
+.heading-buttons-container {
+    display: flex;
+    flex-direction: row;
+}
+
+.sort-select {
+    width: 100%;
+    min-width: 150px;
+}
+.sort-select-focus {
+    width: 100%;
+    min-width: 150px;
 }
 
 .show-filter-button {
@@ -86,13 +103,17 @@ html, body {
 }
 
 .filters-container {
+    display: block;
     background-color: var(--card-background);
     margin: 16px 0 16px 32px;
     padding: 16px;
     border-radius: 0.375rem;
-    width: 20%;
+    width: 25%;
     min-width: 200px;
     height: fit-content;
+}
+.mobile-filters-container {
+    display: none;
 }
 
 .filters-heading {
@@ -105,33 +126,114 @@ html, body {
     font-weight: 600;
 }
 
+.filters-container legend {
+    padding-top: 8px;
+}
+
+.filters-container fieldset {
+    padding-bottom: 8px;
+}
+
 /* hidden on desktop, only shown on mobile */
 .close-filter-icon,
 .apply-filter-button {
     display: none;
 }
 
-/* FILTER CHECKBOXES ************************************************************************************************ */
+.search-input {
+    background-color: var(--background);
+    padding: 4px;
+    border: 2px solid var(--purple-light);
+    border-radius: 0.375rem;
+    width: 100%;
+    transition: 0.2s ease;
+}
+.search-input:hover {
+    border: 2px solid var(--purple-main);
+}
 
-.checkbox {
+/* FILTER CHECKBOXES AND RADIO BUTTONS ****************************************************************************** */
+
+.checkbox,
+.radio-button {
     display: flex;
 }
-.checkbox:hover * {
+.checkbox:hover *,
+.radio-button:hover * {
     cursor: pointer;
 }
 
 /* https://www.geeksforgeeks.org/css/how-to-set-checkbox-size-in-html-css/ */
-.checkbox input[type="checkbox"] {
+.checkbox input[type="checkbox"],
+.radio-button input[type="radio"] {
     width: 16px;
     height: 16px;
     align-self: center;
     accent-color: var(--purple-main);
 }
 
-.checkbox label {
+.checkbox label,
+.radio-button label {
     padding-left: 4px;
     user-select: none;
     align-self: center;
+}
+
+/* FILTER SELECT DROPDOWNS ****************************************************************************************** */
+
+.filters-select,
+.sort-select {
+    width: 100%;
+    padding: 4px 8px;
+    border: 2px solid var(--purple-light);
+    border-radius: 0.375em;
+    background-color: var(--background-secondary);
+    display: flex;
+    flex-direction: row;
+}
+.filters-select-focus,
+.sort-select-focus {
+    width: 100%;
+    padding: 4px 8px;
+    border: 2px solid white;
+    border-radius: 0.375em;
+    background-color: var(--background-secondary);
+    display: flex;
+    flex-direction: row;
+    transition: 0.2s ease;
+}
+.filters-select:hover,
+.sort-select:hover {
+    cursor: pointer;
+    border-color: var(--purple-main);
+}
+.filters-select:focus,
+.sort-select:focus {
+    background-color: var(--purple-light);
+}
+
+.filters-option,
+.sort-option {
+    background: var(--background-secondary);
+    padding: 4px 8px;
+    width: 100%;
+    text-align: start;
+}
+.filters-option-focus,
+.sort-option-focus {
+    background-color: var(--purple-light);
+    padding: 4px 8px;
+    width: 100%;
+    text-align: start;
+}
+.filters-option:hover,
+.sort-option:hover {
+    background-color: var(--purple-light);
+    cursor: pointer;
+}
+.filters-option:checked,
+.sort-option:checked {
+    background-color: var(--purple-light);
 }
 
 /* SEARCH RESULTS SECTION ******************************************************************************************* */
@@ -139,13 +241,14 @@ html, body {
 .results-list {
     width: 100%;
     background: var(--background-secondary);
+    padding: 0 32px;
 }
 
 .results-container {
     display: flex;
     flex-direction: row;
     background-color: var(--card-background);
-    margin: 16px 32px;
+    margin: 16px 0;
     border-radius: 0.375rem;
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     transition: background-color 0.2s, box-shadow 0.2s
@@ -301,7 +404,16 @@ html, body {
 @media (max-width: 768px) {
     /* blurs the background when the filters box is open */
     .dialog-background {
-        filter: blur(var(--blur-xs));
+        /*filter: blur(var(--blur-xs));*/
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
     /* flexbox to keep the icon and text in line */
@@ -310,19 +422,38 @@ html, body {
         flex-direction: row;
         justify-self: end;
         align-self: end;
-        margin-right: 32px;
         padding-left: 12px;
+        margin: 0 8px;
+    }
+
+    .sort-select,
+    .sort-select-focus {
+        height: 40px;
     }
 
     /* acts as a modal dialog on mobile */
     .filters-container {
+        display: none;
+    }
+    .mobile-filters-container {
+        display: block;
         position: fixed;
         top: 80px;
-        width: 85%;
-        overflow: auto;
+        background-color: var(--background);
+        padding: 16px;
+        border-radius: 0.375rem;
+        max-width:calc(100% - 60px);
+        /*max-height:calc(100% - 80px);*/
+        overflow: clip;
         border: 2px solid;
         border-color: var(--purple-light);
         z-index: 1;
+    }
+
+    /* https://medium.com/@ResearchNowEng/making-perfectly-sized-centered-scrollable-modals-a36da09b68e6 */
+    .scrollable {
+        overflow: auto;
+        max-height:calc(100vh - 250px);
     }
 
     .filters-heading {
@@ -333,14 +464,30 @@ html, body {
         font-size: 1.75rem;
     }
 
-    .checkbox input[type="checkbox"] {
+    .search-input {
+        font-size: 1.5rem;
+    }
+
+    .checkbox input[type="checkbox"],
+    .radio-button input[type="radio"] {
         width: 24px;
         height: 24px;
     }
 
-    .checkbox label {
+    .checkbox label,
+    .radio-button label {
         font-size: 1.5rem;
         padding: 4px 8px;
+    }
+
+    .filters-select,
+    .filters-select-focus {
+        font-size: 1.5rem;
+    }
+    .filters-option,
+    .filters-option-focus {
+        padding: 8px;
+        font-size: 1.25rem !important;
     }
 
     .close-filter-icon {
@@ -358,8 +505,8 @@ html, body {
     .apply-filter-button {
         display: block;
         width: 100%;
-        font-size: 1.2rem;
-        margin-top: 8px;
+        font-size: 1.5rem;
+        margin-top: 16px;
     }
 
     /* MOBILE RESULTS SECTION *************************************************************************************** */
@@ -377,6 +524,19 @@ html, body {
     .results-thumbnail {
         width: 128px;
         padding: 12px;
+    }
+}
+
+@media (max-width: 636px) {
+    .heading-container {
+        flex-direction: column;
+        padding-left: 32px;
+        padding-right: 0;
+        width: 100%;
+        align-items: start;
+    }
+    .show-filter-button {
+        margin-left: 0;
     }
 }
 
@@ -405,8 +565,11 @@ html, body {
     justify-content: center;
     align-items: center;
 
-    width: 56px;
-    height: 56px;
+    align-self: end;
+    margin-left: 8px;
+
+    min-width: 40px;
+    height: 40px;
 
     border-radius: 0.375rem; /* matches result cards */
     background: var(--button-bg, var(--results-hover));
