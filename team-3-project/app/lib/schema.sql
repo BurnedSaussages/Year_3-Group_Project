@@ -156,7 +156,6 @@ FROM games g;
 CREATE TABLE IF NOT EXISTS password_resets (
                                                email VARCHAR(255) NOT NULL,
                                                token VARCHAR(64) NOT NULL,
-                                               expires_at DATETIME NOT NULL,
                                                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                                                PRIMARY KEY (email),
                                                INDEX idx_token (token)

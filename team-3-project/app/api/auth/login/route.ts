@@ -80,7 +80,14 @@ export async function POST(request: NextRequest) {
                 maxAge: 604800,           // 7 days in seconds (7 * 24 * 60 * 60)
                 path: '/',                // Available across entire site
             });
-
+            response.cookies.set('role', user.role, {
+                httpOnly: false,                 // This one can be accessible by JS if needed
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: 'strict',
+                maxAge: 604800,
+                path: '/',
+            });
+            
             // Success: authenticated + cookie set
             return response;
 

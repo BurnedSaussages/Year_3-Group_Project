@@ -19,19 +19,50 @@ interface Props {
   role?: string;
 }
 
-export default function Header({ role = "admin" }: Props) {
+/**
+ * Reads a cookie by name from document.cookie
+ * @param name - The name of the cookie to read
+ * @returns string | undefined - The cookie value, or undefined if not found
+ */
+function getCookie(name: string): string {
+  if (typeof document === "undefined") return "guest";
+  const cookies = document.cookie.split(";").map(c => c.trim());
+  for (const cookie of cookies) {
+    if (cookie.startsWith(name + "=")) {
+      return cookie.split("=")[1].toLowerCase();
+    }
+  }
+  return "guest";
+}
+
+
+
+export default function Header({ role = "guest" }: Props) {
   const router = useRouter();
   const pathname = usePathname();
-  let guest = false;
-  let user = false; 
-  let isAdmin = false;
-  if (role.toLowerCase() === "guest") guest=true // Assuming "guest" means not logged in
-  if (role.toLowerCase() === "user") user=true // Regular user is logged in, but not admin
-  if (role.toLowerCase() === "admin") isAdmin=true // Admin is logged in and has admin privileges
-  
 
-  // Determine the role of the user
-  const isOnAdminPages = pathname.startsWith("/admin"); // Check if we're on an admin page
+  // Role state
+  const [roleState, setRoleState] = useState(role);
+
+  // Run once on first load
+  useEffect(() => {
+    setRoleState(getCookie("role"));
+  }, []);
+
+  // Run every time the URL path changes (ensures homepage updates role instantly)
+  useEffect(() => {
+    setRoleState(getCookie("role"));
+  }, [pathname]);
+
+  // Role booleans
+  const lowerRole = roleState.toLowerCase();
+  const guest = lowerRole === "guest";
+  const user  = lowerRole === "user";
+  const admin = lowerRole === "admin";
+
+  // Detect if on admin routes
+  const isOnAdminPages = pathname.startsWith("/admin");
+
   /** State for mobile menu open/closed toggle */
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -55,7 +86,7 @@ export default function Header({ role = "admin" }: Props) {
   /**
    * Admin-specific voice commands only when we're on the admin page.
    */
-  if (isAdmin) {
+  if (admin) {
     commands.push(
       { command: ["Go to Admin", "Admin", "Go admin", "Admin Page"], callback: () => router.push("/admin") }
     )
@@ -162,7 +193,7 @@ export default function Header({ role = "admin" }: Props) {
                 </Link>
               </div>
             </>
-          ) : isAdmin ? (
+          ) : admin ? (
             // Admin-specific links
             <>
               <Link href="/admin" className={styles["nav-link"]} aria-label="Admin">Admin</Link>
@@ -205,7 +236,7 @@ export default function Header({ role = "admin" }: Props) {
               <Link href="/about" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>About</Link>
               <Link href="/account" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Account Details</Link>
             </>
-          ) : isAdmin ? (
+          ) : admin ? (
             // Admin-specific mobile menu
             <>
               <Link href="/admin" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Admin</Link>
