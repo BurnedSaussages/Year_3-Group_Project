@@ -31,6 +31,7 @@
 import HeaderAccount from "../components/header";
 import { colorGroups } from "@/components/fonts/colors";
 import "@/app/globals.css";
+import ApplyStyles from "./ApplyStyles";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
 
@@ -121,6 +122,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: setInitialStyles }} />
       </head>
       <body>
+        {/* <ApplyStyles /> */}
         <HeaderAccount />
         <main>{children}</main>
       </body>
