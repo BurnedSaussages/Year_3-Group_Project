@@ -182,7 +182,7 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
   const [fontFamily, setFontFamily] = useState<string>(FONT_LIST[0]);
   const [isBold, setIsBold] = useState(false);
   const [currentColors, setCurrentColors] = useState<Record<string, string>>({});
-
+  const [isAnyHovered, setIsAnyHovered] = useState(false);
   const fontDropdownRef = useRef<HTMLDivElement>(null);
   const dropdownItemsRef = useRef<(HTMLLIElement | null)[]>([]);
   const [fontDropdownOpen, setFontDropdownOpen] = useState(false);
@@ -637,9 +637,12 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
                     <li
                       key={f}
                       ref={el => {(dropdownItemsRef.current[i] = el)}}
-                      className={`${styles.dropdownItem} ${i === focusedIndex ? "focused-font" : ""}`}
+                      className={`${styles.dropdownItem} ${i === focusedIndex && !isAnyHovered ? "focused-font" : ""}`}
                       style={{ fontFamily: f }}
-                      onClick={() => {
+                      onMouseEnter={() => {setIsAnyHovered(true);setFocusedIndex(i)}}
+                      onMouseLeave={() => setIsAnyHovered(false)}
+                      onClick={(e) => {
+                        e.stopPropagation();
                         setFontFamily(f);
                         setFocusedIndex(i);
                         setFontDropdownOpen(false);

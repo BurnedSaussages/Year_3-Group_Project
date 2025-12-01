@@ -326,7 +326,14 @@
   transition: all 0.2s ease;
 }
 
- :global(.focused-font) {
+.dropdownItem:hover {
+  background: var(--card-background-hover);
+  font-weight: 700;
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 2px var(--button);
+}
+
+:global(.focused-font) {
   background: var(--card-background-hover);
   font-weight: 700;
   color: var(--foreground);
