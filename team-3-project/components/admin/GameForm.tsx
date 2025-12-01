@@ -358,7 +358,7 @@ const GameForm = forwardRef<GameFormHandle, GameFormProps>(function GameForm(
                 {/* Helper text for file requirements */}
                 <p id="thumbnail-description" className={styles.helperText}>
                     {gameData?.thumbnail
-                        ? 'Upload a new image to replace the current thumbnail (optional)'
+                        ? 'Upload a new image to replace the current thumbnail (PNG, JPG, or WebP)'
                         : 'Upload an image for the game (PNG, JPG, or WebP)'}
                 </p>
 
