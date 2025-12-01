@@ -54,11 +54,60 @@ export const colors: Record<string, string[]> = {
     plum:        ["#702A68", "#84337F", "#DDA0DD", "#E6A6E6", "#F3E8FF"],
   
     // Greys + Browns
-    grey:        ["#333333", "#4D4D4D", "#808080", "#B3B3B3", "#F0F0F0"],
+    veryDarkgrey:["#1A1A1A", "#242424", "#333333", "#555555", "#E5E5E5"],
     darkgrey:    ["#1A1A1A", "#333333", "#555555", "#AAAAAA", "#E5E5E5"],
+    grey:        ["#333333", "#4D4D4D", "#808080", "#B3B3B3", "#F0F0F0"],
     lightgrey:   ["#4D4B4B", "#666666", "#999999", "#CCCCCC", "#F5F5F5"],
     saddlebrown: ["#4B2E2E", "#603C3C", "#8B4513", "#C78C5D", "#FFEDD5"],
-    chocolate:   ["#3D1F00", "#532900", "#D2691E", "#E6A173", "#FFEDD5"],
   
   };
+export const ORIGINAL_FONT_SIZES: Record<string, number> = {
+    "--font-size-extra-large": 48,
+    "--font-size-hero-title": 36,
+    "--font-size-hero-text": 20,
+    "--font-size-title": 26,
+    "--font-size-text": 16,
+    "--font-size-description": 12,
+  };
+  
+export const FONT_LIST = [
+    "Arial",
+    "Calibri",
+    "Times New Roman",
+    "Verdana",
+    "Cambria",
+    "Garamond",
+    "Georgia",
+    "Trebuchet MS",
+    "Helvetica",
+    "Tahoma",
+    "Courier New",
+    "Century Gothic",
+    "Bookman Old Style",
+    "Palatino Linotype",
+    "Franklin Gothic Medium",
+    "Lucida Sans",
+    "Segoe UI",
+    "Consolas",
+    "Impact",
+    "Comic Sans MS",
+    "Chiller",
+    "Jokerman",
+    "Papyrus",
+    "Curlz MT",
+    "Wingdings",
+    "Webdings",
+    "Bradley Hand",
+    "Gigi",
+    "Harlow Solid",
+    "Kristen ITC",
+    "Lucida Handwriting",
+    "Algerian",
+    "Ravie",
+    "Wide Latin",
+    "Old English Text MT",
+    "Viner Hand",
+    "Snap ITC",
+    "Stencil"
+  ];
   

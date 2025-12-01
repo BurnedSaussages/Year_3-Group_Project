@@ -1,7 +1,10 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import styles from "@/styles/font.module.css";
-import { colorGroups, colors } from "./colors";
+import { FONT_LIST, ORIGINAL_FONT_SIZES, colorGroups, colors } from "./colors";
+import FocusTrap from "focus-trap-react";
+import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
+import Fuse from "fuse.js";
 
 type Page = "Dark" | "Normal" | "Light";
 
@@ -18,86 +21,99 @@ interface ColorPickerProps {
   activeGroup?: string | null;
 }
 
-const ColorPicker = ({ open, onClose, onSelect, page = "Normal", activeGroup }: ColorPickerProps) => {
-  const pages: Page[] = ["Dark", "Normal", "Light"];
-  const [currentPage, setCurrentPage] = useState<Page>(page);
+const ColorPicker = ({
+  open,
+  onClose,
+  onSelect,
+  page = "Normal",
+  activeGroup,
+  onPageChange
+}: ColorPickerProps & { onPageChange: (p: Page) => void }) => {
+
   if (!open) return null;
 
-  const getIndexForPage = (page: Page) => (page === "Dark" ? 1 : page === "Normal" ? 2 : 3);
-  const handlePrev = () => setCurrentPage(pages[(pages.indexOf(currentPage) + pages.length - 1) % pages.length]);
-  const handleNext = () => setCurrentPage(pages[(pages.indexOf(currentPage) + 1) % pages.length]);
-  const showArrows = activeGroup === "Logo left" || activeGroup === "Logo right" || activeGroup === "Button";
+  const pages: Page[] = ["Dark", "Normal", "Light"];
+  const currentPage = page;
 
-  // Create the palette conditionally
+  const handlePrev = () => {
+    const idx = pages.indexOf(currentPage);
+    const newPage = pages[(idx - 1 + pages.length) % pages.length];
+    onPageChange(newPage);
+  };
+
+  const handleNext = () => {
+    const idx = pages.indexOf(currentPage);
+    const newPage = pages[(idx + 1) % pages.length];
+    onPageChange(newPage);
+  };
+
+  const showArrows =
+    activeGroup === "Logo left" ||
+    activeGroup === "Logo right" ||
+    activeGroup === "Button";
+
   const colorEntries = showArrows
-    ? { ...colors, White: ["#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF"], Black: ["#000000", "#000000", "#000000", "#000000"] }
+    ? {
+        ...colors,
+        White: ["#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF"],
+        Black: ["#000000", "#000000", "#000000", "#000000"]
+      }
     : colors;
 
+  const getIndexForPage = (page: Page) =>
+    page === "Dark" ? 1 : page === "Normal" ? 2 : 3;
+
   return (
-    <div className={styles.pickerOverlay} onClick={onClose}>
-      <div className={styles.pickerContainer} onClick={e => e.stopPropagation()}>
-        <div className={styles.pageHeader}>
-          {showArrows && <button onClick={handlePrev}>&lt;</button>}
-          <h3>{currentPage}</h3>
-          {showArrows && <button onClick={handleNext}>&gt;</button>}
+    <FocusTrap>
+      <div className={styles.pickerOverlay} onClick={onClose}>
+        <div
+          className={styles.pickerContainer}
+          onClick={e => e.stopPropagation()}
+        >
+          <div className={styles.pageHeader}>
+            {showArrows && (
+              <button onClick={handlePrev} aria-label="Previous shade">
+                &lt;
+              </button>
+            )}
+
+            <h3 tabIndex={0}>{currentPage}</h3>
+
+            {showArrows && (
+              <button onClick={handleNext} aria-label="Next shade">
+                &gt;
+              </button>
+            )}
+          </div>
+
+          <div className={styles.swatchGrid}>
+            {Object.entries(colorEntries).map(([name, palette]) => {
+              const colorIndex = getIndexForPage(currentPage);
+              return (
+                <button
+                  key={name}
+                  className={styles.swatch}
+                  aria-label={name}
+                  style={{
+                    background: `linear-gradient(135deg, ${palette[colorIndex]}, color-mix(in srgb, white 30%, ${palette[colorIndex]}))`
+                  }}
+                  onClick={() => {
+                    onSelect(palette, currentPage);
+                    onClose();
+                  }}
+                />
+              );
+            })}
+          </div>
+
+          <button onClick={onClose} className={styles.closeButton}>
+            Close
+          </button>
         </div>
-        <div className={styles.swatchGrid}>
-          {Object.entries(colorEntries).map(([name, paletteColors]) => {
-            const index = getIndexForPage(currentPage);
-            return (
-              <button
-                key={name}
-                className={styles.swatch}
-                style={{
-                  background: `linear-gradient(135deg, ${paletteColors[index]}, color-mix(in srgb, white 30%, ${paletteColors[index]}))`,
-                }}
-                onClick={() => {
-                  onSelect(paletteColors, currentPage);
-                  onClose();
-                }}
-              />
-            );
-          })}
-        </div>
-        <button onClick={onClose} className={styles.closeButton}>
-          Close
-        </button>
       </div>
-    </div>
+    </FocusTrap>
   );
 };
-
-const ORIGINAL_FONT_SIZES: Record<string, number> = {
-  "--font-size-extra-large": 48,
-  "--font-size-hero-title": 36,
-  "--font-size-hero-text": 20,
-  "--font-size-title": 26,
-  "--font-size-text": 16,
-  "--font-size-description": 12,
-};
-
-const FONT_LIST = [
-  "Arial",
-  "Helvetica",
-  "Times New Roman",
-  "Courier New",
-  "Verdana",
-  "Georgia",
-  "Palatino",
-  "Garamond",
-  "Bookman",
-  "Comic Sans MS",
-  "Trebuchet MS",
-  "Impact",
-  "Lucida Console",
-  "Tahoma",
-  "Candara",
-  "Century Gothic",
-  "Futura",
-  "Chiller",
-  "Goudy Stout",
-  "Herculanum",
-];
 
 export default function FontColorPopup({ onClose }: { onClose: () => void }) {
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -106,6 +122,125 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
   const [currentPage, setCurrentPage] = useState<Page>("Normal");
   const [fontFamily, setFontFamily] = useState<string>(FONT_LIST[0]);
   const [isBold, setIsBold] = useState(false);
+  const [currentColors, setCurrentColors] = useState<Record<string, string>>({});
+
+  const fontDropdownRef = useRef<HTMLDivElement>(null);
+  const dropdownItemsRef = useRef<(HTMLLIElement | null)[]>([]);
+  const [fontDropdownOpen, setFontDropdownOpen] = useState(false);
+  const [focusedIndex, setFocusedIndex] = useState(0);
+
+
+  const fontFuse = new Fuse(FONT_LIST, { threshold: 0.4, ignoreLocation: true });
+  const colorFuse = new Fuse(Object.keys(colors), { threshold: 0.4, ignoreLocation: true });
+  const normalizeFont = (spoken:string)=>fontFuse.search(spoken)[0]?.item||spoken;
+  const normalizeColor = (spoken:string)=>colorFuse.search(spoken)[0]?.item||spoken;
+
+  const commands:any[] = [
+    { 
+      command: ["font *", "set font *", "gont *"], 
+      callback: (spoken: string) => {
+        const fontName = spoken.replace(/^(font |set font |gont )/i, "").trim();
+        const matchedFont = normalizeFont(fontName);
+    
+        if (FONT_LIST.includes(matchedFont)) {
+          handleFontFamilyChange(matchedFont);
+    
+          const index = FONT_LIST.findIndex(f => f === matchedFont);
+          setFocusedIndex(index);
+        }
+      } 
+    },
+    { command:["open fonts","fonts"], callback:()=>{ setFontDropdownOpen(true) }},
+    {
+      command: "Dark",
+      callback: () => {
+        setCurrentPage("Dark");
+      }
+    },
+    {
+      command: "Normal",
+      callback: () => {
+        setCurrentPage("Normal");
+      }
+    },
+    {
+      command: "Light",
+      callback: () => {
+        setCurrentPage("Light");
+      }
+    },    
+    { command:["font size *","size *", "font *"], callback:(size:string)=>handleFontSizeChange(parseInt(size)) },
+    { 
+      command:["bold on","bold off","bold","toggle bold","bald"], callback:()=>{ 
+        handleFontFamilyChange(fontFamily)
+        const checkbox=document.querySelector('input[type="checkbox"][checked]') as HTMLInputElement || document.querySelector('input[type="checkbox"]') as HTMLInputElement; 
+        if(checkbox) checkbox.click(); 
+      } 
+    },
+    { 
+      command: ["default *","set * default"], 
+      callback: (group: string) => {
+        const matchedGroup = Object.keys(colorGroups).find(
+          g => g.toLowerCase() === group.trim().toLowerCase()
+        );
+        if (!matchedGroup) return; 
+          resetGroupToDefault(matchedGroup);
+      } 
+    },
+        { command:["default all","set all default"], callback:()=>resetAllToDefault() },
+    { 
+      command:["open *"], callback:(group:string)=>{
+        const input = group.trim().toLowerCase();
+        const groupKey = Object.keys(colorGroups).find(
+          key => key.toLowerCase() === input
+        );
+        if (groupKey) openPicker(groupKey);
+      }
+    },
+    { 
+      command: ["set * *","color * for *", "make * *"], 
+      callback: (group: string, colorSpoken: string) => {
+        const input = group.trim().toLowerCase();
+        const groupKey = Object.keys(colorGroups).find(
+          key => key.toLowerCase() === input
+        );
+        if (groupKey){
+          const color = normalizeColor(colorSpoken);
+          const palette = colors[color] || Object.values(colors).flat()[0];
+          applyColor(palette as string[], currentPage, groupKey); 
+          setActiveGroup(groupKey)
+        }
+      }
+    },    
+    { 
+      command:["select *", "color *"], callback:(colorSpoken:string)=>{ 
+        console.log(colorSpoken)
+        if(pickerOpen && activeGroup) { 
+          const color=normalizeColor(colorSpoken); 
+          if(colors[color]) {
+            applyColor(colors[color] as string[],currentPage);
+            setPickerOpen(false);
+          }; 
+        } 
+      } 
+    },
+    { 
+      command:["close", "clues", "exit"], callback:()=>{ 
+        console.log(pickerOpen)
+        if(pickerOpen) { setPickerOpen(false); } else { onClose() };
+      } 
+    }
+  ];
+  
+
+  const { browserSupportsSpeechRecognition } = useSpeechRecognition({ commands });
+  
+  useEffect(() => {
+    if (browserSupportsSpeechRecognition) {
+      // Start continuous listening for voice commands
+      SpeechRecognition.startListening({ continuous: true });
+    }
+  }, [browserSupportsSpeechRecognition]);
 
   const applyFontSizes = (scalePercent: number) => {
     Object.entries(ORIGINAL_FONT_SIZES).forEach(([cssVar, base]) => {
@@ -125,12 +260,14 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
   };
 
   const handleFontSizeChange = (size: number) => {
+    if (isNaN(size)) return;
     const rounded = Math.round(size / 5) * 5;
     setFontSize(rounded);
     applyFontSizes(rounded);
     localStorage.setItem("fontSize", rounded.toString());
     updateGlobalStyles();
   };
+  
 
   const handleFontFamilyChange = (font: string) => {
     setFontFamily(font);
@@ -162,6 +299,162 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
   };
 
   const getContrastingTextColor = (hex: string) => (getBrightness(hex) > 128 ? "#000000" : "#ffffff");
+
+  const openPicker = (group: string) => {
+    const savedColors: Record<string, SavedColor | string[]> = JSON.parse(localStorage.getItem("colors") || "{}");
+    let page: Page = "Normal";
+    if (savedColors[group] && "page" in savedColors[group]) page = (savedColors[group] as SavedColor).page;
+    setActiveGroup(group);
+    setCurrentPage(page);
+    setPickerOpen(true);
+  };
+
+  const applyColor = (palette: string[], page: Page = "Normal", group?: string) => {
+    const targetGroup = group || activeGroup;
+    if (!targetGroup) return;
+  
+    const vars = colorGroups[targetGroup];
+    if (!vars) {
+      console.warn(`applyColor: color group "${targetGroup}" does not exist`);
+      return;
+    }
+  
+    vars.forEach(cssVar => {
+      const index = getColorIndex(cssVar, page);
+      let color = palette[index];
+  
+      // Ensure valid hex
+      const ctx = document.createElement("canvas").getContext("2d")!;
+      ctx.fillStyle = color;
+      color = ctx.fillStyle.toUpperCase();
+  
+      document.documentElement.style.setProperty(cssVar, color);
+  
+      if (cssVar === "--button") {
+        const textColor = getContrastingTextColor(color);
+        document.documentElement.style.setProperty("--button-text", textColor);
+      }
+    });
+  
+    // Logo brightness adjustment
+    if (targetGroup === "Logo left" || targetGroup === "Logo right") {
+      const left = getComputedStyle(document.documentElement).getPropertyValue("--logo-left").trim();
+      const right = getComputedStyle(document.documentElement).getPropertyValue("--logo-right").trim();
+      if (left && right) {
+        const avg = (getBrightness(left) + getBrightness(right)) / 2;
+        const titleColor = avg < 90 ? "#FFFFFF" : "#000000";
+        document.documentElement.style.setProperty("--title", titleColor);
+      }
+    }
+  
+    // Save to localStorage
+    const savedColors: Record<string, SavedColor> = JSON.parse(localStorage.getItem("colors") || "{}");
+    savedColors[targetGroup] = { palette, page };
+    localStorage.setItem("colors", JSON.stringify(savedColors));
+  
+    setCurrentColors(prev => ({ ...prev }));
+    updateGlobalStyles();
+  };
+    
+  const resetAllToDefault = () => {
+    Object.keys(colorGroups).forEach(group =>
+      colorGroups[group].forEach(cssVar => document.documentElement.style.removeProperty(cssVar))
+    );
+  
+    localStorage.removeItem("colors");
+  
+    const defaultColors: Record<string, string> = {};
+    Object.keys(colorGroups).forEach(group => {
+      const computed = getComputedStyle(document.documentElement)
+        .getPropertyValue(colorGroups[group][0])
+        .trim();
+      defaultColors[group] = normaliseHex(computed);
+    });
+    setCurrentColors(defaultColors);
+  
+    updateGlobalStyles();
+  };
+  
+  const resetGroupToDefault = (group: string) => {
+    colorGroups[group].forEach(cssVar => document.documentElement.style.removeProperty(cssVar));
+    const updatedColors: Record<string, string> = {};
+    colorGroups[group].forEach(cssVar => {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(cssVar).trim();
+      updatedColors[cssVar] = normaliseHex(val);
+    });
+    setCurrentColors(prev => ({ ...prev, ...updatedColors }));
+    const savedColors: Record<string, SavedColor> = JSON.parse(localStorage.getItem("colors") || "{}");
+    delete savedColors[group];
+    localStorage.setItem("colors", JSON.stringify(savedColors));
+    updateGlobalStyles();
+  };
+
+  const normaliseHex = (value: string) => {
+    value = value.trim().toUpperCase();
+  
+    // Convert rgb() -> hex
+    if (value.startsWith("RGB")) {
+      const nums = value
+        .replace(/[^\d,]/g, "")
+        .split(",")
+        .map(n => parseInt(n.trim(), 10));
+  
+      const hex = "#" + nums.map(n => n.toString(16).padStart(2, "0")).join("").toUpperCase();
+      return hex;
+    }
+  
+    // Convert 3-digit hex -> 6-digit
+    if (/^#[0-9A-F]{3}$/i.test(value)) {
+      return "#" + value[1] + value[1] + value[2] + value[2] + value[3] + value[3];
+    }
+  
+    return value;
+  };
+  
+  const getColorNameFromHex = (hexOrName: string) => {
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    ctx.fillStyle = hexOrName.trim();
+    const computedHex = ctx.fillStyle.toUpperCase(); 
+  
+    // Compare against your colors object
+    for (const [name, palette] of Object.entries(colors)) {
+      if (palette.map(c => c.toUpperCase()).includes(computedHex)) return name;
+    }
+    return "custom color";
+  };
+    
+  useEffect(() => {
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (pickerOpen) {
+          setPickerOpen(false); 
+        } else {
+          onClose(); 
+        }
+      }
+    };
+    document.addEventListener("keydown", handleEsc);
+    return () => document.removeEventListener("keydown", handleEsc);
+  }, [onClose, pickerOpen]);
+  
+  useEffect(() => {
+    const savedBold = localStorage.getItem("isBold") === "1";
+    setIsBold(savedBold);
+    document.documentElement.style.setProperty("--font-weight", savedBold ? "700" : "400");
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (fontDropdownRef.current && !fontDropdownRef.current.contains(event.target as Node)) {
+        setFontDropdownOpen(false); // close dropdown if clicked outside
+      }
+    };
+  
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   useEffect(() => {
     const savedFontSize = parseInt(localStorage.getItem("fontSize") || "100", 10);
@@ -201,158 +494,155 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
     updateGlobalStyles();
   }, []);
 
-  const openPicker = (group: string) => {
-    const savedColors: Record<string, SavedColor | string[]> = JSON.parse(localStorage.getItem("colors") || "{}");
-    let page: Page = "Normal";
-    if (savedColors[group] && "page" in savedColors[group]) page = (savedColors[group] as SavedColor).page;
-    setActiveGroup(group);
-    setCurrentPage(page);
-    setPickerOpen(true);
-  };
-
-  const applyColor = (palette: string[], page: Page = "Normal") => {
-    if (!activeGroup) return;
-    const vars = colorGroups[activeGroup];
-    vars.forEach(cssVar => {
-      const index = getColorIndex(cssVar, page);
-      const color = palette[index];
-      document.documentElement.style.setProperty(cssVar, color);
-      if (cssVar === "--button") {
-        const textColor = getContrastingTextColor(color);
-        document.documentElement.style.setProperty("--button-text", textColor);
-      }
-      if (activeGroup === "Logo left" || activeGroup === "Logo right") {
-        const left = getComputedStyle(document.documentElement)
-          .getPropertyValue("--logo-left")
-          .trim();
-    
-        const right = getComputedStyle(document.documentElement)
-          .getPropertyValue("--logo-right")
-          .trim();
-    
-        if (left && right) {
-          const brightLeft = getBrightness(left);
-          const brightRight = getBrightness(right);
-          const avg = (brightLeft + brightRight) / 2;
-          const titleColor = avg < 90 ? "#ffffff" : "#000000";
-          document.documentElement.style.setProperty("--title", titleColor);
-        }
-      }    
-    });
-    const savedColors: Record<string, SavedColor> = JSON.parse(localStorage.getItem("colors") || "{}");
-    savedColors[activeGroup] = { palette, page };
-    localStorage.setItem("colors", JSON.stringify(savedColors));
-    updateGlobalStyles();
-  };
-
-  const resetAllToDefault = () => {
-    Object.keys(colorGroups).forEach(group => colorGroups[group].forEach(cssVar => document.documentElement.style.removeProperty(cssVar)));
-    localStorage.removeItem("colors");
-    updateGlobalStyles();
-  };
-
-  const resetGroupToDefault = (group: string) => {
-    colorGroups[group].forEach(cssVar => document.documentElement.style.removeProperty(cssVar));
-    const savedColors: Record<string, SavedColor> = JSON.parse(localStorage.getItem("colors") || "{}");
-    delete savedColors[group];
-    localStorage.setItem("colors", JSON.stringify(savedColors));
-    updateGlobalStyles();
-  };
-
-  // Close popup on ESC key
   useEffect(() => {
-    const handleEsc = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", handleEsc);
-    return () => document.removeEventListener("keydown", handleEsc);
-  }, [onClose]);
-
-  useEffect(() => {
-    const savedBold = localStorage.getItem("isBold") === "1";
-    setIsBold(savedBold);
-    document.documentElement.style.setProperty("--font-weight", savedBold ? "700" : "400");
+    const savedFontFamily = localStorage.getItem("fontFamily");
+    if (savedFontFamily) {
+      setFontFamily(savedFontFamily);
+      document.documentElement.style.setProperty("--font-sans", savedFontFamily);
+  
+      // Set dropdown focused index to match saved font
+      const index = FONT_LIST.findIndex(f => f === savedFontFamily);
+      if (index >= 0) setFocusedIndex(index);
+    }
   }, []);
-
+  
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.container} onClick={e => e.stopPropagation()}>
-        <h1 className={styles.title}>Accessibility Settings</h1>
+    <FocusTrap>
+      <div className={styles.overlay} onClick={!pickerOpen && onClose || void{}}>
+        <div className={styles.container} onClick={e => e.stopPropagation()}>
+          <h1 className={styles.title}>Accessibility Settings</h1>
 
-        <div className={styles.fontSizeContainer}>
-          <p className={styles.fontSizeLabel}>Font Size: {fontSize}%</p>
-          <input
-            type="range"
-            min={50}
-            max={150}
-            step={5}
-            value={fontSize}
-            onChange={e => handleFontSizeChange(parseInt(e.target.value))}
-            className={styles.rangeInput}
-          />
-        </div>
-
-        <div className={styles.fontFamilyContainer}>
-          <label htmlFor="fontFamilySelect">Font:</label>
-          <select
-            id="fontFamilySelect"
-            value={fontFamily}
-            onChange={e => handleFontFamilyChange(e.target.value)}
-            className={styles.fontDropdown}
-          >
-            {FONT_LIST.map(f => (
-              <option key={f} value={f} style={{ fontFamily: f }}>
-                {f}
-              </option>
-            ))}
-          </select>
-
-          {/* Bold toggle checkbox */}
-          <label className={styles.boldCheckbox}>
+          <div className={styles.fontSizeContainer}>
+            <p className={styles.fontSizeLabel}>Font Size: {fontSize}%</p>
             <input
-              type="checkbox"
-              checked={isBold}
-              onChange={e => handleBoldChange(e.target.checked)}
+              type="range"
+              min={50}
+              max={150}
+              step={5}
+              value={isNaN(fontSize) ? "100" : fontSize}
+              onChange={e => handleFontSizeChange(parseInt(e.target.value))}
+              className={styles.rangeInput}
             />
-            Bold
-          </label>
-        </div>
+          </div>
 
-        <div className={styles.colorGroups}>
-          {Object.keys(colorGroups).map(group => (
-            <div key={group} className={styles.groupRow}>
-              <span>{group}</span>
-              <button className={styles.defaultColorButton} onClick={() => resetGroupToDefault(group)}>
-                Default
-              </button>
-              <button
-                className={styles.colorButton}
-                style={{
-                  background: `linear-gradient(135deg, var(${colorGroups[group][0]}), color-mix(in srgb, white 30%, var(${colorGroups[group][0]})))`,
-                }}
-                onClick={() => openPicker(group)}
-              />
+
+          <div className={styles.fontFamilyContainer}>
+            <label>Font:</label>
+            <div
+              className={styles.customDropdown}
+              tabIndex={0}
+              ref={fontDropdownRef}
+              onClick={() => setFontDropdownOpen(prev => !prev)}
+              onKeyDown={e => {
+                if (!fontDropdownOpen && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+                  setFontDropdownOpen(true);
+                  setFocusedIndex(0);
+                  setFontFamily(FONT_LIST[0]); // preview first font
+                  e.preventDefault();
+                  return;
+                }
+
+                if (fontDropdownOpen) {
+                  let nextIndex = focusedIndex;
+                  if (e.key === "ArrowDown") {
+                    nextIndex = (focusedIndex + 1) % FONT_LIST.length;
+                    e.preventDefault();
+                  } else if (e.key === "ArrowUp") {
+                    nextIndex = (focusedIndex - 1 + FONT_LIST.length) % FONT_LIST.length;
+                    e.preventDefault();
+                  } else if (e.key === "Enter") {
+                    setFontDropdownOpen(false);
+                    e.preventDefault();
+                    return;
+                  } else if (e.key === "Escape") {
+                    setFontDropdownOpen(false);
+                    e.preventDefault();
+                    return;
+                  }
+
+                  setFocusedIndex(nextIndex);
+                  const font = FONT_LIST[nextIndex];
+                  setFontFamily(font); // **update font preview immediately**
+                  document.documentElement.style.setProperty("--font-sans", font);
+                  localStorage.setItem("fontFamily", font);
+                  // scroll the focused item into view
+                  const item = dropdownItemsRef.current[nextIndex];
+                  if (item) item.scrollIntoView({ block: "nearest" });
+                }
+              }}
+            >
+              <span className={styles.dropdownButton}>{fontFamily}</span>
+              {fontDropdownOpen && (
+                <ul className={styles.dropdownList}>
+                  {FONT_LIST.map((f, i) => (
+                    <li
+                      key={f}
+                      ref={el => {(dropdownItemsRef.current[i] = el)}}
+                      className={`${styles.dropdownItem} ${i === focusedIndex ? "focused-font" : ""}`}
+                      style={{ fontFamily: f }}
+                      onClick={() => {
+                        setFontFamily(f);
+                        setFocusedIndex(i);
+                        setFontDropdownOpen(false);
+                        document.documentElement.style.setProperty("--font-sans", f);
+                        localStorage.setItem("fontFamily", f);
+                      }}
+                    >
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-          ))}
+
+            <label className={styles.boldCheckbox}>
+              <input
+                type="checkbox"
+                checked={isBold}
+                onChange={e => handleBoldChange(e.target.checked)}
+              />
+              Bold
+            </label>
+          </div>
+
+          <div className={styles.colorGroups}>
+            {Object.keys(colorGroups).map(group => (
+              <div key={group} className={styles.groupRow}>
+                <span>{group}</span>
+                <button className={styles.defaultColorButton} onClick={() => resetGroupToDefault(group)} aria-label={`set ${group} as default`}>
+                  Default
+                </button>
+                <button
+                  className={styles.colorButton}
+                  aria-label={`${group} currently set as ${getColorNameFromHex(currentColors[colorGroups[group][0]] || getComputedStyle(document.documentElement).getPropertyValue(colorGroups[group][0]).trim())}`}
+                  style={{
+                    background: `linear-gradient(135deg, var(${colorGroups[group][0]}), color-mix(in srgb, white 30%, var(${colorGroups[group][0]})))`,
+                  }}
+                  onClick={() => openPicker(group)}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className={styles.bottomButtons}>
+            <button className={styles.defaultAllButton} onClick={resetAllToDefault}>
+              Default All
+            </button>
+            <button className={styles.closeMainButton} onClick={onClose}>
+              Close
+            </button>
+          </div>
         </div>
 
-        <div className={styles.bottomButtons}>
-          <button className={styles.defaultAllButton} onClick={resetAllToDefault}>
-            Default All
-          </button>
-          <button className={styles.closeMainButton} onClick={onClose}>
-            Close
-          </button>
-        </div>
+        <ColorPicker
+          open={pickerOpen}
+          page={currentPage}
+          activeGroup={activeGroup}
+          onClose={() => setPickerOpen(false)}
+          onSelect={applyColor}
+          onPageChange={p => setCurrentPage(p)}
+        />
       </div>
-
-      <ColorPicker
-        open={pickerOpen}
-        page={currentPage}
-        activeGroup={activeGroup}
-        onClose={() => setPickerOpen(false)}
-        onSelect={applyColor}
-      />
-    </div>
+    </FocusTrap>
   );
 }

@@ -43,7 +43,7 @@ export default function Header({ role = "admin" }: Props) {
     { command: ["Go to Home", "Home", "Go home", "Home Page", "Homepage"], callback: () => router.push("/") },
     { command: ["Go to Games", "Games", "Go games", "Game Page"], callback: () => router.push(isOnAdminPages ? "/admin/games" : "/games") },
     { command: ["Go to About", "About", "Go about", "About Page"], callback: () => router.push(isOnAdminPages? "/admin/about" : "/about") },
-    
+    { command: ["accessibility", "open accessibility"], callback: () => setShowPopup(true)},
     // Back
     { command: ["Go back", "Back", "Previous page"], callback: () => router.back() },
 
@@ -228,9 +228,9 @@ export default function Header({ role = "admin" }: Props) {
           ) : null}
         </div>
       )}
-      {/* <p style={{position: 'absolute', top: '100px', left: '20px', color: 'red'}}>
+      <p style={{position: 'absolute', top: '100px', left: '20px', color: 'red'}}>
         {listening ? transcript : "Nothing"}
-      </p> */}
+      </p>
       {showPopup && (
         <FontColorPopup onClose={() => setShowPopup(false)}/>
       )}

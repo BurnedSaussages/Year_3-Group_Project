@@ -20,10 +20,10 @@
   --delete-hover: #B00000;
 
   --title: #000000;
-  --button: #0a8552;
+  --button: #1459B8;
   --button-text: #ffffff;
-  --logo-left: #2d54ca;
-  --logo-right: #59168b;
+  --logo-left: #2196F3;
+  --logo-right: #8024A6;
 
   --like: #ef4444;
   --star: #eab308;
@@ -31,15 +31,15 @@
   --dimming: rgba(20, 20, 20, 0.6);
 
   /* text colours that meets contrast requirements with the faded background colours */
-  --visual-text: #1c398e;
-  --cognitive-text: #59168b;
-  --speech-text: #861043;
-  --hearing-text: #0d542b;
-  --mobility-text: #7e2a0c;
-  --visual-faded: #DBEAFE;
+  --visual-text: #003153;
+  --cognitive-text: #4B0082;
+  --speech-text: #8B008B;
+  --hearing-text: #0B3D0B;
+  --mobility-text: #4B2E2E;
+  --visual-faded: #E5EFFF;
   --cognitive-faded: #F3E8FF;
   --speech-faded: #FFE8FA;
-  --hearing-faded: #DCFCE7;
+  --hearing-faded: #E5FFE5;
   --mobility-faded: #FFEDD5;
 
   --ios-text: #1c398e;
