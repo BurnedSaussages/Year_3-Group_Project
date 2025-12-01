@@ -621,6 +621,22 @@ export default function ReviewPage() {
         fetchGame();
     }, [gameId]);
 
+    /**
+     * Update page title based on state
+     * 
+     * Sets document title dynamically for accessibility and SEO.
+     * Updates when game data loads, during loading, or on error.
+     */
+    useEffect(() => {
+        if (game) {
+            document.title = `Write a Review: ${game.title} - Access Play`;
+        } else if (loading) {
+            document.title = 'Loading... - Access Play';
+        } else if (fetchError) {
+            document.title = 'Error - Access Play';
+        }
+    }, [game, loading, fetchError]);
+
     // ============================================================================
     // Form Validation
     // ============================================================================
