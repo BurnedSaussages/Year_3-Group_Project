@@ -7,6 +7,7 @@ import SuccessPopup from '@/components/admin/SuccessPopup'
 import { useRouter } from 'next/navigation'
 import { GameDetails } from '@/app/lib/definitions'
 import styles from '../../styles/admin-game-form.module.css'
+import {useVoiceCommands} from "@/components/admin/useVoiceCommands";
 
 interface EditGameProps {
     game: GameDetails
@@ -21,6 +22,8 @@ export default function EditGame({ game, categories, tags, selectedCategories, s
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
     const formRef = useRef<GameFormHandle>(null)
     const router = useRouter()
+
+    useVoiceCommands()
 
     useEffect(() => {
         if (showSuccess) {
@@ -86,7 +89,7 @@ export default function EditGame({ game, categories, tags, selectedCategories, s
                         Delete Game
                     </button>
                 ) : (
-                    <div className={styles.deleteConfirm}>
+                    <div className={styles.deleteConfirm} aria-live="assertive" role="alert">
                         <p className={styles.deleteWarning}>
                             Are you sure you want to delete &#34;{game.title}&#34;? This action cannot be undone.
                         </p>
@@ -95,13 +98,15 @@ export default function EditGame({ game, categories, tags, selectedCategories, s
                                 type="button"
                                 onClick={handleDelete}
                                 className={styles.confirmDelete}
+                                data-voice-command="confirm-delete"
                             >
-                                Yes, Delete
+                                Confirm Delete
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setShowDeleteConfirm(false)}
                                 className={styles.cancelDelete}
+                                data-voice-command="cancel-delete"
                             >
                                 Cancel
                             </button>

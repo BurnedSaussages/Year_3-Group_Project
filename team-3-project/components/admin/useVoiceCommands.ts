@@ -19,6 +19,36 @@ export function useVoiceCommands(): object {
     const commands = [
         // Field navigation commands
         // Adapted from Sam and Emma's code in development on Git
+
+        // Delete game commands
+        {
+            command: ['delete game', 'delete this game', 'remove game'],
+            callback: () => {
+                const deleteButton = document.querySelector('.deleteButton, button[aria-label*="delete" i]') as HTMLButtonElement;
+                if (deleteButton) {
+                    deleteButton.click();
+                }
+            }
+        },
+        {
+            command: ['confirm delete', 'yes delete', 'confirm deletion'],
+            callback: () => {
+                const confirmButton = document.querySelector('[data-voice-command="confirm-delete"]') as HTMLButtonElement;
+                if (confirmButton) {
+                    confirmButton.click();
+                }
+            }
+        },
+        {
+            command: ['cancel delete', 'cancel deletion', 'cancel'],
+            callback: () => {
+                const cancelButton = document.querySelector('[data-voice-command="cancel-delete"]') as HTMLButtonElement;
+                if (cancelButton) {
+                    cancelButton.click();
+                }
+            }
+        },
+
         {command: 'focus title', callback: () => focusField('title')},
         {command: 'focus developer', callback: () => focusField('developer')},
         {command: 'focus description', callback: () => focusField('description')},
@@ -67,16 +97,31 @@ export function useVoiceCommands(): object {
         resetTranscriptRef.current = resetTranscript
     }, [resetTranscript])
 
+
     /**
-     * Start speech recognition when component mounts if browser supports it
-     * Voice recognition runs silently in the background
+     * Start speech recognition when component mounts
+     * Stops when component unmounts to clean up resources
      * https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/continuous
      */
     useEffect(() => {
-        if (browserSupportsSpeechRecognition && !listening) {
+        if (browserSupportsSpeechRecognition) {
+            console.log('Starting voice recognition')
             SpeechRecognition.startListening({ continuous: true })
         }
-    }, [browserSupportsSpeechRecognition, listening])
+
+        // Cleanup: stop listening when component unmounts
+        return () => {
+            console.log('Stopping voice recognition')
+            SpeechRecognition.stopListening()
+        }
+    }, [browserSupportsSpeechRecognition])
+
+    // Log what's being heard
+    useEffect(() => {
+        if (transcript) {
+            console.log('Voice Input:', transcript)
+        }
+    }, [transcript])
 
     /**
      * Update focused field with transcript when dictation is active

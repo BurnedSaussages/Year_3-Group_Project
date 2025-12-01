@@ -4,6 +4,7 @@ import { addGame } from '@/app/lib/game-actions'
 import { useState, useEffect, JSX, useRef } from 'react'
 import GameForm, { GameFormHandle } from '@/components/admin/GameForm'
 import SuccessPopup from '@/components/admin/SuccessPopup'
+import {useVoiceCommands} from "@/components/admin/useVoiceCommands";
 
 interface AddGameProps {
     categories: Array<{category_id: number, name: string}>
@@ -13,6 +14,8 @@ interface AddGameProps {
 export default function AddGame({ categories, tags }: AddGameProps): JSX.Element {
     const [showSuccess, setShowSuccess] = useState(false)
     const formRef = useRef<GameFormHandle>(null)
+
+    useVoiceCommands()
 
     useEffect(() => {
         if (showSuccess) {
