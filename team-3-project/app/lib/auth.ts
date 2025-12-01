@@ -3,6 +3,8 @@
 
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
+import { cookies } from "next/headers";
+import pool from "./data";
 
 // ------------------------------------------------------------------
 // 1. JWT secret (never commit the real one!)

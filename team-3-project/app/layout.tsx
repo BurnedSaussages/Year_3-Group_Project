@@ -29,16 +29,28 @@
  */
 
 
+// app/layout.tsx
 import "./globals.css";
 import HeaderAccount from "../components/header";
+import { verifyToken } from "./lib/auth";
+import { cookies } from "next/headers";
+import { getUserById } from "./lib/data";
 
-import "../styles/navbar.module.css";
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const cookieStore = await(cookies());
+  const token = cookieStore.get("token")?.value;
+  const user = {role:"GUEST",profile_picture:"default.png"};
+  if(token) {
+    const payload = verifyToken(token);
+    user.role=payload.role
+    const id = payload.userId;
+    const userRecord = await getUserById(id);
+    if (userRecord) {user.profile_picture = userRecord.profile_picture};
+  }
   return (
-    <html lang="en" style={{backgroundColor:"#FFFFFF"}}>
+    <html lang="en" style={{ backgroundColor: "#FFFFFF" }}>
       <body>
-        <HeaderAccount />
+        <HeaderAccount role={user?.role || ''} profilePicture={user?.profile_picture} />
         <main>{children}</main>
       </body>
     </html>

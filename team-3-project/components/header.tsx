@@ -17,45 +17,17 @@ import "../app/globals.css";
 
 interface Props {
   role?: string;
+  profilePicture?: string;
 }
 
-/**
- * Reads a cookie by name from document.cookie
- * @param name - The name of the cookie to read
- * @returns string | undefined - The cookie value, or undefined if not found
- */
-function getCookie(name: string): string {
-  if (typeof document === "undefined") return "guest";
-  const cookies = document.cookie.split(";").map(c => c.trim());
-  for (const cookie of cookies) {
-    if (cookie.startsWith(name + "=")) {
-      return cookie.split("=")[1].toLowerCase();
-    }
-  }
-  return "guest";
-}
-
-
-
-export default function Header({ role = ""}: Props) {
+export default function Header({ role = "guest", profilePicture = "default.png"}: Props) {
+  console.log(role)
+  console.log(profilePicture)
   const router = useRouter();
   const pathname = usePathname();
 
-  // Role state
-  const [roleState, setRoleState] = useState(role);
-
-  // Run once on first load
-  useEffect(() => {
-    setRoleState(getCookie("role"));
-  }, []);
-
-  // Run every time the URL path changes (ensures homepage updates role instantly)
-  useEffect(() => {
-    setRoleState(getCookie("role"));
-  }, [pathname]);
-
   // Role booleans
-  const lowerRole = roleState.toLowerCase();
+  const lowerRole = role.toLowerCase();
   const guest = lowerRole === "guest";
   const user  = lowerRole === "user";
   const admin = lowerRole === "admin";
@@ -167,7 +139,7 @@ export default function Header({ role = ""}: Props) {
             <div className={styles["profile-section"]}>
               <Link href="/admin/account" className={styles["nav-link"]} aria-label="Account details">Account Details</Link>
               <Link href="/admin/account" aria-label="Profile Picture">
-                <img src="/default.png" alt="User profile" className={styles["profile-pic"]} />
+                <img src={profilePicture} alt="User profile" className={styles["profile-pic"]} />
               </Link>
             </div>
           </>
@@ -189,7 +161,7 @@ export default function Header({ role = ""}: Props) {
               <div className={styles["profile-section"]}>
                 <Link href="/account" className={styles["nav-link"]} aria-label="Account details">Account Details</Link>
                 <Link href="/account" aria-label="Profile Picture">
-                  <img src="/default.png" alt="User profile" className={styles["profile-pic"]} />
+                  <img src={profilePicture} alt="User profile" className={styles["profile-pic"]} />
                 </Link>
               </div>
             </>
@@ -203,7 +175,7 @@ export default function Header({ role = ""}: Props) {
               <div className={styles["profile-section"]}>
                 <Link href="/account" className={styles["nav-link"]} aria-label="Account details">Account Details</Link>
                 <Link href="/account" aria-label="Profile Picture">
-                  <img src="/default.png" alt="User profile" className={styles["profile-pic"]} />
+                  <img src={profilePicture} alt="User profile" className={styles["profile-pic"]} />
                 </Link>
               </div>
             </>
