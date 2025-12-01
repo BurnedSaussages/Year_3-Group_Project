@@ -1,3 +1,4 @@
+// initial database connection code copied directly from:
 // https://mariadb.com/docs/connectors/mariadb-connector-nodejs/getting-started-with-the-node-js-connector
 
 import mariadb from 'mariadb';
@@ -20,16 +21,45 @@ export async function getConnection() {
     }
 }
 
+// filter types used to get the results for the games page
+// no need for a platforms list, since there's only two, it's easier to just handle that in constructFilterQuery()
 const disabilities = ["cognitive", "hearing", "motor", "speech", "vision"];
+const genres = [
+    "action", "adventure", "arcade", "board", "card", "casino", "casual", "educational", "music", "puzzle", "racing",
+    "role playing", "simulation", "sports", "strategy", "trivia", "word"
+];
+// used to match the sort from the URL to something that the database understands
+type SortType = {name: string, value: string}
+const sorts: SortType[] = [
+    {name: "rating", value: "average_rating DESC"},
+    {name: "reviews", value: "review_count DESC"},
+    {name: "recent", value: "date_added DESC"},
+    {name: "a-z", value: "title ASC"},
+    {name: "z-a", value: "title DESC"}
+];
 
-export async function getGameOverviews(disability?: string) {
+/**
+ * gets a list of GameOverviews from the database that match the criteria provided
+ * @param {string?} search
+ * @param {string?} disability
+ * @param {string?} genre
+ * @param {string?} platform
+ * @param {string?} sort
+ * @returns {Promise<GameOverview[]>} eventually returns the list of GameOverviews
+ */
+export async function getGameOverviews(
+    search?: string, disability?: string, genre?: string, platform?: string, sort?: string
+) {
     let conn;
     try {
         conn = await pool.getConnection();
-        const statement = constructFilterQuery(disability);
-        console.log(statement);
-        const rows = await conn.query<Array<GameOverview>>(statement);
-        // console.log(rows);
+        const statement = constructFilterQuery(search, disability, genre, platform, sort);
+
+        // adds the search term as a parameterized query to prevent SQL injection
+        let parameters = [];
+        if (search!=null && search!="") { parameters.push(`%${search}%`); }
+
+        const rows = await conn.query<Array<GameOverview>>(statement, parameters);
         conn.end();
         return rows;
     } catch (err) {
@@ -398,17 +428,109 @@ export default pool;
 //     pool.end();
 // });
 
-function constructFilterQuery(disabilityFilter?: string): string {
+
+/**
+ * Creates a single string used to query the database, based on which filters (if any) are applied
+ * @param {string?} searchFilter - game title to match
+ * @param {string?} disabilityFilter - disability category/categories to match
+ * @param {string?} genreFilter - genre category to match
+ * @param {string?} platformFilter - platform category to match
+ * @param {string?} sortFilter - order to sort the results (defaults to Highly Rated)
+ * @returns {string} SQL statement to get all the matching gameOverviews
+ * @example
+ * // returns "SELECT * FROM game_overviews ORDER BY average_rating DESC;"
+ * constructFilterQuery("", "", "", "", "")
+ * @example
+ * // returns "SELECT * FROM game_overviews WHERE title LIKE ? AND categories LIKE %racing% ORDER BY
+ * // average_rating DESC;"
+ * constructFilterQuery("speed", "", "racing", "", "rating")
+ * @example
+ * // returns "SELECT * FROM game_overviews WHERE hearing_accessible = TRUE AND motor_accessible = TRUE
+ * // AND apple_available = TRUE ORDER BY review_count DESC;"
+ * constructFilterQuery("", "hearing+motor", "", "ios", "reviews")
+ */
+function constructFilterQuery(
+    searchFilter?: string, disabilityFilter?: string, genreFilter?: string, platformFilter?: string, sortFilter?: string
+): string {
+    // if no filters are applied, just get all the games
     let query = "SELECT * FROM game_overviews";
+    
+    // must use parameterized queries for the search term because it comes from user input (preventing sql injection)
+    if (searchFilter!=null && searchFilter!="") {
+        query = addQueryConnector(query);
+        query = query.concat(` title LIKE ?`);
+    }
+    
+    // since multiple disabilities can be selected, it checks every one in the list, instead of stopping after the first
+    // match (it's safe to concat the string because ${disability} is from the local list of disabilities, not from the 
+    // user's input)
     if (disabilityFilter!=null) {
         for (let disability of disabilities) {
-            if (disabilityFilter.includes(disability.toLowerCase())) {
-                if (!query.includes("WHERE")) { query = query.concat(" WHERE"); }
-                else { query = query.concat(" AND")}
-                query = query.concat(` ${disability}_accessible = TRUE`)
+            if (disabilityFilter.toLowerCase().includes(disability.toLowerCase())) {
+                query = addQueryConnector(query);
+                query = query.concat(` ${disability}_accessible = TRUE`);
             }
         }
     }
-    query = query.concat(" ORDER BY average_rating DESC;");
+
+    // checks all the genres (in case we later add functionality to select multiple genre categories)
+    if (genreFilter!=null && genreFilter!=="any") {
+        for (let genre of genres) {
+            if (genreFilter.includes(genre)) {
+                query = addQueryConnector(query);
+                query = query.concat(` categories LIKE '%${genre}%'`);
+            }
+        }
+    }
+
+    // only two platforms at the moment (more could be added in the future)
+    if (platformFilter!=null) {
+        if (platformFilter.toLowerCase()=="ios") {
+            query = addQueryConnector(query);
+            query = query.concat(" apple_available = TRUE");
+        }
+        if (platformFilter.toLowerCase()=="android") {
+            query = addQueryConnector(query);
+            query = query.concat(" google_available = TRUE");
+        }
+    }
+
+    // sortType.name matches the sort from the URL (which looks more presentable for the user)
+    // then sortType.value is what actually gets given to the database
+    // a sort must always be applied, so it defaults to "average_rating" if nothing is provided
+    if (sortFilter!=null) {
+        for (let sortType of sorts) {
+            if (sortFilter.toLowerCase()==sortType.name) {
+                query = query.concat(` ORDER BY ${sortType.value}`);
+            }
+        }
+    } else {
+        query = query.concat(" ORDER BY average_rating DESC");
+    }
+    
+    // always end with a semicolon
+    query = query.concat(";");
+    return query;
+}
+
+/**
+ * Utility function to put the right separator between each section of the database query. This code was repeated in
+ * each section of constructFilterQuery(), so it was abstracted out into its own function to tidy up the code and make
+ * it clearer to understand
+ * @param {string} query - the initial SQL query string
+ * @returns {string} the same query with " WHERE" or " AND" appended to it
+ * @example
+ * // returns "SELECT * FROM game_overviews WHERE"
+ * addQueryConnector("SELECT * FROM game_overviews")
+ * @example
+ * // returns "SELECT * FROM game_overviews WHERE vision_accessible = TRUE AND"
+ * addQueryConnector("SELECT * FROM game_overviews WHERE vision_accessible = TRUE")
+ */
+function addQueryConnector(query: string): string {
+    if (!query.includes("WHERE")) { 
+        query = query.concat(" WHERE"); 
+    } else { 
+        query = query.concat(" AND"); 
+    }
     return query;
 }
