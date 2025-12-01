@@ -37,7 +37,7 @@ function getCookie(name: string): string {
 
 
 
-export default function Header({ role = "guest" }: Props) {
+export default function Header({ role = ""}: Props) {
   const router = useRouter();
   const pathname = usePathname();
 
