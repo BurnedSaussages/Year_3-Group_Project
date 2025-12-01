@@ -239,11 +239,23 @@ export function useVoiceCommands({ hasAppStoreLink, hasGooglePlayLink }: UseVoic
      * Voice commands for the game details page
      */
     const commands = [
+        // Navigation to edit page (Admin)
+        {
+            command: ['edit game', 'edit this game', 'go to edit'],
+            callback: () => {
+                const editButton = document.querySelector('a[href*="/admin/games/"][href*="/edit"]') as HTMLAnchorElement;
+                if (editButton) {
+                    editButton.click();
+                }
+            }
+        },
+
         // Store button commands
         { command: 'click app store', callback: clickAppStore },
         { command: 'open app store', callback: clickAppStore },
         { command: 'click google play', callback: clickGooglePlay },
         { command: 'open google play', callback: clickGooglePlay },
+
 
         // Section navigation commands (for screen reader users)
         { command: 'get game info', callback: () => focusSection('game-info-section') },

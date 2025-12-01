@@ -18,6 +18,23 @@ export type GameOverview = {
     tags: string
 }
 
+export interface GameDetails {
+    game_id: number
+    title: string
+    developer: string
+    description: string
+    date_released: string
+    date_added: string
+    apple_link: string | null
+    google_link: string | null
+    thumbnail: string
+    vision_accessible: boolean
+    hearing_accessible: boolean
+    speech_accessible: boolean
+    motor_accessible: boolean
+    cognitive_accessible: boolean
+}
+
 export type Categories = {
     category_id: number,
     name: string,

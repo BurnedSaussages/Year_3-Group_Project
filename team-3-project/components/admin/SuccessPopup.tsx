@@ -1,4 +1,4 @@
-import styles from '../../styles/game-add.module.css'
+import styles from '../../styles/admin-game-form.module.css'
 import {JSX} from "react";
 
 /**
@@ -14,7 +14,6 @@ interface SuccessPopupProps {
  *
  * Displays a temporary success notification at the top of the screen.
  * Includes animation and auto-dismisses after timeout (controlled by parent).
- * Accessible via ARIA live region for screen readers.
  *
  * https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions
  *
