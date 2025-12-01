@@ -3,6 +3,11 @@ import EditGame from '@/components/admin/editGame'
 import styles from '../../../../../styles/admin-game-form.module.css'
 import { notFound } from "next/navigation"
 import {JSX} from "react";
+import {Metadata} from "next";
+
+export const metadata: Metadata = {
+    title: "Edit Game form",
+};
 
 /**
  * Props for the Edit Game Page

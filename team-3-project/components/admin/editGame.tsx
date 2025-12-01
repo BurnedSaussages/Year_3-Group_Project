@@ -1,10 +1,12 @@
 'use client'
 
-import {updateGame} from '@/app/lib/game-actions'
+import { updateGame, deleteGame } from '@/app/lib/game-actions'
 import { useState, useEffect, JSX, useRef } from 'react'
 import GameForm, { GameFormHandle } from '@/components/admin/GameForm'
 import SuccessPopup from '@/components/admin/SuccessPopup'
-import {GameDetails} from "@/app/lib/definitions";
+import { useRouter } from 'next/navigation'
+import { GameDetails } from '@/app/lib/definitions'
+import styles from '../../styles/admin-game-form.module.css'
 
 interface EditGameProps {
     game: GameDetails
@@ -16,23 +18,38 @@ interface EditGameProps {
 
 export default function EditGame({ game, categories, tags, selectedCategories, selectedTags }: EditGameProps): JSX.Element {
     const [showSuccess, setShowSuccess] = useState(false)
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
     const formRef = useRef<GameFormHandle>(null)
+    const router = useRouter()
 
     useEffect(() => {
         if (showSuccess) {
-            const timer = setTimeout(() => setShowSuccess(false), 3000)
+            const timer = setTimeout(() => {
+                setShowSuccess(false)
+                router.push(`/admin/games/${game.game_id}`)
+            }, 2000)
             return () => clearTimeout(timer)
         }
-    }, [showSuccess])
+    }, [showSuccess, router, game.game_id])
 
     async function handleSubmit(formData: FormData) {
         try {
-            // Add game_id to formData
             formData.append('game_id', game.game_id.toString())
             await updateGame(formData)
             setShowSuccess(true)
         } catch (error) {
             console.error('Form submission error:', error)
+        }
+    }
+
+    async function handleDelete() {
+        try {
+            await deleteGame(game.game_id)
+            // Redirect to games list after deletion
+            router.push('/admin/games')
+        } catch (error) {
+            console.error('Delete error:', error)
+            alert('Failed to delete game. Please try again.')
         }
     }
 
@@ -56,6 +73,43 @@ export default function EditGame({ game, categories, tags, selectedCategories, s
     return (
         <>
             {showSuccess && <SuccessPopup message="Game successfully updated!" />}
+
+            {/* Delete button */}
+            <div className={styles.deleteButtonWrapper}>
+                {!showDeleteConfirm ? (
+                    <button
+                        type="button"
+                        onClick={() => setShowDeleteConfirm(true)}
+                        className={styles.deleteButton}
+                        aria-label="Delete this game"
+                    >
+                        Delete Game
+                    </button>
+                ) : (
+                    <div className={styles.deleteConfirm}>
+                        <p className={styles.deleteWarning}>
+                            Are you sure you want to delete &#34;{game.title}&#34;? This action cannot be undone.
+                        </p>
+                        <div className={styles.deleteActions}>
+                            <button
+                                type="button"
+                                onClick={handleDelete}
+                                className={styles.confirmDelete}
+                            >
+                                Yes, Delete
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setShowDeleteConfirm(false)}
+                                className={styles.cancelDelete}
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </div>
+
             <GameForm
                 ref={formRef}
                 onSubmit={handleSubmit}

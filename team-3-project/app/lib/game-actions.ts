@@ -235,3 +235,87 @@ export async function updateGame(formData: FormData): Promise<{ success: boolean
 
     return { success: true }
 }
+
+/**
+ * Server Action: Delete Game from Database
+ *
+ * Deletes a game and its associated data:
+ * - Categories and tags
+ * - Reviews and their replies
+ * - Favourites
+ * - Reports (game reports, review reports, reply reports)
+ *
+ * @param {number} gameId - The ID of the game to delete
+ * @throws {Error} If database deletion fails
+ */
+export async function deleteGame(gameId: number) {
+    let conn;
+    try {
+        conn = await getConnection()
+
+        // First, get all review IDs for this game (needed to delete replies and reports)
+        const reviews = await conn.query<Array<{review_id: number}>>(
+            `SELECT review_id FROM reviews WHERE game_id = ?`,
+            [gameId]
+        )
+        const reviewIds = reviews.map(r => r.review_id)
+
+        // If there are reviews, delete their associated data
+        if (reviewIds.length > 0) {
+            // Get all reply IDs for these reviews
+            const replies = await conn.query<Array<{review_reply_id: number}>>(
+                `SELECT review_reply_id FROM review_replies WHERE review_id IN (?)`,
+                [reviewIds]
+            )
+            const replyIds = replies.map(r => r.review_reply_id)
+
+            // Delete reported replies (if any)
+            if (replyIds.length > 0) {
+                await conn.query(
+                    `DELETE FROM reported_reply WHERE reply_id IN (?)`,
+                    [replyIds]
+                )
+            }
+
+            // Delete review replies
+            await conn.query(
+                `DELETE FROM review_replies WHERE review_id IN (?)`,
+                [reviewIds]
+            )
+
+            // Delete reported reviews
+            await conn.query(
+                `DELETE FROM reported_reviews WHERE review_id IN (?)`,
+                [reviewIds]
+            )
+        }
+
+        // Delete reviews for this game
+        await conn.query(`DELETE FROM reviews WHERE game_id = ?`, [gameId])
+
+        // Delete favourites for this game
+        await conn.query(`DELETE FROM favourites WHERE game_id = ?`, [gameId])
+
+        // Delete reported games
+        await conn.query(`DELETE FROM reported_games WHERE game_id = ?`, [gameId])
+
+        // Delete game categories associations
+        await conn.query(`DELETE FROM game_categories WHERE game_id = ?`, [gameId])
+
+        // Delete game tags associations
+        await conn.query(`DELETE FROM game_tags WHERE game_id = ?`, [gameId])
+
+        // Delete the game
+        await conn.query(`DELETE FROM games WHERE game_id = ?`, [gameId])
+
+        // Revalidate pages
+        revalidatePath('/admin/games')
+        revalidatePath('/games')
+
+    } catch (error) {
+        console.error('Database error:', error)
+        throw new Error('Failed to delete game.')
+    } finally {
+        if (conn) conn.release()
+    }
+}

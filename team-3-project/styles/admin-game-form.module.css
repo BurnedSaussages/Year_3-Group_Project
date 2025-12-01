@@ -179,6 +179,80 @@
     gap: 0.375rem;
 }
 
+/* Delete button wrapper */
+.deleteButtonWrapper {
+    margin-bottom: 2rem;
+}
+
+/* Delete button */
+.deleteButton {
+    background-color: #dc2626;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.deleteButton:hover {
+    background-color: #b91c1c;
+}
+
+.deleteButton:focus {
+    outline: 2px solid #dc2626;
+    outline-offset: 2px;
+}
+
+/* Delete confirmation */
+.deleteConfirm {
+    background-color: #fee2e2;
+    border: 2px solid #dc2626;
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.deleteWarning {
+    color: #991b1b;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.deleteActions {
+    display: flex;
+    gap: 1rem;
+}
+
+.confirmDelete {
+    background-color: #dc2626;
+    color: white;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.confirmDelete:hover {
+    background-color: #b91c1c;
+}
+
+.cancelDelete {
+    background-color: #6b7280;
+    color: white;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cancelDelete:hover {
+    background-color: #4b5563;
+}
+
 /* Submit button */
 .buttonWrapper {
     padding-top: 1rem;
