@@ -25,9 +25,14 @@ test("constructFilterQuery() returns genre query", () => {
         .toBe("SELECT * FROM game_overviews WHERE categories LIKE '%puzzle%' ORDER BY average_rating DESC;");
 });
 
-test("constructFilterQuery() returns platform query", () => {
+test("constructFilterQuery() returns ios platform query", () => {
     expect(constructFilterQuery("", "", "", "ios", ""))
         .toBe("SELECT * FROM game_overviews WHERE apple_available = TRUE ORDER BY average_rating DESC;");
+});
+
+test("constructFilterQuery() returns android platform query", () => {
+    expect(constructFilterQuery("", "", "", "android", ""))
+        .toBe("SELECT * FROM game_overviews WHERE google_available = TRUE ORDER BY average_rating DESC;");
 });
 
 test("constructFilterQuery() returns sort query", () => {
