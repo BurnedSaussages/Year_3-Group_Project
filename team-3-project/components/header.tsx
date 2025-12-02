@@ -6,7 +6,6 @@
  * @description 
  * Accessible navigation header for Access Play with dynamic content for Admin, User, and Guest navigation.
  */
-
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
@@ -14,24 +13,24 @@ import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognitio
 import GamepadIcon from "./icons/gamepadIcon";
 import styles from "../styles/navbar.module.css";
 import "../app/globals.css";
-
+import FontColorPopup from "./fonts/fontSizeModifier";
 interface Props {
   role?: string;
+  profilePicture?: string;
 }
 
-export default function Header({ role = "admin" }: Props) {
+export default function Header({ role = "guest", profilePicture = "default.png"}: Props) {
   const router = useRouter();
   const pathname = usePathname();
-  let guest = false;
-  let user = false; 
-  let isAdmin = false;
-  if (role.toLowerCase() === "guest") guest=true // Assuming "guest" means not logged in
-  if (role.toLowerCase() === "user") user=true // Regular user is logged in, but not admin
-  if (role.toLowerCase() === "admin") isAdmin=true // Admin is logged in and has admin privileges
-  
+  const [showPopup, setShowPopup] = useState(false);
+  const lowerRole = role.toLowerCase();
+  const guest = lowerRole === "guest";
+  const user  = lowerRole === "user";
+  const admin = lowerRole === "admin";
 
-  // Determine the role of the user
-  const isOnAdminPages = pathname.startsWith("/admin"); // Check if we're on an admin page
+  // Detect if on admin routes
+  const isOnAdminPages = pathname.startsWith("/admin");
+
   /** State for mobile menu open/closed toggle */
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -43,7 +42,7 @@ export default function Header({ role = "admin" }: Props) {
     { command: ["Go to Home", "Home", "Go home", "Home Page", "Homepage"], callback: () => router.push("/") },
     { command: ["Go to Games", "Games", "Go games", "Game Page"], callback: () => router.push(isOnAdminPages ? "/admin/games" : "/games") },
     { command: ["Go to About", "About", "Go about", "About Page"], callback: () => router.push(isOnAdminPages? "/admin/about" : "/about") },
-    
+    { command: ["accessibility", "open accessibility"], callback: () => setShowPopup(true)},
     // Back
     { command: ["Go back", "Back", "Previous page"], callback: () => router.back() },
 
@@ -55,7 +54,7 @@ export default function Header({ role = "admin" }: Props) {
   /**
    * Admin-specific voice commands only when we're on the admin page.
    */
-  if (isAdmin) {
+  if (admin) {
     commands.push(
       { command: ["Go to Admin", "Admin", "Go admin", "Admin Page"], callback: () => router.push("/admin") }
     )
@@ -95,18 +94,19 @@ export default function Header({ role = "admin" }: Props) {
         aria-label="Main navigation"
       >
         {/* Mobile menu toggle button */}
-        <button
-          className={styles["menu-toggle"]}
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-        >
-          {/* Hamburger bars with animation when menu is open */}
-          <div className={`${styles.bar} ${menuOpen ? styles.bar1open : ""}`}></div>
-          <div className={`${styles.bar} ${menuOpen ? styles.bar2open : ""}`}></div>
-          <div className={`${styles.bar} ${menuOpen ? styles.bar3open : ""}`}></div>
-        </button>
+        {!showPopup && (
+          <button
+            className={styles["menu-toggle"]}
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+          >
+            <div className={`${styles.bar} ${menuOpen ? styles.bar1open : ""}`}></div>
+            <div className={`${styles.bar} ${menuOpen ? styles.bar2open : ""}`}></div>
+            <div className={`${styles.bar} ${menuOpen ? styles.bar3open : ""}`}></div>
+          </button>
+        )}
 
         {/* Logo and brand name */}
         <Link
@@ -117,6 +117,7 @@ export default function Header({ role = "admin" }: Props) {
         >
           <div className={styles["logo-icon"]}>
             <div className={styles["gamepad-icon-wrapper"]} aria-hidden="true">
+              {/* <GamepadIcon color="var(--title)"/> */}
               <GamepadIcon />
             </div>
           </div>
@@ -125,6 +126,13 @@ export default function Header({ role = "admin" }: Props) {
 
         {/* Desktop navigation links */}
         <div className={styles["nav-links"]}>
+          <button
+            onClick={() => setShowPopup(true)}
+            className={styles["nav-link"]}
+            aria-label="Open accessibility settings"
+          >
+            Accessibility
+          </button>
         {isOnAdminPages ? (
           // Admin navigation
           <>
@@ -136,7 +144,7 @@ export default function Header({ role = "admin" }: Props) {
             <div className={styles["profile-section"]}>
               <Link href="/admin/account" className={styles["nav-link"]} aria-label="Account details">Account Details</Link>
               <Link href="/admin/account" aria-label="Profile Picture">
-                <img src="/default.png" alt="User profile" className={styles["profile-pic"]} />
+                <img src={profilePicture} alt="User profile" className={styles["profile-pic"]} />
               </Link>
             </div>
           </>
@@ -158,11 +166,11 @@ export default function Header({ role = "admin" }: Props) {
               <div className={styles["profile-section"]}>
                 <Link href="/account" className={styles["nav-link"]} aria-label="Account details">Account Details</Link>
                 <Link href="/account" aria-label="Profile Picture">
-                  <img src="/default.png" alt="User profile" className={styles["profile-pic"]} />
+                  <img src={profilePicture} alt="User profile" className={styles["profile-pic"]} />
                 </Link>
               </div>
             </>
-          ) : isAdmin ? (
+          ) : admin ? (
             // Admin-specific links
             <>
               <Link href="/admin" className={styles["nav-link"]} aria-label="Admin">Admin</Link>
@@ -172,7 +180,7 @@ export default function Header({ role = "admin" }: Props) {
               <div className={styles["profile-section"]}>
                 <Link href="/account" className={styles["nav-link"]} aria-label="Account details">Account Details</Link>
                 <Link href="/account" aria-label="Profile Picture">
-                  <img src="/default.png" alt="User profile" className={styles["profile-pic"]} />
+                  <img src={profilePicture} alt="User profile" className={styles["profile-pic"]} />
                 </Link>
               </div>
             </>
@@ -183,6 +191,7 @@ export default function Header({ role = "admin" }: Props) {
       {/* Mobile dropdown menu */}
       {menuOpen && (
         <div id="mobile-menu" className={styles["mobile-menu"]} role="menu" aria-label="Mobile navigation">
+          <button onClick={() => {setShowPopup(true); setMenuOpen(false)}} className={styles["mobile-link"]} aria-label="Open accessibility settings">Accessibility</button>
           {isOnAdminPages ? (
             <>
               <Link href="/" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>User Home</Link>
@@ -205,9 +214,10 @@ export default function Header({ role = "admin" }: Props) {
               <Link href="/about" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>About</Link>
               <Link href="/account" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Account Details</Link>
             </>
-          ) : isAdmin ? (
+          ) : admin ? (
             // Admin-specific mobile menu
             <>
+              <button onClick={() => {setShowPopup(true); setMenuOpen(false)}} className={styles["mobile-link"]}  aria-label="Open accessibility settings" >Accessibility</button>
               <Link href="/admin" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Admin</Link>
               <Link href="/favourites" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Your Games</Link>
               <Link href="/games" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Games</Link>
@@ -220,6 +230,9 @@ export default function Header({ role = "admin" }: Props) {
       {/* <p style={{position: 'absolute', top: '100px', left: '20px', color: 'red'}}>
         {listening ? transcript : "Nothing"}
       </p> */}
+      {showPopup && (
+        <FontColorPopup onClose={() => setShowPopup(false)}/>
+      )}
 
     </header>
   );

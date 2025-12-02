@@ -1,16 +1,16 @@
 USE project_database;
 
 INSERT INTO users (user_id, username, email, password, role, profile_picture) VALUES
-(1, 'Sam Carter', 'samtc.1107@gmail.com', 'Password1!', 'ADMIN', '/profile-pictures/7ubXtqvI_400x400.jpg'),
-(2, 'bob_the_gamer', 'samtc.1107@gmail.com', 'GamerBob2025', 'USER', '/profile-pictures/7ubXtqvI_400x400.jpg'),
-(3, 'carol89', 'samtc.1107@gmail.com', 'CarolPass99', 'USER', '/profile-pictures/b9XXDPTT_400x400.jpg'),
-(4, 'daveplays', 'samtc.1107@gmail.com', 'DaveRocks!42', 'USER', '/profile-pictures/Kb_HYdgS_400x400.jpg'),
-(5, 'eve_the_dev', 'samtc.1107@gmail.com', 'EveDev#2025', 'USER', '/profile-pictures/L-fJASKG_400x400.jpg'),
-(6, 'frankie', 'samtc.1107@gmail.com', 'Frank!321', 'USER', '/profile-pictures/oh7K0PuX_400x400.jpg'),
-(7, 'grace_gamer', 'samtc.1107@gmail.com', 'GraceWins77', 'USER', '/profile-pictures/P4_R5uvZ_400x400.jpg'),
-(8, 'henry_h', 'samtc.1107@gmail.com', 'HenRy-88', 'USER', '/profile-pictures/R6PiobLQ_400x400.jpg'),
-(9, 'isa_plays', 'samtc.1107@gmail.com', 'IsaPlay$55', 'USER', '/profile-pictures/c2c3d23c592772cafa4bad0d64d51416.jpg'),
-(10, 'jack_the_quick', 'samtc.1107@gmail.com', 'QuickJack!9', 'USER', '/profile-pictures/raven.png');
+(1, 'Sam Carter', 'samtc.1107@gmail.com', '$2b$12$dddUZDc915egGxoIQP63JuBJkBUjraGFcBOIYIcNGSVo2CjHrbf0S', 'ADMIN', '/shrek.png'),
+(2, 'bob_the_gamer', 'samtc.1@gmaivl.com', 'GamerBob2025', 'USER', '/profile-pictures/7ubXtqvI_400x400.jpg'),
+(3, 'carol89', 'samtc.110@gmail.csom', 'CarolPass99', 'USER', '/profile-pictures/b9XXDPTT_400x400.jpg'),
+(4, 'daveplays', 'sam.1107@gmaila.com', 'DaveRocks!42', 'USER', '/profile-pictures/Kb_HYdgS_400x400.jpg'),
+(5, 'eve_the_dev', 'satc.1107@gmyail.com', 'EveDev#2025', 'USER', '/profile-pictures/L-fJASKG_400x400.jpg'),
+(6, 'frankie', 'samtc.107@gmails.com', 'Frank!321', 'USER', '/profile-pictures/oh7K0PuX_400x400.jpg'),
+(7, 'grace_gamer', 'smtc.1107@gmailay.com', 'GraceWins77', 'USER', '/profile-pictures/P4_R5uvZ_400x400.jpg'),
+(8, 'henry_h', 'samtc.1107@gmafil.cosmf', 'HenRy-88', 'USER', '/profile-pictures/R6PiobLQ_400x400.jpg'),
+(9, 'isa_plays', 'samtc.1107@gmaaifl.com', 'IsaPlay$55', 'USER', '/profile-pictures/c2c3d23c592772cafa4bad0d64d51416.jpg'),
+(10, 'jack_the_quick', 'samtc.11a07@gfmail.com', 'QuickJack!9', 'USER', '/profile-pictures/raven.png');
 
 
 INSERT INTO games (

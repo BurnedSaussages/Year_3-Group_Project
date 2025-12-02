@@ -16,7 +16,7 @@ body, html {
 }
 
 .pageTitle {
-  font-size: 2rem;
+  font-size: var(--font-size-hero-title);
   font-weight: 700;
   margin-bottom: 16px;
   color: var(--text-primary);
@@ -32,7 +32,7 @@ body, html {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 1rem;
+  font-size: var(--font-size-text);
   color: var(--text-secondary);
 }
 
@@ -41,7 +41,7 @@ body, html {
 }
 
 .sectionTitle {
-  font-size: 1.25rem;
+  font-size: var(--font-size-title);
   font-weight: 600;
   margin-bottom: 8px;
   color: var(--text-primary);
@@ -85,7 +85,7 @@ body, html {
   position: absolute;
   inset: 0;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--purple-light), var(--blue-light));
+  background: linear-gradient(135deg, var(--logo-left), var(--logo-right));
   opacity: 0;
   transition: opacity 0.35s ease;
   z-index: 0;
@@ -100,7 +100,7 @@ body, html {
 .reportCard:focus-visible {
   transform: translateY(-5px) scale(1.015);
   box-shadow: 0 10px 28px rgba(0,0,0,0.12);
-  border-color: var(--purple-main);
+  border-color: var(--button);
 }
 
 .reportCard > * {
@@ -128,20 +128,20 @@ body, html {
 }
 
 .title {
-  font-size: 1.1rem;
+  font-size: var(--font-size-text);
   font-weight: 600;
   margin-bottom: 4px;
   color: var(--text-primary);
 }
 
 .reason {
-  font-size: 0.95rem;
+  font-size: var(--font-size-description);
   color: var(--text-secondary);
   margin-bottom: 2px;
 }
 
 .date {
-  font-size: 0.85rem;
+  font-size: var(--font-size-description);
   color: var(--text-secondary-opp);
 }
 
@@ -175,13 +175,13 @@ body, html {
 }
 
 .modalTitle {
-  font-size: 1.25rem;
+  font-size: var(--font-size-title);
   font-weight: 700;
   margin-bottom: 12px;
 }
 
 .modalText {
-  font-size: 1rem;
+  font-size: var(--font-size-text);
   margin-bottom: 16px;
   color: var(--text-primary);
 }
@@ -200,6 +200,7 @@ body, html {
   border: none;
   cursor: pointer;
   font-weight: 600;
+  font-size: var(--font-size-text);
   transition: background 0.2s ease, transform 0.1s ease;
 }
 
@@ -229,6 +230,7 @@ body, html {
 .removeButton:hover {
   background: var(--delete-hover);
 }
+
 .reasonBox {
   margin-top: 16px;
   padding: 16px;
@@ -240,7 +242,7 @@ body, html {
 
 .reasonLabel {
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: var(--font-size-description);
   color: var(--text-primary);
   margin-bottom: 8px;
   display: block;
@@ -257,13 +259,13 @@ body, html {
   color: var(--text-primary);
   border: 1px solid var(--border-color);
   outline: none;
-  font-size: 0.95rem;
+  font-size: var(--font-size-description);
   line-height: 1.4;
   transition: border 0.2s ease, box-shadow 0.2s ease;
 }
 
 .reasonInput:focus {
-  border-color: var(--purple-main);
+  border-color: var(--button);
   box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.35);
 }
 
@@ -281,6 +283,7 @@ body, html {
   border-radius: 8px;
   border: none;
   font-weight: 600;
+  font-size: var(--font-size-text);
   cursor: pointer;
   transition: background 0.2s ease;
 }
@@ -296,6 +299,7 @@ body, html {
   border-radius: 8px;
   border: none;
   font-weight: 600;
+  font-size: var(--font-size-text);
   cursor: pointer;
   transition: background 0.2s ease;
 }
@@ -310,32 +314,8 @@ body, html {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-
-/*#12 by Andreas Storm - https://getcssscan.com/css-checkboxes-examples*/
-
-/* <div class="checkbox-wrapper-12">
-  <div class="cbx">
-    <input id="cbx-12" type="checkbox"/>
-    <label for="cbx-12"></label>
-    <svg width="15" height="14" viewbox="0 0 15 14" fill="none">
-      <path d="M2 8.36364L6.23077 12L13 2"></path>
-    </svg>
-  </div>
-  <!-- Gooey-->
-  <svg xmlns="http://www.w3.org/2000/svg" version="1.1">
-    <defs>
-      <filter id="goo-12">
-        <fegaussianblur in="SourceGraphic" stddeviation="4" result="blur"></fegaussianblur>
-        <fecolormatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -7" result="goo-12"></fecolormatrix>
-        <feblend in="SourceGraphic" in2="goo-12"></feblend>
-      </filter>
-    </defs>
-  </svg>
-</div>
-
-<style> */
+/* Checkbox 12 Styles */
 .checkbox-wrapper-12 {
-  /* position: relative; */
   display: flex;
   gap: 8px;
   align-items: center;
@@ -374,7 +354,7 @@ body, html {
   left: 0;
   width: 24px;
   height: 24px;
-  border: 2px solid var(--blue-dark);
+  border: 2px solid var(--button);
   border-radius: 50%;
 }
 .checkbox-wrapper-12 .cbx label {
@@ -413,44 +393,13 @@ body, html {
 .checkbox-wrapper-12 .cbx input:checked + label + svg path {
   stroke-dashoffset: 0;
 }
-@-moz-keyframes splash-12 {
-  40% {
-    background: var(--blue-dark);
-    box-shadow: 0 -18px 0 -8px var(--blue-dark), 16px -8px 0 -8px var(--blue-dark), 16px 8px 0 -8px var(--blue-dark), 0 18px 0 -8px var(--blue-dark), -16px 8px 0 -8px var(--blue-dark), -16px -8px 0 -8px var(--blue-dark);
-  }
-  100% {
-    background: var(--blue-dark);
-    box-shadow: 0 -36px 0 -10px transparent, 32px -16px 0 -10px transparent, 32px 16px 0 -10px transparent, 0 36px 0 -10px transparent, -32px 16px 0 -10px transparent, -32px -16px 0 -10px transparent;
-  }
-}
-@-webkit-keyframes splash-12 {
-  40% {
-    background: var(--blue-dark);
-    box-shadow: 0 -18px 0 -8px var(--blue-dark), 16px -8px 0 -8px var(--blue-dark), 16px 8px 0 -8px var(--blue-dark), 0 18px 0 -8px var(--blue-dark), -16px 8px 0 -8px var(--blue-dark), -16px -8px 0 -8px var(--blue-dark);
-  }
-  100% {
-    background: var(--blue-dark);
-    box-shadow: 0 -36px 0 -10px transparent, 32px -16px 0 -10px transparent, 32px 16px 0 -10px transparent, 0 36px 0 -10px transparent, -32px 16px 0 -10px transparent, -32px -16px 0 -10px transparent;
-  }
-}
-@-o-keyframes splash-12 {
-  40% {
-    background: var(--blue-dark);
-    box-shadow: 0 -18px 0 -8px var(--blue-dark), 16px -8px 0 -8px var(--blue-dark), 16px 8px 0 -8px var(--blue-dark), 0 18px 0 -8px var(--blue-dark), -16px 8px 0 -8px var(--blue-dark), -16px -8px 0 -8px var(--blue-dark);
-  }
-  100% {
-    background: var(--blue-dark);
-    box-shadow: 0 -36px 0 -10px transparent, 32px -16px 0 -10px transparent, 32px 16px 0 -10px transparent, 0 36px 0 -10px transparent, -32px 16px 0 -10px transparent, -32px -16px 0 -10px transparent;
-  }
-}
 @keyframes splash-12 {
   40% {
-    background: var(--blue-dark);
-    box-shadow: 0 -18px 0 -8px var(--blue-dark), 16px -8px 0 -8px var(--blue-dark), 16px 8px 0 -8px var(--blue-dark), 0 18px 0 -8px var(--blue-dark), -16px 8px 0 -8px var(--blue-dark), -16px -8px 0 -8px var(--blue-dark);
+    background: var(--button);
+    box-shadow: 0 -18px 0 -8px var(--button), 16px -8px 0 -8px var(--button), 16px 8px 0 -8px var(--button), 0 18px 0 -8px var(--button), -16px 8px 0 -8px var(--button), -16px -8px 0 -8px var(--button);
   }
   100% {
-    background: var(--blue-dark);
+    background: var(--button);
     box-shadow: 0 -36px 0 -10px transparent, 32px -16px 0 -10px transparent, 32px 16px 0 -10px transparent, 0 36px 0 -10px transparent, -32px 16px 0 -10px transparent, -32px -16px 0 -10px transparent;
   }
 }
-/* </style> */

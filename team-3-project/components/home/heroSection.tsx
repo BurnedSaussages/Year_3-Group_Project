@@ -49,6 +49,9 @@ type VoiceCommand = {
  * @returns {JSX.Element} The hero section JSX element.
  */
 const HeroSection: FC = (): JSX.Element => {
+  useEffect(() => {
+    document.title = 'Add Admin';
+  }, []);
   const router = useRouter();
 
   /** State for search input text */
