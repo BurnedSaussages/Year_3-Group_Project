@@ -203,7 +203,7 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
 
   const commands:any[] = [
     { 
-      command: ["font *", "set font *", "gont *"], 
+      command: ["font *", "set font *"], 
       callback: (spoken: string) => {
         const fontName = spoken.replace(/^(font |set font |gont )/i, "").trim();
         const matchedFont = normalizeFont(fontName);
