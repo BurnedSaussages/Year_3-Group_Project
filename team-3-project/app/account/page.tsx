@@ -1,166 +1,166 @@
 "use client";
-
 import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { getConnection } from '@/app/lib/data'; // adjust the import path to where you keep the pool functions
-
-interface UserProfile {
-    firstName: string;
-    lastName: string;
-    email: string;
-    username: string;
-    bio: string | null;
-    profilePicture: string | null;
-}
-
-interface UserStats {
-    reviews: number;
-    likes: number; // favourites
-}
+import {ReturnUserInfo, ReturnUserStats, UserInfo, UserStats} from "@/app/shared_types";
 
 export default function AccountPage() {
     const router = useRouter();
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-    // ------------------------------------------------------------------
-    // State
-    // ------------------------------------------------------------------
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [user, setUser] = useState<UserInfo | null>(null);
+    const [stats, setStats] = useState<UserStats>({ review_count: 0, like_count: 0 });
     const [profileImage, setProfileImage] = useState("/avatar-placeholder.png");
-    const [form, setForm] = useState<UserProfile>({
-        firstName: "",
-        lastName: "",
-        email: "",
-        username: "",
-        bio: "",
-    });
-    const [stats, setStats] = useState<UserStats>({ reviews: 0, likes: 0 });
     const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState("");
+    const [form, setForm] = useState({
+        username: "",
+        email: "",
+    });
 
-    // ------------------------------------------------------------------
-    // Load user data + stats (replace 1 with real user ID from your auth)
-    // ------------------------------------------------------------------
     useEffect(() => {
-        async function loadData() {
-            const userId = 1; // <-- replace with your real session/userId logic
-
-            const conn = await getConnection();
-
+        async function loadProfile() {
             try {
-                // 1. User profile
-                const userRows = await conn.query(
-                    `SELECT 
-              SUBSTRING_INDEX(username, ' ', 1) AS firstName,
-              SUBSTRING_INDEX(username, ' ', -1) AS lastName,
-              email,
-              username,
-              bio,
-              profile_picture AS profilePicture
-           FROM users WHERE user_id = ?`,
-                    [userId]
-                );
+                const res = await fetch("/api/auth/me", {
+                    credentials: "include",
+                });
+                const resStats = await fetch("/api/account/user-stats", {
+                    credentials: "include",
+                });
 
-                if (userRows.length > 0) {
-                    const u = userRows[0];
-                    setForm({
-                        firstName: u.firstName ?? "",
-                        lastName: u.lastName ?? "",
-                        email: u.email ?? "",
-                        username: u.username ?? "",
-                        bio: u.bio ?? "",
-                    });
-                    if (u.profilePicture) setProfileImage(u.profilePicture);
+                if (!res.ok) {
+                    if (res.status === 401) router.push("/login");
+                    throw new Error("Failed to load profile");
                 }
 
-                // 2. Stats
-                const [reviewCount, favCount] = await Promise.all([
-                    conn.query("SELECT COUNT(*) AS cnt FROM reviews WHERE user_id = ?", [userId]),
-                    conn.query("SELECT COUNT(*) AS cnt FROM favourites WHERE user_id = ?", [userId]),
-                ]);
+                const data: ReturnUserInfo = await res.json();
+                const dataStats: ReturnUserStats = await resStats.json();
 
-                setStats({
-                    reviews: reviewCount[0].cnt,
-                    likes: favCount[0].cnt,
+                setUser(data.user);
+                setStats(dataStats.stats);
+                setForm({
+                    username: data.user.username,
+                    email: data.user.email,
                 });
+
+                if (data.user.profile_picture) {
+                    setProfileImage(data.user.profile_picture);
+                }
             } catch (err) {
-                console.error("Failed to load profile/stats", err);
+                setError("Please log in again");
+                setTimeout(() => router.push("/login"), 2000);
             } finally {
-                conn.release();
                 setLoading(false);
             }
         }
 
-        loadData();
-    }, []);
+        loadProfile();
+    }, [router]);
 
-    // ------------------------------------------------------------------
-    // Handlers
-    // ------------------------------------------------------------------
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = () => setProfileImage(reader.result as string);
-        reader.readAsDataURL(file);
-
-        // TODO: upload to S3 / save URL to DB
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = () => setProfileImage(reader.result as string);
+            reader.readAsDataURL(file);
+        }
     };
 
-    const handleChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-    ) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setForm({ ...form, [e.target.name]: e.target.value });
     };
 
     const handleSave = async () => {
-        // TODO: real API call to update users table + upload image if changed
-        console.log("Saving:", form);
-        alert("Profile updated successfully");
+        if (!user) return;
+        setSaving(true);
+        setError("");
+
+        try {
+            const res = await fetch("/api/account/update", {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    username: form.username,
+                    email: form.email,
+                }),
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                alert("Profile saved successfully!");
+                setUser({ ...user, username: form.username, email: form.email });
+            } else {
+                setError(data.error || "Failed to save");
+            }
+        } catch {
+            setError("Network error");
+        } finally {
+            setSaving(false);
+        }
     };
 
     const handleDelete = async () => {
-        if (!window.confirm("This will permanently delete your account.")) return;
-        // TODO: real delete API call
-        router.push("/");
+        if (!confirm("Delete your account permanently? This cannot be undone.")) return;
+
+        try {
+            const res = await fetch("/api/account/delete", {
+                method: "DELETE",
+                credentials: "include",
+            });
+
+            if (res.ok) {
+                document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+                router.push("/");
+            }
+        } catch {
+            alert("Failed to delete account");
+        }
     };
 
-    // ------------------------------------------------------------------
-    // Render
-    // ------------------------------------------------------------------
     if (loading) {
         return (
-            <main className="min-h-screen bg-[var(--background)] flex items-center justify-center">
-                <p className="text-2xl">Loading profile…</p>
+            <main className="min-h-screen flex items-center justify-center bg-gray-50">
+                <p className="text-2xl text-gray-600">Loading your profile...</p>
+            </main>
+        );
+    }
+
+    if (error && !user) {
+        return (
+            <main className="min-h-screen flex items-center justify-center bg-gray-50">
+                <p className="text-red-600 text-xl">{error}</p>
             </main>
         );
     }
 
     return (
-        <main className="min-h-screen bg-[var(--background)] px-8 py-16">
+        <main className="min-h-screen px-8 py-16 bg-gray-50">
             <div className="max-w-6xl mx-auto">
-                {/* HEADER */}
                 <div className="flex justify-between items-center mb-14">
                     <div>
-                        <h1 className="text-4xl font-bold text-[var(--text-primary)]">
-                            Account Settings
-                        </h1>
-                        <p className="text-[var(--text-secondary)] mt-2">
-                            Manage your profile and accessibility preferences
-                        </p>
+                        <h1 className="text-4xl font-bold">Account Settings</h1>
+                        <p className="text-gray-500 mt-2">Update your profile and view stats</p>
                     </div>
+
+                    {/* ✅ UPDATED LOGOUT BUTTON */}
                     <button
-                        onClick={() => router.push("/logout")}
-                        className="px-6 py-3 rounded-xl bg-gradient-to-r from-[var(--blue-main)] to-[var(--purple-main)] text-white font-semibold shadow"
+                        onClick={async () => {
+                            await fetch("/api/auth/logout", {
+                                method: "POST",
+                                credentials: "include",
+                            });
+                            router.push("/login");
+                        }}
+                        className="px-6 py-3 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 transition"
                     >
                         Log Out
                     </button>
                 </div>
 
                 <div className="grid lg:grid-cols-3 gap-12">
-                    {/* LEFT COLUMN – PROFILE */}
                     <div className="lg:col-span-2 bg-white rounded-3xl shadow-xl p-10">
-                        {/* PROFILE HEADER */}
                         <div className="flex items-center gap-6 mb-10">
                             <div className="relative">
                                 <Image
@@ -168,14 +168,16 @@ export default function AccountPage() {
                                     alt="Profile"
                                     width={96}
                                     height={96}
-                                    className="rounded-full object-cover"
+                                    className="rounded-full object-cover border-4 border-gray-200"
                                 />
+
                                 <button
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="absolute bottom-0 right-0 bg-[var(--blue-main)] text-white rounded-full p-2 shadow"
+                                    className="absolute bottom-0 right-0 bg-blue-600 text-white rounded-full p-2.5 shadow-lg hover:bg-blue-700"
                                 >
-                                    ✎
+                                    Edit
                                 </button>
+
                                 <input
                                     ref={fileInputRef}
                                     type="file"
@@ -184,70 +186,41 @@ export default function AccountPage() {
                                     onChange={handleImageChange}
                                 />
                             </div>
+
                             <div>
-                                <h2 className="text-2xl font-bold">
-                                    {form.firstName} {form.lastName}
-                                </h2>
-                                <span className="text-sm px-3 py-1 rounded-full bg-green-100 text-green-700 font-semibold">
-                  Active
-                </span>
-                                <p className="text-sm text-gray-500 mt-1">
-                                    Member since March 2023
-                                </p>
+                                <h2 className="text-2xl font-bold">{user?.username}</h2>
+                                <p className="text-sm text-gray-500">{user?.email}</p>
                             </div>
                         </div>
 
-                        {/* FORM */}
-                        <div className="grid md:grid-cols-2 gap-6">
-                            <Input label="First Name" name="firstName" value={form.firstName} onChange={handleChange} />
-                            <Input label="Last Name" name="lastName" value={form.lastName} onChange={handleChange} />
-                            <Input label="Email Address" name="email" value={form.email} onChange={handleChange} />
+                        <div className="grid md:grid-cols-2 gap-6 mb-8">
                             <Input label="Username" name="username" value={form.username} onChange={handleChange} />
+                            <Input label="Email" name="email" type="email" value={form.email} onChange={handleChange} />
                         </div>
 
-                        <div className="mt-6">
-                            <label className="font-semibold block mb-2">Bio</label>
-                            <textarea
-                                name="bio"
-                                value={form.bio ?? ""}
-                                onChange={handleChange}
-                                className="w-full p-4 border rounded-xl focus:ring-2 focus:ring-[var(--blue-main)]"
-                                rows={4}
-                            />
-                        </div>
+                        {error && <p className="text-red-600 mb-4">{error}</p>}
 
-                        {/* ACTIONS */}
-                        <div className="flex flex-wrap gap-6 mt-10">
+                        <div className="flex gap-6">
                             <button
                                 onClick={handleSave}
-                                className="px-8 py-3 rounded-xl bg-gradient-to-r from-[var(--blue-main)] to-[var(--purple-main)] text-white font-bold"
+                                disabled={saving}
+                                className="px-8 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 disabled:opacity-70 transition"
                             >
-                                Save Changes
+                                {saving ? "Saving..." : "Save Changes"}
                             </button>
-                            <button className="px-8 py-3 rounded-xl bg-gray-200 font-semibold">
-                                Cancel
-                            </button>
+
                             <button
                                 onClick={handleDelete}
-                                className="px-8 py-3 rounded-xl text-red-600 font-bold"
+                                className="px-8 py-3 rounded-xl border border-red-600 text-red-600 font-bold hover:bg-red-50 transition"
                             >
                                 Delete Account
                             </button>
                         </div>
                     </div>
 
-                    {/* RIGHT COLUMN – STATS */}
                     <div className="space-y-8">
-                        <StatCard
-                            title="Games Reviewed"
-                            value={stats.reviews}
-                            onClick={() => router.push("/reviews")}
-                        />
-                        <StatCard
-                            title="Games Liked"
-                            value={stats.likes}
-                            onClick={() => router.push("/likes")}
-                        />
+                        <StatCard title="Games Reviewed" value={stats.review_count} />
+                        <StatCard title="Games Liked" value={stats.like_count} />
                     </div>
                 </div>
             </div>
@@ -255,27 +228,21 @@ export default function AccountPage() {
     );
 }
 
-/* ---------------------
-   REUSABLE COMPONENTS
-----------------------*/
-const Input = ({ label, ...props }: any) => (
+// Reusable components
+const Input = ({ label, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) => (
     <div>
-        <label className="font-semibold block mb-2">{label}</label>
+        <label className="font-semibold block mb-2 text-gray-700">{label}</label>
         <input
             {...props}
-            className="w-full p-3 border rounded-xl focus:ring-2 focus:ring-[var(--blue-main)] outline-none"
+            className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
         />
     </div>
 );
 
-const StatCard = ({ title, value, onClick }: { title: string; value: number; onClick?: () => void }) => (
-    <div
-        onClick={onClick}
-        className={`bg-white rounded-3xl shadow-xl p-8 text-center transition ${
-            onClick ? "cursor-pointer hover:scale-105" : ""
-        }`}
-    >
-        <h3 className="text-lg font-semibold mb-3">{title}</h3>
-        <p className="text-4xl font-bold text-[var(--blue-main)]">{value}</p>
+const StatCard = ({ title, value }: { title: string; value: number }) => (
+    <div className="bg-white rounded-3xl shadow-xl p-8 text-center">
+        <h3 className="text-lg font-semibold text-gray-600 mb-3">{title}</h3>
+        <p className="text-5xl font-bold text-blue-600">{value}</p>
     </div>
 );
+
