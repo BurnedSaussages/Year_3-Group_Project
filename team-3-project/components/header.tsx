@@ -6,7 +6,6 @@
  * @description 
  * Accessible navigation header for Access Play with dynamic content for Admin, User, and Guest navigation.
  */
-
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
@@ -14,7 +13,7 @@ import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognitio
 import GamepadIcon from "./icons/gamepadIcon";
 import styles from "../styles/navbar.module.css";
 import "../app/globals.css";
-
+import FontColorPopup from "./fonts/fontSizeModifier";
 interface Props {
   role?: string;
   profilePicture?: string;
@@ -23,8 +22,7 @@ interface Props {
 export default function Header({ role = "guest", profilePicture = "default.png"}: Props) {
   const router = useRouter();
   const pathname = usePathname();
-
-  // Role booleans
+  const [showPopup, setShowPopup] = useState(false);
   const lowerRole = role.toLowerCase();
   const guest = lowerRole === "guest";
   const user  = lowerRole === "user";
@@ -44,7 +42,7 @@ export default function Header({ role = "guest", profilePicture = "default.png"}
     { command: ["Go to Home", "Home", "Go home", "Home Page", "Homepage"], callback: () => router.push("/") },
     { command: ["Go to Games", "Games", "Go games", "Game Page"], callback: () => router.push(isOnAdminPages ? "/admin/games" : "/games") },
     { command: ["Go to About", "About", "Go about", "About Page"], callback: () => router.push(isOnAdminPages? "/admin/about" : "/about") },
-    
+    { command: ["accessibility", "open accessibility"], callback: () => setShowPopup(true)},
     // Back
     { command: ["Go back", "Back", "Previous page"], callback: () => router.back() },
 
@@ -96,18 +94,19 @@ export default function Header({ role = "guest", profilePicture = "default.png"}
         aria-label="Main navigation"
       >
         {/* Mobile menu toggle button */}
-        <button
-          className={styles["menu-toggle"]}
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-        >
-          {/* Hamburger bars with animation when menu is open */}
-          <div className={`${styles.bar} ${menuOpen ? styles.bar1open : ""}`}></div>
-          <div className={`${styles.bar} ${menuOpen ? styles.bar2open : ""}`}></div>
-          <div className={`${styles.bar} ${menuOpen ? styles.bar3open : ""}`}></div>
-        </button>
+        {!showPopup && (
+          <button
+            className={styles["menu-toggle"]}
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+          >
+            <div className={`${styles.bar} ${menuOpen ? styles.bar1open : ""}`}></div>
+            <div className={`${styles.bar} ${menuOpen ? styles.bar2open : ""}`}></div>
+            <div className={`${styles.bar} ${menuOpen ? styles.bar3open : ""}`}></div>
+          </button>
+        )}
 
         {/* Logo and brand name */}
         <Link
@@ -118,6 +117,7 @@ export default function Header({ role = "guest", profilePicture = "default.png"}
         >
           <div className={styles["logo-icon"]}>
             <div className={styles["gamepad-icon-wrapper"]} aria-hidden="true">
+              {/* <GamepadIcon color="var(--title)"/> */}
               <GamepadIcon />
             </div>
           </div>
@@ -126,6 +126,13 @@ export default function Header({ role = "guest", profilePicture = "default.png"}
 
         {/* Desktop navigation links */}
         <div className={styles["nav-links"]}>
+          <button
+            onClick={() => setShowPopup(true)}
+            className={styles["nav-link"]}
+            aria-label="Open accessibility settings"
+          >
+            Accessibility
+          </button>
         {isOnAdminPages ? (
           // Admin navigation
           <>
@@ -184,6 +191,7 @@ export default function Header({ role = "guest", profilePicture = "default.png"}
       {/* Mobile dropdown menu */}
       {menuOpen && (
         <div id="mobile-menu" className={styles["mobile-menu"]} role="menu" aria-label="Mobile navigation">
+          <button onClick={() => {setShowPopup(true); setMenuOpen(false)}} className={styles["mobile-link"]} aria-label="Open accessibility settings">Accessibility</button>
           {isOnAdminPages ? (
             <>
               <Link href="/" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>User Home</Link>
@@ -209,6 +217,7 @@ export default function Header({ role = "guest", profilePicture = "default.png"}
           ) : admin ? (
             // Admin-specific mobile menu
             <>
+              <button onClick={() => {setShowPopup(true); setMenuOpen(false)}} className={styles["mobile-link"]}  aria-label="Open accessibility settings" >Accessibility</button>
               <Link href="/admin" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Admin</Link>
               <Link href="/favourites" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Your Games</Link>
               <Link href="/games" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Games</Link>
@@ -221,6 +230,9 @@ export default function Header({ role = "guest", profilePicture = "default.png"}
       {/* <p style={{position: 'absolute', top: '100px', left: '20px', color: 'red'}}>
         {listening ? transcript : "Nothing"}
       </p> */}
+      {showPopup && (
+        <FontColorPopup onClose={() => setShowPopup(false)}/>
+      )}
 
     </header>
   );

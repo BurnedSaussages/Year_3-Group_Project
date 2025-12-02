@@ -69,8 +69,8 @@
 .input:focus,
 .textarea:focus {
     outline: none;
-    border-color: var(--blue-main);
-    box-shadow: 0 0 0 3px rgba(from var(--blue-main) r g b / 0.2);
+    border-color: var(--button);
+    box-shadow: 0 0 0 3px rgba(from var(--button) r g b / 0.2);
     background: var(--card-background);
 }
 
@@ -103,12 +103,12 @@
     transition: color 0.2s;
 }
 .checkboxLabel:hover {
-    color: var(--blue-main);
+    color: var(--button);
 }
 .checkbox {
     width: 1.25rem;
     height: 1.25rem;
-    accent-color: var(--blue-main);
+    accent-color: var(--button);
     cursor: pointer;
 }
 
@@ -143,21 +143,21 @@
 .fileUploadButton {
     display: inline-block;
     padding: 0.75rem 1.5rem;
-    background: var(--blue-main);
+    background: var(--button);
     color: white;
     border-radius: 0.5rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--background) 60%, var(--button));
 }
 .fileUploadButton:hover,
 .fileInput:hover + .fileUploadButton {
-    background: #1d4ed8;
+    background: color-mix(in srgb, var(--button-text) 20%, var(--button));
     transform: translateY(-1px);
 }
 .fileInput:focus + .fileUploadButton {
-    outline: 3px solid var(--blue-main);
+    outline: 3px solid var(--button);
     outline-offset: 2px;
 }
 
@@ -260,7 +260,7 @@
 .submitButton {
     width: 100%;
     padding: 0.875rem 1.5rem;
-    background: var(--blue-main);
+    background: var(--button);
     color: white;
     border: none;
     border-radius: 0.5rem;
@@ -268,10 +268,10 @@
     font-size: 1rem;
     cursor: pointer;
     transition: all 0.2s;
-    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 4px 15px color-mix(in srgb, var(--background) 60%, var(--button));
 }
 .submitButton:hover:not(:disabled) {
-    background: #1d4ed8;
+    background: color-mix(in srgb, var(--button-text) 20%, var(--button));
     transform: translateY(-2px);
 }
 .submitButton:disabled {
@@ -301,7 +301,7 @@
     color: white;
     padding: 1rem 1.75rem;
     border-radius: 0.75rem;
-    box-shadow: 0 10px 40px rgba(4, 120, 87, 0.4);
+    box-shadow: 0 10px 40px color-mix(in srgb, var(--background) 60%, #0d7e5d);
 }
 
 /* Responsive tweaks */
