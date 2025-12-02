@@ -1,3 +1,8 @@
+/**
+ * Maps UI color groups to their associated CSS variable names.
+ *
+ * Each group represents a section of the UI that can have customizable colors.
+ */
 export const colorGroups: Record<string, string[]> = {
     "Logo left": ["--logo-left"],
     "Logo right": ["--logo-right"],
@@ -9,6 +14,12 @@ export const colorGroups: Record<string, string[]> = {
     "Mobility": ["--mobility-text","--mobility-faded"]
 };
 
+/**
+ * Predefined color palettes grouped by color name.
+ *
+ * Each array contains shades ordered from darkest to lightest (or custom order):
+ * [Darkest, Dark, Normal, Light, Lightest/Faded]
+ */
 export const colors: Record<string, string[]> = {
 
     // Reds
@@ -61,15 +72,26 @@ export const colors: Record<string, string[]> = {
     saddlebrown: ["#4B2E2E", "#603C3C", "#8B4513", "#C78C5D", "#FFEDD5"],
   
   };
+
+/**
+ * Base font sizes (in pixels) used as reference for scaling.
+ * 
+ * These are used to calculate scaled font sizes when the user adjusts accessibility settings.
+ */
 export const ORIGINAL_FONT_SIZES: Record<string, number> = {
-    "--font-size-extra-large": 48,
-    "--font-size-hero-title": 36,
-    "--font-size-hero-text": 20,
-    "--font-size-title": 26,
-    "--font-size-text": 16,
-    "--font-size-description": 12,
-  };
+  "--font-size-extra-large": 48,
+  "--font-size-hero-title": 36,
+  "--font-size-hero-text": 20,
+  "--font-size-title": 26,
+  "--font-size-text": 16,
+  "--font-size-description": 12,
+};
   
+/**
+ * List of supported fonts for the accessibility popup.
+ * 
+ * Includes standard system fonts, dyslexia-friendly fonts, and decorative fonts.
+ */
 export const FONT_LIST = [
     "Arial",
     "OpenDyslexic",
