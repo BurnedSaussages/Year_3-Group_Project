@@ -1,6 +1,5 @@
 /**
- * Games Details Page
- * Route: /games/[game_id]
+ * Game Details Page
  *
  * Displays detailed information about a specific game including:
  * - Game thumbnail, title, developer, categories, and metadata
@@ -9,6 +8,7 @@
  * - User ratings (overall and by accessibility category)
  * - Full game description
  * - Accessibility details (tags)
+ * - Game reviews
  *
  * Data is fetched from the MariaDB database via API route.
  */
@@ -16,15 +16,16 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter, usePathname } from 'next/navigation';
 import styles from '@/styles/game-details.module.css';
 import GameInfo from '@/components/games/details-page/gameInfo';
 import Ratings from '@/components/games/details-page/ratings';
 import Description from '@/components/games/details-page/description';
-import AccessibilityDetails from '@/components/games/details-page/accessibilityDetails';
+import TagsList from '@/components/games/details-page/tagsList';
 import { useVoiceCommands } from '@/components/games/details-page/useVoiceCommands';
 import Loading from '@/components/games/details-page/loading';
 import Error from '@/components/games/details-page/error';
+import Reviews from "@/components/games/details-page/reviews";
 
 /**
  * Interface for game data returned from the API
@@ -66,8 +67,14 @@ interface GameData {
  * @returns the game details page with all game information
  */
 export default function Page() {
+    const router = useRouter();
+    // https://nextjs.org/docs/app/api-reference/functions/use-pathname
+    const pathname = usePathname();
     const params = useParams();
     const gameId = params?.game_id as string;
+
+    //
+    const isAdmin = pathname?.startsWith('/admin') || false;
 
     // State for game data
     const [gameData, setGameData] = useState<GameData | null>(null);
@@ -141,8 +148,25 @@ export default function Page() {
     return (
         <main className={styles.main}>
             <div className={styles.container}>
-                {/* Top Section - Game Info and Ratings Side by Side */}
+
+                {isAdmin && (
+                    <div className={styles.adminActions}>
+                        <a
+                            className={styles.editButton}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                router.push(`/admin/games/${gameId}/edit`);
+                            }}
+                            href={`/admin/games/${gameId}/edit`}
+                            aria-label="Edit this game"
+                        >
+                            Edit Game
+                        </a>
+                    </div>
+                )}
                 <div className={styles.topSection}>
+
+                    {/* Game Info Section */}
                     <GameInfo
                         title={gameData.title}
                         thumbnail={gameData.thumbnail}
@@ -157,6 +181,7 @@ export default function Page() {
                         cognitiveAccessible={gameData.cognitive_accessible}
                     />
 
+                    {/* Ratings Section */}
                     <Ratings
                         visionRating={gameData.vision_rating}
                         hearingRating={gameData.hearing_rating}
@@ -173,15 +198,31 @@ export default function Page() {
                     />
                 </div>
 
-                {/* Bottom Section - Description */}
+                {/* Description Section */}
                 <Description
                     description={gameData.description}
                 />
 
-                {/* Bottom Section - Accessibility Details */}
-                <AccessibilityDetails
+                {/* Accessibility Details section */}
+                <TagsList
                     tags={gameData.tags}
                 />
+
+                {/* Rate and Review Button Section */}
+                <div className={styles.rateReviewSection}>
+                    <button
+                        className={styles.rateReviewButton}
+                        // https://stackoverflow.com/questions/68804901/using-onclick-to-router-push-fetch-data-and-update-page-in-next-js
+                        onClick={() => router.push(`/games/${gameId}/review`)}
+                        aria-label="Write a review for this game"
+                    >
+                        Rate and Review
+                    </button>
+                </div>
+
+                {/* Reviews Section*/}
+                <Reviews
+                    gameId={gameId} />
             </div>
         </main>
     );

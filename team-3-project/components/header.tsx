@@ -4,105 +4,82 @@
  * @file Header.tsx
  * @module Header
  * @description 
- * Accessible navigation header for Access Play. 
- * 
- * Features:
- * - Speech recognition for voice navigation (page routing and menu control)
- * - Keyboard-accessible mobile menu toggling
- * - Screen reader-friendly labels and roles
- * 
- * Supports both desktop and mobile navigation and dynamically adjusts links based on login status.
- */
-
-/**
- * Header component.
- *
- * Displays the top navigation bar with links to Home, Games, About,
- * and conditional links (Account, Your Games, or Sign In) depending on login status.
- * Provides both keyboard and voice-accessible navigation.
- *
- * @example
- * ```tsx
- * <Header />
- * ```
- * 
- * @returns {JSX.Element} The rendered header navigation component.
+ * Accessible navigation header for Access Play with dynamic content for Admin, User, and Guest navigation.
  */
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 import GamepadIcon from "./icons/gamepadIcon";
 import styles from "../styles/navbar.module.css";
 import "../app/globals.css";
 
+interface Props {
+  role?: string;
+  profilePicture?: string;
+}
 
-export default function Header() {
+export default function Header({ role = "guest", profilePicture = "default.png"}: Props) {
   const router = useRouter();
+  const pathname = usePathname();
 
-  /** Whether the user is logged in */
-  const isLoggedIn = true;
+  // Role booleans
+  const lowerRole = role.toLowerCase();
+  const guest = lowerRole === "guest";
+  const user  = lowerRole === "user";
+  const admin = lowerRole === "admin";
+
+  // Detect if on admin routes
+  const isOnAdminPages = pathname.startsWith("/admin");
 
   /** State for mobile menu open/closed toggle */
   const [menuOpen, setMenuOpen] = useState(false);
+
   /**
    * Array of voice navigation commands used by speech recognition.
-   * 
-   * Each command includes:
-   * - `command`: An array of trigger phrases.
-   * - `callback`: Function executed when a phrase is recognized.
-   * - `matchInterim` (optional): Enables faster interim matching for responsiveness.
    */
-
   const commands: any[] = [
-    // Navigation commands
+    // Common navigation commands
     { command: ["Go to Home", "Home", "Go home", "Home Page", "Homepage"], callback: () => router.push("/") },
-    { command: ["Go to Games", "Games", "Go games", "Game Page"], callback: () => router.push("/games") },
-    { command: ["Go to About", "About", "Go about", "About Page"], callback: () => router.push("/about") },
+    { command: ["Go to Games", "Games", "Go games", "Game Page"], callback: () => router.push(isOnAdminPages ? "/admin/games" : "/games") },
+    { command: ["Go to About", "About", "Go about", "About Page"], callback: () => router.push(isOnAdminPages? "/admin/about" : "/about") },
     
+    // Back
+    { command: ["Go back", "Back", "Previous page"], callback: () => router.back() },
+
     // Mobile menu commands
     { command: ["Open menu", "Show menu"], callback: () => !menuOpen && setMenuOpen(true) },
     { command: ["Close menu", "Hide menu"], callback: () => menuOpen && setMenuOpen(false) },
-
-    // Back
-    { command: ["Go back", "Back", "Previous page"], callback: () => router.back() },
   ];
 
-  // Conditional commands based on login status
-  // "Favo(u)rites" because Fuse.js spells it as "favorites", which breaks the navigation on the Games page, so now the "u" is optional
-  if (isLoggedIn) {
-    commands.push(
-      {
-        command: [
-          "Go to Your Games",
-          "Go to Favo(u)rites",
-          "Favourites",
-          "Go Favourites",
-          "Your Games",
-          "Your Favourites",
-          "Favourites Page",
-        ],
-        callback: () => router.push("/favourites"),
-        matchInterim: true,
-      },
-      {
-        command: ["Go to Account", "Go to Account Details", "Account Details", "Account", "Account Page"],
-        callback: () => router.push("/account"),
-      }
-    );
-  } else {
-    commands.push({
-      command: ["Go to Sign in", "Go to Log in", "Sign in", "Log in"],
-      callback: () => router.push("/login"),
-    });
-  }
-  const { browserSupportsSpeechRecognition, transcript, listening} = useSpeechRecognition({ commands });
   /**
-   * Initializes continuous speech recognition when supported by the browser.
-   * Automatically begins listening for navigation-related voice commands.
+   * Admin-specific voice commands only when we're on the admin page.
    */
+  if (admin) {
+    commands.push(
+      { command: ["Go to Admin", "Admin", "Go admin", "Admin Page"], callback: () => router.push("/admin") }
+    )
+  }
 
+  if (isOnAdminPages) {
+    commands.push(
+      { command: ["Go to Non Admin", "Non Admin", "Go Non Admin", "Leave Admin", "Exit Admin"], callback: () => router.push("/") },
+      { command: ["Go to Manage Admins", "Manage Admins", "Admin Management"], callback: () => router.push("/admin/manage-admins") },
+      { command: ["Go to Account", "Account", "Account Page"], callback: () => router.push("/admin/account") },
+    );
+  } else if (user) {
+    // User-specific voice commands
+    commands.push(
+      { command: ["Go to Favo(u)rites", "Favo(u)rites", "Your Games", "Go to Your Games"], callback: () => router.push("/favourites") },
+      { command: ["Go to Account", "Account", "Account Page"], callback: () => router.push("/account") },
+    );
+  } else if (guest) {
+    // No voice command for "Your Games" or "Account" for guests
+  }
+  
+  const { browserSupportsSpeechRecognition, transcript, listening } = useSpeechRecognition({ commands });
+  
   useEffect(() => {
     if (browserSupportsSpeechRecognition) {
       // Start continuous listening for voice commands
@@ -135,120 +112,116 @@ export default function Header() {
         {/* Logo and brand name */}
         <Link
           tabIndex={0}
-          href="/"
+          href={isOnAdminPages ? "/admin" : "/"}
           className={styles["logo-section"]}
-          aria-label="Home page"
+          aria-label={isOnAdminPages ? "Admin home" : "Home page"}
         >
           <div className={styles["logo-icon"]}>
             <div className={styles["gamepad-icon-wrapper"]} aria-hidden="true">
               <GamepadIcon />
             </div>
           </div>
-          <span className={styles["logo-text"]}>Access Play</span>
+          <span className={styles["logo-text"]}>{"Access Play"}</span>
         </Link>
 
         {/* Desktop navigation links */}
         <div className={styles["nav-links"]}>
-          {isLoggedIn && (
-            <Link href="/favourites" className={styles["nav-link"]} aria-label="Your Games">
-              Your Games
-            </Link>
-          )}
-          <Link href="/games" className={styles["nav-link"]} aria-label="Games">
-            Games
-          </Link>
-          <Link href="/about" className={styles["nav-link"]} aria-label="About">
-            About
-          </Link>
+        {isOnAdminPages ? (
+          // Admin navigation
+          <>
+            <Link href="/" className={styles["nav-link"]} aria-label="User Home">User Home</Link>
+            <Link href="/admin/manage-admins" className={styles["nav-link"]} aria-label="Manage Admins">Manage Admins</Link>
+            <Link href="/admin/about" className={styles["nav-link"]} aria-label="About">About</Link>
 
-          {/* Profile section for logged-in users */}
-          {isLoggedIn ? (
+            {/* Profile Section (Admin Pages Also) */}
             <div className={styles["profile-section"]}>
-              <Link
-                href="/account"
-                className={styles["nav-link"]}
-                aria-label="Account details"
-              >
-                Account Details
-              </Link>
-              <Link
-                href="/account"
-                aria-label="Profile Picture">
-                <img
-                  src="/default.png"
-                  alt="User profile"
-                  className={styles["profile-pic"]}
-                />
+              <Link href="/admin/account" className={styles["nav-link"]} aria-label="Account details">Account Details</Link>
+              <Link href="/admin/account" aria-label="Profile Picture">
+                <img src={profilePicture} alt="User profile" className={styles["profile-pic"]} />
               </Link>
             </div>
-          ) : (
-            // Sign in button for non-logged-in users
-            <Link href="/login" aria-label="Sign in to your account">
-              <button className={styles["signin-btn"]}>Sign In</button>
-            </Link>
-          )}
+          </>
+        ) : guest ? (
+            // Guest navigation
+            <>
+              <Link href="/games" className={styles["nav-link"]} aria-label="Games">Games</Link>
+              <Link href="/about" className={styles["nav-link"]} aria-label="About">About</Link>
+              <Link href="/login" aria-label="Sign in to your account">
+                <button className={styles["signin-btn"]}>Sign In</button>
+              </Link>
+            </>
+          ) : user ? (
+            // User-specific links
+            <>
+              <Link href="/favourites" className={styles["nav-link"]} aria-label="Your Games">Your Games</Link>
+              <Link href="/games" className={styles["nav-link"]} aria-label="Games">Games</Link>
+              <Link href="/about" className={styles["nav-link"]} aria-label="About">About</Link>
+              <div className={styles["profile-section"]}>
+                <Link href="/account" className={styles["nav-link"]} aria-label="Account details">Account Details</Link>
+                <Link href="/account" aria-label="Profile Picture">
+                  <img src={profilePicture} alt="User profile" className={styles["profile-pic"]} />
+                </Link>
+              </div>
+            </>
+          ) : admin ? (
+            // Admin-specific links
+            <>
+              <Link href="/admin" className={styles["nav-link"]} aria-label="Admin">Admin</Link>
+              <Link href="/favourites" className={styles["nav-link"]} aria-label="Your Games">Your Games</Link>
+              <Link href="/games" className={styles["nav-link"]} aria-label="Games">Games</Link>
+              <Link href="/about" className={styles["nav-link"]} aria-label="About">About</Link>
+              <div className={styles["profile-section"]}>
+                <Link href="/account" className={styles["nav-link"]} aria-label="Account details">Account Details</Link>
+                <Link href="/account" aria-label="Profile Picture">
+                  <img src={profilePicture} alt="User profile" className={styles["profile-pic"]} />
+                </Link>
+              </div>
+            </>
+          ) : null}
         </div>
       </nav>
 
       {/* Mobile dropdown menu */}
       {menuOpen && (
-        <div
-          id="mobile-menu"
-          className={styles["mobile-menu"]}
-          role="menu"
-          aria-label="Mobile navigation"
-        >
-          {isLoggedIn && (
-            <Link
-              href="/favourites"
-              className={styles["mobile-link"]}
-              role="menuitem"
-              onClick={() => setMenuOpen(false)} // Close menu on click
-            >
-              Your Games
-            </Link>
-          )}
-          <Link
-            href="/games"
-            className={styles["mobile-link"]}
-            role="menuitem"
-            onClick={() => setMenuOpen(false)}
-          >
-            Games
-          </Link>
-          <Link
-            href="/about"
-            className={styles["mobile-link"]}
-            role="menuitem"
-            onClick={() => setMenuOpen(false)}
-          >
-            About
-          </Link>
-          {isLoggedIn ? (
-            <Link
-              href="/account"
-              className={styles["mobile-link"]}
-              role="menuitem"
-              onClick={() => setMenuOpen(false)}
-            >
-              Account Details
-            </Link>
-          ) : (
-            <Link
-              href="/login"
-              className={styles["mobile-link"]}
-              role="menuitem"
-              onClick={() => setMenuOpen(false)}
-            >
-              Sign In
-            </Link>
-          )}
+        <div id="mobile-menu" className={styles["mobile-menu"]} role="menu" aria-label="Mobile navigation">
+          {isOnAdminPages ? (
+            <>
+              <Link href="/" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>User Home</Link>
+              <Link href="/admin/manage-admins" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Manage Admins</Link>
+              <Link href="/about" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>About</Link>
+              <Link href="/account" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Account Details</Link>
+            </>
+          ) : guest ? (
+            // Guest mobile menu
+            <>
+              <Link href="/games" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Games</Link>
+              <Link href="/about" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>About</Link>
+              <Link href="/login" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Sign In</Link>
+            </>
+          ) : user ? (
+            // User-specific mobile menu
+            <>
+              <Link href="/favourites" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Your Games</Link>
+              <Link href="/games" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Games</Link>
+              <Link href="/about" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>About</Link>
+              <Link href="/account" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Account Details</Link>
+            </>
+          ) : admin ? (
+            // Admin-specific mobile menu
+            <>
+              <Link href="/admin" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Admin</Link>
+              <Link href="/favourites" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Your Games</Link>
+              <Link href="/games" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Games</Link>
+              <Link href="/about" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>About</Link>
+              <Link href="/account" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Account Details</Link>
+            </>
+          ) : null}
         </div>
       )}
-      {/* Voice Commands Tests */}
       {/* <p style={{position: 'absolute', top: '100px', left: '20px', color: 'red'}}>
         {listening ? transcript : "Nothing"}
       </p> */}
+
     </header>
   );
 }

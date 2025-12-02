@@ -1,16 +1,16 @@
 USE project_database;
 
 INSERT INTO users (user_id, username, email, password, role, profile_picture) VALUES
-(1, 'alice123', 'alice@example.com', 'Password1!', 'ADMIN', NULL),
-(2, 'bob_the_gamer', 'bob@example.com', 'GamerBob2025', 'USER', NULL),
-(3, 'carol89', 'carol@example.com', 'CarolPass99', 'USER', NULL),
-(4, 'daveplays', 'dave@example.com', 'DaveRocks!42', 'USER', NULL),
-(5, 'eve_the_dev', 'eve@example.com', 'EveDev#2025', 'USER', NULL),
-(6, 'frankie', 'frank@example.com', 'Frank!321', 'USER', NULL),
-(7, 'grace_gamer', 'grace@example.com', 'GraceWins77', 'USER', NULL),
-(8, 'henry_h', 'henry@example.com', 'HenRy-88', 'USER', NULL),
-(9, 'isa_plays', 'isabel@example.com', 'IsaPlay$55', 'USER', NULL),
-(10, 'jack_the_quick', 'jack@example.com', 'QuickJack!9', 'USER', NULL);
+(1, 'Sam Carter', 'samtc.1107@gmail.com', '$2b$12$dddUZDc915egGxoIQP63JuBJkBUjraGFcBOIYIcNGSVo2CjHrbf0S', 'ADMIN', '/profile-pictures/7ubXtqvI_400x400.jpg'),
+(2, 'bob_the_gamer', 'samtc.1@gmaivl.com', 'GamerBob2025', 'USER', '/profile-pictures/7ubXtqvI_400x400.jpg'),
+(3, 'carol89', 'samtc.110@gmail.csom', 'CarolPass99', 'USER', '/profile-pictures/b9XXDPTT_400x400.jpg'),
+(4, 'daveplays', 'sam.1107@gmaila.com', 'DaveRocks!42', 'USER', '/profile-pictures/Kb_HYdgS_400x400.jpg'),
+(5, 'eve_the_dev', 'satc.1107@gmyail.com', 'EveDev#2025', 'USER', '/profile-pictures/L-fJASKG_400x400.jpg'),
+(6, 'frankie', 'samtc.107@gmails.com', 'Frank!321', 'USER', '/profile-pictures/oh7K0PuX_400x400.jpg'),
+(7, 'grace_gamer', 'smtc.1107@gmailay.com', 'GraceWins77', 'USER', '/profile-pictures/P4_R5uvZ_400x400.jpg'),
+(8, 'henry_h', 'samtc.1107@gmafil.cosmf', 'HenRy-88', 'USER', '/profile-pictures/R6PiobLQ_400x400.jpg'),
+(9, 'isa_plays', 'samtc.1107@gmaaifl.com', 'IsaPlay$55', 'USER', '/profile-pictures/c2c3d23c592772cafa4bad0d64d51416.jpg'),
+(10, 'jack_the_quick', 'samtc.11a07@gfmail.com', 'QuickJack!9', 'USER', '/profile-pictures/raven.png');
 
 
 INSERT INTO games (
@@ -145,6 +145,16 @@ INSERT INTO reviews (game_id, user_id, date_created, cognitive_rating, hearing_r
 (0, 7, NOW(), 3, 4, 2, 1, 3, 'Don''t like this game, too many paid features', 0),
 (1, 8, NOW(), 4, 4, 3, 2, 4, 'Perfect collection of audio games. So much fun!', 1),
 (1, 9, NOW(), 3, 4, 3, 2, 3, 'Some games are too short, but overall great for accessibility.', 0),
+(1, 1, NOW(), 4, null, 3, 4, 4, 'Great accessibility overall. The menus are easy to navigate and the text size options helped a lot.', 0),
+(1, 2, NOW(), 3, 4, null, 3, null, 'Enjoyed the game, but some quick-time events were difficult for motor accessibility.', 0),
+(1, 3, NOW(), 5, 5, 5, 5, 5, 'Fantastic accessibility! I could customize everything to my needs.', 2),
+(1, 4, NOW(), 2, 3, 2, 2, 3, 'Good game, but subtitles were sometimes too small and lacked background contrast.', 1),
+(1, 5, NOW(), 4, 4, 3, 4, 5, 'Vision options are excellent. High contrast mode made a huge difference.', 0),
+(1, 6, NOW(), 3, 2, null, 3, null, 'Motor controls were decent, but some actions required too much precision.', 0),
+(1, 7, NOW(), 5, 3, 5, 4, 4, 'Loved the flexible control remapping. Really helped with motor difficulties.', 3),
+(1, 1, NOW(), null, 4, 4, 4, 2, 'Everything worked well, but the UI contrast could be higher for better visibility.', 0),
+(1, 2, NOW(), 2, 3, 3, 2, 2, 'Accessibility options exist but are limited. Could use more customization.', 0),
+(1, 3, NOW(), 5, 5, 4, 5, 5, 'Amazing support for different disabilities. Speech-to-text worked flawlessly.', 5),
 (2, 10, NOW(), 4, 4, 4, 2, 4, 'Immersive driving experience with excellent audio cues.', 3),
 (2, 2, NOW(), 4, 3, 4, 2, 4, 'Haptic feedback is amazing! Really helps me play without sight.', 1),
 (2, 3, NOW(), 4, 4, 3, 2, 4, 'Controls could be improved, but overall solid game.', 0),
@@ -203,9 +213,32 @@ INSERT INTO reviews (game_id, user_id, date_created, cognitive_rating, hearing_r
 (29, 7, NOW(), 1, 1, 1, 1, 1, 'Excellent game to improve concentration!', 2),
 (29, 8, NOW(), 1, 1, 1, 1, 1, 'Challenging and engaging.', 1);
 
+INSERT INTO review_replies (review_id, user_id, date_created, review_text, likes) VALUES
+(1, 6, NOW() - INTERVAL 2 HOUR, 'I totally agree! The accessibility features are amazing.', 2),
+(1, 7, NOW() - INTERVAL 1 HOUR, 'Yes, I wish more games had these options!', 1),
+(1, 8, NOW() - INTERVAL 30 MINUTE, 'Couldn''t have said it better myself!', 0),
+(1, 4, NOW() - INTERVAL 1 HOUR, 'I agree, the text size options were really helpful for me too.', 0),
+(2, 5, NOW(), 'Yeah, those quick-time events caught me off guard as well.', 1),
+(3, 7, NOW(), 'Absolutely! The customization menus are some of the best I have seen.', 2),
+(4, 3, NOW(), 'Same issue here. I wish the subtitles had adjustable background opacity.', 0),
+(5, 6, NOW(), 'High contrast mode saved me. The default color palette was tough to read.', 0),
+(6, 2, NOW(), 'Precision controls can be frustrating. A toggle for aim assist would help.', 0),
+(7, 10, NOW(), 'Control remapping is a lifesaver. Glad it worked for you too!', 3),
+(8, 9, NOW(), 'UI contrast definitely needs improvement. Hoping for a patch soon.', 0),
+(9, 2, NOW(), 'Agreed. More customization would make this game much more accessible.', 0),
+(10, 6, NOW(), 'I also loved the speech-to-text feature. Very impressive implementation.', 4),
+(11, 5, NOW(), 'Good point about the colorblind settings. They felt incomplete to me.', 0),
+(12, 8, NOW(), 'I felt the same way about the tutorials—they were not very clear.', 1),
+(13, 4, NOW(), 'Great review! The audio cues helped me a lot as well.', 0),
+(14, 1, NOW(), 'I agree with your feedback about the pacing. Hope they improve it.', 0),
+( 15, 9, NOW(), 'Nice insights! The vibration feedback was very intuitive for me too.', 2),
+(2, 5, NOW() - INTERVAL 3 HOUR, 'The developers mentioned they''re working on speech improvements in the next update!', 3),
+(4, 9, NOW() - INTERVAL 5 HOUR, 'The audio team really outdid themselves on this one.', 1),
+(4, 10, NOW() - INTERVAL 4 HOUR, 'Agreed! Best sound design I''ve experienced.', 2),
+(6, 2, NOW() - INTERVAL 6 HOUR, 'This game sets the standard for accessibility!', 4);
 
 INSERT INTO favourites (game_id, user_id, date_added) VALUES
-(0, 1, NOW()),
+(1, 1, NOW()),
 (2, 1, NOW()),
 (5, 1, NOW()),
 (7, 1, NOW()),
@@ -253,29 +286,29 @@ INSERT INTO favourites (game_id, user_id, date_added) VALUES
 
 INSERT INTO reported_reviews (review_id, user_id, date_reported, status) VALUES
 (0, 2, NOW(), 'PENDING'),
-(5, 3, NOW(), 'DISMISSED'),
-(10, 1, NOW(), 'DISMISSED'),
+(5, 3, NOW(), 'PENDING'),
+(10, 1, NOW(), 'PENDING'),
 (15, 4, NOW(), 'PENDING'),
-(20, 6, NOW(), 'DISMISSED'),
+(20, 6, NOW(), 'PENDING'),
 (25, 7, NOW(), 'PENDING');
 
 
 INSERT INTO reported_reply (reply_id, user_id, date_reported, status) VALUES
 (0, 3, NOW(), 'PENDING'),
-(4, 2, NOW(), 'DISMISSED'),
-(7, 5, NOW(), 'DISMISSED'),
+(4, 2, NOW(), 'PENDING'),
+(7, 5, NOW(), 'PENDING'),
 (10, 1, NOW(), 'PENDING'),
-(14, 6, NOW(), 'DISMISSED'),
-(18, 7, NOW(), 'PENDING');
+(12, 6, NOW(), 'PENDING'),
+(14, 7, NOW(), 'PENDING');
 
 
 INSERT INTO reported_games (game_id, user_id, date_reported, reason, status) VALUES
-(0, 2, NOW(), 'Contains inappropriate language', 'PENDING'),
-(2, 5, NOW(), 'Glitches make it unplayable', 'UPDATED'),
+(1, 2, NOW(), 'Contains inappropriate language', 'PENDING'),
+(2, 5, NOW(), 'Glitches make it unplayable', 'PENDING'),
 (5, 1, NOW(), 'Accessibility features not working properly', 'PENDING'),
-(8, 3, NOW(), 'Inaccurate game description', 'DISMISSED'),
+(8, 3, NOW(), 'Inaccurate game description', 'PENDING'),
 (10, 4, NOW(), 'Too many ads', 'PENDING'),
-(13, 6, NOW(), 'Bug in tutorial level', 'UPDATED');
+(13, 6, NOW(), 'Bug in tutorial level', 'PENDING');
 
 
 INSERT INTO categories (name) VALUES
@@ -366,10 +399,10 @@ INSERT INTO game_tags (game_id, tag_id) VALUES
 (21, 4), 
 (22, 4), 
 (23, 4), 
-(24, 4), 
-(25, 5), 
-(26, 5), 
-(27, 5), 
-(28, 5), 
-(29, 5), 
-(30, 5); 
+(24, 4),
+(25, 5),
+(26, 5),
+(27, 5),
+(28, 5),
+(29, 5),
+(30, 5);
