@@ -403,7 +403,7 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
     });
   
     // Logo brightness adjustment
-    if (targetGroup === "Logo left" || targetGroup === "Logo right") {
+    if (targetGroup === "Logo gradient left" || targetGroup === "Logo gradient right") {
       const left = getComputedStyle(document.documentElement).getPropertyValue("--logo-left").trim();
       const right = getComputedStyle(document.documentElement).getPropertyValue("--logo-right").trim();
       if (left && right) {
@@ -462,7 +462,7 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
     delete savedColors[group];
     localStorage.setItem("colors", JSON.stringify(savedColors));
   
-    if (group === "Logo left" || group === "Logo right") {
+    if (group === "Logo gradient left" || group === "Logo gradient right") {
       recalcTitleColor();
     }
   
