@@ -210,7 +210,13 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
   
     return prefix + items;
   }, [chartData, view]);
-  
+  const estimatedLabelLength = Math.max(...chartData.map((d: { label: string | any[]; }) => d.label.length));
+  const margin = {
+    top: 20,
+    left: Math.min(60, estimatedLabelLength * 2),
+    right: Math.min(80, estimatedLabelLength * 2.5),
+    bottom: Math.min(110, estimatedLabelLength * 3)
+  };  
   return (
     <div className={styles.card}>
       <div className={styles.header}>
@@ -257,26 +263,26 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
           </button>
         </div>
       )}
-      <div tabIndex={0} aria-label={chartAriaLabel}>
+      <div tabIndex={0} aria-label={chartAriaLabel} style={{ paddingBottom: "40px" }}>
         <ResponsiveContainer width="100%" height={400}>
           <BarChart
             data={chartData}
-            margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
+            margin={margin}
             tabIndex={-1}
           >
             <defs>
               <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--purple-light)" stopOpacity={0.8}/>
-                <stop offset="100%" stopColor="var(--blue-light)" stopOpacity={0.8}/>
+                <stop offset="0%" stopColor="var(--logo-right)" stopOpacity={0.8}/>
+                <stop offset="100%" stopColor="var(--logo-left)" stopOpacity={0.8}/>
               </linearGradient>
             </defs>
-            <XAxis dataKey="label" tick={{ fontSize: 14, fill: "var(--text-secondary)" }} interval={0} angle={-20} textAnchor="end"/>
-            <YAxis tick={{ fontSize: 14, fill: "var(--text-secondary)" }}/>
+            <XAxis dataKey="label" tick={{ fontSize: "var(--font-size-text)", fill: "var(--text-secondary)" }} interval={0} angle={-20} textAnchor="end"/>
+            <YAxis tick={{ fontSize: "var(--font-size-text)", fill: "var(--text-secondary)" }}/>
             <Tooltip  
               cursor={false}
-              contentStyle={{ backgroundColor: "var(--background)", boxShadow: "none", borderRadius: 8, padding: "8px 12px" }}
-              labelStyle={{ color: "var(--text-secondary)", fontSize: 14 }}
-              itemStyle={{ color: "var(--text-primary)", fontSize: 14 }}
+              contentStyle={{ backgroundColor: "var(--background)", boxShadow: "none", borderRadius: 8, padding: "8px 12px", fontSize: "var(--font-size-text)" }}
+              labelStyle={{ color: "var(--text-secondary)", fontSize: "var(--font-size-text)" }}
+              itemStyle={{ color: "var(--text-primary)", fontSize: "var(--font-size-text)" }}
             />  
             <Bar 
               dataKey="value"

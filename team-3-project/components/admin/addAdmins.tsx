@@ -228,7 +228,7 @@ export default function ManageAdmin({ users }: Props) {
             tabIndex={0}
           >
             <img
-              src={`/${user.profile_picture ?? "default.png"}`}
+              src={`${user.profile_picture ?? "default.png"}`}
               alt={`${user.username}'s avatar`}
               width={48}
               height={48}
