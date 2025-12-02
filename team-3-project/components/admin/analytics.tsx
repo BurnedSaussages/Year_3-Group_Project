@@ -210,7 +210,13 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
   
     return prefix + items;
   }, [chartData, view]);
-  
+  const estimatedLabelLength = Math.max(...chartData.map((d: { label: string | any[]; }) => d.label.length));
+  const margin = {
+    top: 20,
+    left: Math.min(60, estimatedLabelLength * 2),
+    right: Math.min(80, estimatedLabelLength * 2.5),
+    bottom: Math.min(110, estimatedLabelLength * 3)
+  };  
   return (
     <div className={styles.card}>
       <div className={styles.header}>
@@ -257,11 +263,11 @@ export default function AnalyticsCharts({ games, users, gameReports, reviews }: 
           </button>
         </div>
       )}
-      <div tabIndex={0} aria-label={chartAriaLabel}>
+      <div tabIndex={0} aria-label={chartAriaLabel} style={{ paddingBottom: "40px" }}>
         <ResponsiveContainer width="100%" height={400}>
           <BarChart
             data={chartData}
-            margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
+            margin={margin}
             tabIndex={-1}
           >
             <defs>

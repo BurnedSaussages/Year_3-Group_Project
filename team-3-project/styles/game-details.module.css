@@ -15,9 +15,10 @@
 /* Top section - game card and ratings side by side */
 .topSection {
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     gap: 1.5rem;
 }
+
 
 /* Game card - left side */
 .card {
@@ -30,7 +31,9 @@
     grid-template-columns: auto 1fr;
     gap: 1.5rem;
     align-items: start;
-    overflow: visible;
+    overflow: hidden;
+    min-width: 0;     
+    word-break: break-word;
 }
 
 /* Thumbnail image */
@@ -325,8 +328,8 @@
 }
 
 .rateReviewButton {
-    background-color: var(--blue-main);
-    color: white;
+    background-color: var(--button);
+    color: var(--button-text);
     font-size: var(--font-size-text);
     font-weight: 600;
     padding: 0.75rem 2rem;
@@ -338,7 +341,7 @@
 }
 
 .rateReviewButton:hover {
-    background-color: #1d4ed8;
+    background-color: color-mix(in srgb, var(--background) 20%, var(--button));
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
@@ -349,7 +352,7 @@
 }
 
 .rateReviewButton:focus {
-    outline: 2px solid #79A3FF;
+    outline: 2px solid color-mix(in srgb, white 50%, var(--button));;
     outline-offset: 2px;
 }
 

@@ -91,9 +91,9 @@ const ColorPicker = ({
   };
 
   const showArrows =
-    activeGroup === "Logo left" ||
-    activeGroup === "Logo right" ||
-    activeGroup === "Button";
+    activeGroup === "Logo gradient left" ||
+    activeGroup === "Logo gradient right" ||
+    activeGroup === "Buttons";
 
   const colorEntries = showArrows
     ? {
@@ -605,11 +605,12 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
     <FocusTrap>
       <div className={styles.overlay} onClick={!pickerOpen && onClose || void{}}>
         <div className={styles.container} onClick={e => e.stopPropagation()}>
-          <h1 className={styles.title}>Accessibility Settings</h1>
+          <h1 tabIndex={0} className={styles.title}>Accessibility Settings</h1>
 
           <div className={styles.fontSizeContainer}>
             <p className={styles.fontSizeLabel}>Font Size: {fontSize}%</p>
             <input
+              aria-label={`Font size, set as ${fontSize}`}
               type="range"
               min={50}
               max={150}
@@ -715,6 +716,7 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className={styles.colorGroups}>
+            <h1 tabIndex={0} className={styles.colorTitle}>Colours</h1>
             {Object.keys(colorGroups).map(group => (
               <div key={group} className={styles.groupRow}>
                 <span>{group}</span>
@@ -735,7 +737,7 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
 
           <div className={styles.bottomButtons}>
             <button className={styles.defaultAllButton} onClick={resetAllToDefault}>
-              Restet Colours
+              Reset Colours
             </button>
             <button className={styles.closeMainButton} onClick={onClose}>
               Close

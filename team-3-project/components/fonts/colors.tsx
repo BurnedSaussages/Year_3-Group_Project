@@ -4,14 +4,14 @@
  * Each group represents a section of the UI that can have customizable colors.
  */
 export const colorGroups: Record<string, string[]> = {
-    "Logo left": ["--logo-left"],
-    "Logo right": ["--logo-right"],
-    "Button": ["--button"],
-    "Visual": ["--visual-text","--visual-faded"],
-    "Cognitive": ["--cognitive-text","--cognitive-faded"],
-    "Speech": ["--speech-text","--speech-faded"],
-    "Hearing": ["--hearing-text","--hearing-faded"],
-    "Mobility": ["--mobility-text","--mobility-faded"]
+    "Logo gradient left": ["--logo-left"],
+    "Logo gradient right": ["--logo-right"],
+    "Buttons": ["--button"],
+    "Visual icon": ["--visual-text","--visual-faded"],
+    "Cognitive icon": ["--cognitive-text","--cognitive-faded"],
+    "Speech icon": ["--speech-text","--speech-faded"],
+    "Hearing icon": ["--hearing-text","--hearing-faded"],
+    "Mobility icon": ["--mobility-text","--mobility-faded"]
 };
 
 /**
