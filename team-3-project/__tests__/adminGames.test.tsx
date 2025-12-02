@@ -43,17 +43,17 @@ describe("GamePageContent Admin behavior", () => {
   });
 
   test("renders Add button when isAdmin='/admin'", () => {
-    render(<GamePageContent results={mockGames} isAdmin="/admin" />);
+    render(<GamePageContent results={mockGames} isAdmin="/admin" searchFilter="" disabilityFilter="" genreFilter="" platformFilter="" sort=""/>);
     expect(screen.getByLabelText("Add new game")).toBeInTheDocument();
   });
 
   test("does not render Add button when isAdmin=''", () => {
-    render(<GamePageContent results={mockGames} isAdmin="" />);
+    render(<GamePageContent results={mockGames} isAdmin="" searchFilter="" disabilityFilter="" genreFilter="" platformFilter="" sort=""/>);
     expect(screen.queryByLabelText("Add new game")).not.toBeInTheDocument();
   });
 
   test("clicking a game item navigates to /games/[id] when isAdmin=''", async () => {
-    render(<GamePageContent results={mockGames} isAdmin="" />);
+    render(<GamePageContent results={mockGames} isAdmin="" searchFilter="" disabilityFilter="" genreFilter="" platformFilter="" sort=""/>);
     const gameItem = screen.getByText(mockGames[0].title);
     await userEvent.click(gameItem);
   
@@ -63,7 +63,7 @@ describe("GamePageContent Admin behavior", () => {
   });
 
   test("clicking a game item navigates to /games/[id] when isAdmin='/admin'", async () => {
-    render(<GamePageContent results={mockGames} isAdmin="/admin" />);
+    render(<GamePageContent results={mockGames} isAdmin="/admin" searchFilter="" disabilityFilter="" genreFilter="" platformFilter="" sort=""/>);
     const gameItem = screen.getByText(mockGames[0].title);
     await userEvent.click(gameItem);
   
@@ -73,7 +73,7 @@ describe("GamePageContent Admin behavior", () => {
   });
   
   test("clicking add button navigates", async () => {
-    render(<GamePageContent results={mockGames} isAdmin="/admin" />);
+    render(<GamePageContent results={mockGames} isAdmin="/admin" searchFilter="" disabilityFilter="" genreFilter="" platformFilter="" sort=""/>);
     const addButton = screen.getByLabelText("Add new game");
     await userEvent.click(addButton);
   
@@ -85,13 +85,13 @@ describe("GamePageContent Admin behavior", () => {
   test.each(disabilities)(
     "clicking %s filter navigates to correct page",
     async (disability) => {
-      render(<GamePageContent results={mockGames} isAdmin="" />);
+      render(<GamePageContent results={mockGames} isAdmin="" searchFilter="" disabilityFilter="" genreFilter="" platformFilter="" sort="rating"/>);
       const checkbox = screen.getByLabelText(disability);
       await userEvent.click(checkbox);
 
       await waitFor(() =>
         expect(mockPush).toHaveBeenCalledWith(
-          `/games?query=&disability=${disability.toLowerCase()}`
+          `/games?disability=${disability.toLowerCase()}&sort=rating`
         )
       );
     }

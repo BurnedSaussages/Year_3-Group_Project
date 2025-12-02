@@ -13,13 +13,14 @@ import CloseIcon from "@/components/icons/closeIcon";
 import {GameOverview} from "@/app/lib/definitions";
 import styles from "@/styles/games.module.css";
 import {connectSearchQuery} from "@/app/lib/utils/connectSearchQuery";
+import {getSelectOption} from "@/app/lib/utils/getSelectOption";
 
 /**
  * Options for the Select component (from React Select)
  * value: Select value in the back end and the sort parameter in the URL
  * label: presented to the users
  */
-interface Option { value: string; label: string; }
+export interface Option { value: string; label: string; }
 
 /**
  * All the sort options for the sortSelectId Select
@@ -31,23 +32,6 @@ const sortOptions: Array<Option> = [
     {value: "a-z", label: "A to Z"},
     {value: "z-a", label: "Z to A"}
 ];
-
-/**
- * Returns an option from sortOptions based on the string provided
- * (either from a click event changing the value or a voice command)
- * A sort Option must always be selected, so it returns the first Option as a default ("rating", "Highly Rated")
- * @param {string} value - text matching either the label or value of a sort Option
- * @returns {Option}
- */
-function getSortOption(value: string): Option {
-    value = value.toLowerCase();
-    for (const option of sortOptions) {
-        if (option.value == value || option.label.toLowerCase() == value) {
-            return option;
-        }
-    }
-    return sortOptions.at(0)!;
-}
 
 /**
  * Props for the GamePageContent component
@@ -86,7 +70,7 @@ const GamePageContent: React.FC<GamePageContentProps> = (
 
     // sort select id, variables, and handlers
     const sortSelectId = useId();
-    const [sortSelected, setSortSelected] = useState(getSortOption(sort));
+    const [sortSelected, setSortSelected] = useState(getSelectOption(sort, sortOptions));
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const onMenuOpen = () => setIsMenuOpen(true);
     const onMenuClose = () => setIsMenuOpen(false);
@@ -100,7 +84,7 @@ const GamePageContent: React.FC<GamePageContentProps> = (
         },
         {
             command: ["Click (sort (by)) * (sort) (option)", "Select (sort (by)) * (sort) (option)", "Sort (games) (by) *"],
-            callback: (sortName: string) => { setSortSelected(getSortOption(sortName)); setIsMenuOpen(false); }
+            callback: (sortName: string) => { setSortSelected(getSelectOption(sortName, sortOptions)); setIsMenuOpen(false); }
         },
         {
             command: ["Close sort (options)", "Hide sort (options)"],
@@ -199,7 +183,7 @@ const GamePageContent: React.FC<GamePageContentProps> = (
         }
         if (sort != sortSelected.value) {
             query = connectSearchQuery(query, `sort=${sortSelected.value}`);
-            router.replace(`${query}`);
+            router.push(`${query}`);
         }
     }, [searchFilter, disabilityFilter, genreFilter, platformFilter, sort, sortSelected]);
 

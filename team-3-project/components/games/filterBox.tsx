@@ -2,7 +2,6 @@
 
 import React, {useEffect, useId, useState} from "react";
 import Select from "react-select";
-import Fuse from "fuse.js";
 import {useDebounce} from "use-debounce";
 import { useRouter } from "next/navigation";
 import Checkbox from "@/components/games/checkbox";
@@ -10,11 +9,9 @@ import RadioButton from "@/components/games/radioButton";
 import styles from "@/styles/games.module.css";
 import {connectSearchQuery} from "@/app/lib/utils/connectSearchQuery";
 import {toSentenceCase} from "@/app/lib/utils/toSentenceCase";
-
-/**
- * Utility type to get the filter's controller from a Fuse.js search
- */
-type DisabilityCheckboxSetter = { name: string; setter: any; }
+import {isFiltered} from "@/app/lib/utils/isFiltered";
+import {getSelectOption} from "@/app/lib/utils/getSelectOption";
+import {getFilterFuse} from "@/app/lib/utils/getFilterFuse";
 
 /**
  * List of disabilities for the filters to use
@@ -92,16 +89,12 @@ export default function FilterBox(
     const [motorChecked, setMotorChecked] = useState(isFiltered("motor", disabilityFilter));
     const [speechChecked, setSpeechChecked] = useState(isFiltered("speech", disabilityFilter));
     const [visionChecked, setVisionChecked] = useState(isFiltered("vision", disabilityFilter));
-    const [genreSelected, setGenreSelected] = useState<Option>({value: genreFilter, label: genreFilter!="" ? toSentenceCase(genreFilter) : "Any Genre"})
+    const [genreSelected, setGenreSelected] = useState<Option>(getSelectOption(genreFilter, options));
     const [platform, setPlatform] = useState(platformFilter);
 
     // debounced state variables, to prevent the database from being overloaded with queries
+    // not debouncing the disability checkboxes because it interfered with the tests
     const [debouncedSearch] = useDebounce(searchQuery, 1000);
-    const [debouncedCognitive] = useDebounce(cognitiveChecked, 1000);
-    const [debouncedHearing] = useDebounce(hearingChecked, 1000);
-    const [debouncedMotor] = useDebounce(motorChecked, 1000);
-    const [debouncedSpeech] = useDebounce(speechChecked, 1000);
-    const [debouncedVision] = useDebounce(visionChecked, 1000);
     const [debouncedGenre] = useDebounce(genreSelected, 1000);
     const [debouncedPlatform] = useDebounce(platform, 1000);
 
@@ -169,11 +162,11 @@ export default function FilterBox(
 
             // turning all the checkbox values into a string to put in the URL
             let newDisabilities: string[] = [];
-            if (debouncedCognitive) { newDisabilities.push("cognitive"); }
-            if (debouncedHearing) { newDisabilities.push("hearing"); }
-            if (debouncedMotor) { newDisabilities.push("motor"); }
-            if (debouncedSpeech) { newDisabilities.push("speech"); }
-            if (debouncedVision) { newDisabilities.push("vision"); }
+            if (cognitiveChecked) { newDisabilities.push("cognitive"); }
+            if (hearingChecked) { newDisabilities.push("hearing"); }
+            if (motorChecked) { newDisabilities.push("motor"); }
+            if (speechChecked) { newDisabilities.push("speech"); }
+            if (visionChecked) { newDisabilities.push("vision"); }
             const newDisabilityString = newDisabilities.join("+");
 
             // updates the filters if any of the values change (after one second, with the debounce)
@@ -194,15 +187,14 @@ export default function FilterBox(
                 paramsChanged = true;
             }
 
-            // sort is handled in GamePageContent, so it remains static for this function
-            query = connectSearchQuery(query, `sort=${sort}`);
-
             // only updates the URL parameters if the filters are different
             if (paramsChanged) {
-                router.replace(`${isAdmin}/games${query}`);
+                // sort is handled in GamePageContent, so it remains static for this function
+                query = connectSearchQuery(query, `sort=${sort}`);
+                router.push(`${isAdmin}/games${query}`);
             }
-        }, [searchFilter, debouncedSearch, disabilityFilter, debouncedCognitive, debouncedHearing, debouncedMotor,
-            debouncedSpeech, debouncedVision, genreFilter, debouncedGenre, platformFilter, debouncedPlatform, router]
+        }, [searchFilter, debouncedSearch, disabilityFilter, cognitiveChecked, hearingChecked, motorChecked,
+            speechChecked, visionChecked, genreFilter, debouncedGenre, platformFilter, debouncedPlatform, router]
     );
 
     /**
@@ -230,11 +222,12 @@ export default function FilterBox(
      */
     function selectGenreOption(genreName: string) {
         // Any Genre is not in the list of genres (defined at the top of the file), so it has to be checked separately
-        if (genreName.toLowerCase().includes("any")) {
-            setGenreSelected({value: "", label: "Any Genre"});
-        } else if (genres.includes(genreName.toLowerCase())) {
-            setGenreSelected({value: genreName, label: toSentenceCase(genreName)});
-        }
+        // if (genreName.toLowerCase().includes("any")) {
+        //     setGenreSelected({value: "", label: "Any Genre"});
+        // } else if (genres.includes(genreName.toLowerCase())) {
+        //     setGenreSelected({value: genreName, label: toSentenceCase(genreName)});
+        // }
+        setGenreSelected(getSelectOption(genreName, options));
         // always closes the dropdown once an option is selected
         setIsMenuOpen(false);
     }
@@ -295,35 +288,4 @@ export default function FilterBox(
             </fieldset>
         </div>
     );
-}
-
-/**
- * Checks if the filter provided is in the list of filters from the search URL, to determine if a checkbox should be
- * checked by default
- * @param {string} name - name of the filter to check
- * @param {string?} filter - which filters are applied from this filter's category (e.g. disability)
- * @returns {boolean} value of defaultChecked for the filter's checkbox
- * @example
- * // returns false
- * isFiltered("hearing", "cognitive+vision");
- */
-function isFiltered(name: string, filter?: string): boolean {
-    return filter!=null && filter.toLowerCase().includes(name.toLowerCase());
-}
-
-/**
- * Creates a Fuse instance to return the checkbox id for a specific filter, using the list of disabilities to create a
- * list of filter names and checkboxes, with the custom FilterCheckboxID type defined at the top of the page.
- *
- * This is needed because the voice recognition kept thinking I was saying "here ring" instead of "hearing"
- * @param {string[]} disabilities - the list of disability categories
- * @param {any[]} setters - state setters
- * @returns {Fuse<DisabilityCheckboxSetter>} the Fuse instance that applyFilter() will use to tick the right checkbox
- */
-function getFilterFuse(disabilities: string[], setters: any[]): Fuse<DisabilityCheckboxSetter> {
-    let filters: DisabilityCheckboxSetter[] = [];
-    for (let i in disabilities) {
-        filters.push({name: disabilities[i], setter: setters[i]});
-    }
-    return new Fuse<DisabilityCheckboxSetter>(filters, {keys: ["name"], threshold: 0.4});
 }
