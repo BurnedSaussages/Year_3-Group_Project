@@ -1,7 +1,7 @@
 USE project_database;
 
 INSERT INTO users (user_id, username, email, password, role, profile_picture) VALUES
-(1, 'Sam Carter', 'samtc.1107@gmail.com', '$2b$12$dddUZDc915egGxoIQP63JuBJkBUjraGFcBOIYIcNGSVo2CjHrbf0S', 'ADMIN', '/profile-pictures/7ubXtqvI_400x400.jpg'),
+(1, 'Sam Carter', 'samtc.1107@gmail.com', '$2b$12$dddUZDc915egGxoIQP63JuBJkBUjraGFcBOIYIcNGSVo2CjHrbf0S', 'ADMIN', '/shrek.png'),
 (2, 'bob_the_gamer', 'samtc.1@gmaivl.com', 'GamerBob2025', 'USER', '/profile-pictures/7ubXtqvI_400x400.jpg'),
 (3, 'carol89', 'samtc.110@gmail.csom', 'CarolPass99', 'USER', '/profile-pictures/b9XXDPTT_400x400.jpg'),
 (4, 'daveplays', 'sam.1107@gmaila.com', 'DaveRocks!42', 'USER', '/profile-pictures/Kb_HYdgS_400x400.jpg'),
