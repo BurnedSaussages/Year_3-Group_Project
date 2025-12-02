@@ -1,46 +1,48 @@
-// middleware.ts
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-// Utility to fetch user data from the API
-async function getUserFromApi(req: NextRequest) {
+// Utility to fetch role from API
+async function getRoleFromApi(req: NextRequest) {
   try {
-    // Build absolute URL for the API route
-    const baseUrl = req.nextUrl.origin; // origin includes protocol + host
-    const res = await fetch(`${baseUrl}/api/auth/me`, {
+    const baseUrl = req.nextUrl.origin;
+    const res = await fetch(`${baseUrl}/api/auth/userRole`, {
       headers: { cookie: req.headers.get("cookie") || "" },
-      cache: "no-store", // always get fresh data
+      cache: "no-store",
     });
 
-    if (!res.ok) return { role: "guest" };
+    if (!res.ok) return 'guest';
     const data = await res.json();
-
-    return {
-      role: data.user?.role || "guest",
-    };
-  } catch (err) {
-    return { role: "guest" };
+    return data.role || 'guest';
+  } catch {
+    return 'guest';
   }
 }
 
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
 
-  // Get the role by calling the API
-  const { role } = await getUserFromApi(req);
+  // Get role and normalize to lowercase
+  const role = (await getRoleFromApi(req)).toLowerCase();
 
-  // --- Protect admin pages ---
+  // Protect admin pages
   if (path.startsWith("/admin") && role !== "admin") {
     const url = req.nextUrl.clone();
     url.pathname = "/";
     return NextResponse.redirect(url);
   }
 
-  // --- Protect user-only pages ---
+  // Protect user-only pages
   const userOnlyPaths = ["/favourites", "/account"];
   if (userOnlyPaths.some((p) => path.startsWith(p)) && role === "guest") {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
+    return NextResponse.redirect(url);
+  }
+
+  // Redirect logged-in users away from login page
+  if (path === "/login" && role !== "guest") {
+    const url = req.nextUrl.clone();
+    url.pathname = "/"; // or redirect to dashboard/admin as appropriate
     return NextResponse.redirect(url);
   }
 
@@ -52,6 +54,7 @@ export const config = {
     "/admin/:path*",
     "/favourites/:path*",
     "/account/:path*",
+    "/login",
   ],
-  runtime: "nodejs", 
+  runtime: "nodejs",
 };

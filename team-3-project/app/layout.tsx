@@ -42,10 +42,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const user = {role:"GUEST",profile_picture:"default.png"};
   if(token) {
     const payload = verifyToken(token);
-    user.role=payload.role
     const id = payload.userId;
     const userRecord = await getUserById(id);
-    if (userRecord) {user.profile_picture = userRecord.profile_picture};
+    if (userRecord) {user.profile_picture = userRecord.profile_picture; user.role = userRecord.role};
   }
   return (
     <html lang="en" style={{ backgroundColor: "#FFFFFF" }}>
