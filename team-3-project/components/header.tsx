@@ -17,21 +17,22 @@ import "../app/globals.css";
 
 interface Props {
   role?: string;
+  profilePicture?: string;
 }
 
-export default function Header({ role = "admin" }: Props) {
+export default function Header({ role = "guest", profilePicture = "default.png"}: Props) {
   const router = useRouter();
   const pathname = usePathname();
-  let guest = false;
-  let user = false; 
-  let isAdmin = false;
-  if (role.toLowerCase() === "guest") guest=true // Assuming "guest" means not logged in
-  if (role.toLowerCase() === "user") user=true // Regular user is logged in, but not admin
-  if (role.toLowerCase() === "admin") isAdmin=true // Admin is logged in and has admin privileges
-  
 
-  // Determine the role of the user
-  const isOnAdminPages = pathname.startsWith("/admin"); // Check if we're on an admin page
+  // Role booleans
+  const lowerRole = role.toLowerCase();
+  const guest = lowerRole === "guest";
+  const user  = lowerRole === "user";
+  const admin = lowerRole === "admin";
+
+  // Detect if on admin routes
+  const isOnAdminPages = pathname.startsWith("/admin");
+
   /** State for mobile menu open/closed toggle */
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -55,7 +56,7 @@ export default function Header({ role = "admin" }: Props) {
   /**
    * Admin-specific voice commands only when we're on the admin page.
    */
-  if (isAdmin) {
+  if (admin) {
     commands.push(
       { command: ["Go to Admin", "Admin", "Go admin", "Admin Page"], callback: () => router.push("/admin") }
     )
@@ -136,7 +137,7 @@ export default function Header({ role = "admin" }: Props) {
             <div className={styles["profile-section"]}>
               <Link href="/admin/account" className={styles["nav-link"]} aria-label="Account details">Account Details</Link>
               <Link href="/admin/account" aria-label="Profile Picture">
-                <img src="/default.png" alt="User profile" className={styles["profile-pic"]} />
+                <img src={profilePicture} alt="User profile" className={styles["profile-pic"]} />
               </Link>
             </div>
           </>
@@ -158,11 +159,11 @@ export default function Header({ role = "admin" }: Props) {
               <div className={styles["profile-section"]}>
                 <Link href="/account" className={styles["nav-link"]} aria-label="Account details">Account Details</Link>
                 <Link href="/account" aria-label="Profile Picture">
-                  <img src="/default.png" alt="User profile" className={styles["profile-pic"]} />
+                  <img src={profilePicture} alt="User profile" className={styles["profile-pic"]} />
                 </Link>
               </div>
             </>
-          ) : isAdmin ? (
+          ) : admin ? (
             // Admin-specific links
             <>
               <Link href="/admin" className={styles["nav-link"]} aria-label="Admin">Admin</Link>
@@ -172,7 +173,7 @@ export default function Header({ role = "admin" }: Props) {
               <div className={styles["profile-section"]}>
                 <Link href="/account" className={styles["nav-link"]} aria-label="Account details">Account Details</Link>
                 <Link href="/account" aria-label="Profile Picture">
-                  <img src="/default.png" alt="User profile" className={styles["profile-pic"]} />
+                  <img src={profilePicture} alt="User profile" className={styles["profile-pic"]} />
                 </Link>
               </div>
             </>
@@ -205,7 +206,7 @@ export default function Header({ role = "admin" }: Props) {
               <Link href="/about" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>About</Link>
               <Link href="/account" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Account Details</Link>
             </>
-          ) : isAdmin ? (
+          ) : admin ? (
             // Admin-specific mobile menu
             <>
               <Link href="/admin" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Admin</Link>
