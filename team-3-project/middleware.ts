@@ -27,7 +27,9 @@ export async function middleware(req: NextRequest) {
   // Protect admin pages
   if (path.startsWith("/admin") && role !== "admin") {
     const url = req.nextUrl.clone();
-    url.pathname = "/";
+    // Remove the "admin" prefix and redirect
+    url.pathname = path.replace(/^\/admin/, "");
+    if (url.pathname === "") url.pathname = "/"; // in case it's just "/admin"
     return NextResponse.redirect(url);
   }
 
