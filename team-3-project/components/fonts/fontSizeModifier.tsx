@@ -246,7 +246,7 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
           resetGroupToDefault(matchedGroup);
       } 
     },
-        { command:["default all","set all default"], callback:()=>resetAllToDefault() },
+        { command:["default all","set all default", "reset all"], callback:()=>resetAllToDefault() },
     { 
       command:["open *"], callback:(group:string)=>{
         const input = group.trim().toLowerCase();
@@ -622,14 +622,26 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
               ref={fontDropdownRef}
               onClick={() => setFontDropdownOpen(prev => !prev)}
               onKeyDown={e => {
-                if (!fontDropdownOpen && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
-                  setFontDropdownOpen(true);
-                  setFocusedIndex(0);
-                  setFontFamily(FONT_LIST[0]); // preview first font
-                  e.preventDefault();
-                  return;
+                if (!fontDropdownOpen) {
+                  // Open dropdown on ArrowDown / ArrowUp
+                  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                    setFontDropdownOpen(true);
+                    setFocusedIndex(0);
+                    setFontFamily(FONT_LIST[0]);
+                    e.preventDefault();
+                    return;
+                  }
+              
+                  // **Open dropdown on Enter or Space when closed**
+                  if (e.key === "Enter" || e.key === " ") {
+                    setFontDropdownOpen(true);
+                    setFocusedIndex(0);
+                    setFontFamily(FONT_LIST[0]);
+                    e.preventDefault();
+                    return;
+                  }
                 }
-
+              
                 if (fontDropdownOpen) {
                   let nextIndex = focusedIndex;
                   if (e.key === "ArrowDown") {
@@ -638,7 +650,7 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
                   } else if (e.key === "ArrowUp") {
                     nextIndex = (focusedIndex - 1 + FONT_LIST.length) % FONT_LIST.length;
                     e.preventDefault();
-                  } else if (e.key === "Enter") {
+                  } else if (e.key === "Enter" || " ") {
                     setFontDropdownOpen(false);
                     e.preventDefault();
                     return;
@@ -647,18 +659,17 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
                     e.preventDefault();
                     return;
                   }
-
+              
                   setFocusedIndex(nextIndex);
                   const font = FONT_LIST[nextIndex];
-                  setFontFamily(font); // **update font preview immediately**
+                  setFontFamily(font); // update font preview immediately
                   document.documentElement.style.setProperty("--font-sans", font);
                   localStorage.setItem("fontFamily", font);
-                  // scroll the focused item into view
                   const item = dropdownItemsRef.current[nextIndex];
                   if (item) item.scrollIntoView({ block: "nearest" });
                 }
               }}
-            >
+              >
               <span className={styles.dropdownButton}>{fontFamily}</span>
               {fontDropdownOpen && (
                 <ul className={styles.dropdownList}>
@@ -717,7 +728,7 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
 
           <div className={styles.bottomButtons}>
             <button className={styles.defaultAllButton} onClick={resetAllToDefault}>
-              Default All
+              Restet Colours
             </button>
             <button className={styles.closeMainButton} onClick={onClose}>
               Close

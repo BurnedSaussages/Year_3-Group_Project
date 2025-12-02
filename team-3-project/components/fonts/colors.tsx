@@ -72,6 +72,11 @@ export const ORIGINAL_FONT_SIZES: Record<string, number> = {
   
 export const FONT_LIST = [
     "Arial",
+    "OpenDyslexic",
+    "Dyslexie",
+    "Lexend",
+    "Read Regular",
+    "Andika",
     "Calibri",
     "Times New Roman",
     "Verdana",
@@ -110,4 +115,3 @@ export const FONT_LIST = [
     "Snap ITC",
     "Stencil"
   ];
-  

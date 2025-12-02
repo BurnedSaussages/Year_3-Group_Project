@@ -31,9 +31,20 @@
 import HeaderAccount from "../components/header";
 import { colorGroups } from "@/components/fonts/colors";
 import ApplyStyles from "./ApplyStyles";
+import { verifyToken } from "./lib/auth";
+import { getUserById } from "./lib/data";
+import { cookies } from "next/headers";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const cookieStore = await(cookies());
+  const token = cookieStore.get("token")?.value;
+  const user = {role:"GUEST",profile_picture:"default.png"};
+  if(token) {
+    const payload = verifyToken(token);
+    const id = payload.userId;
+    const userRecord = await getUserById(id);
+    if (userRecord) {user.profile_picture = userRecord.profile_picture; user.role = userRecord.role};
+  }
   const setInitialStyles = `
   (function () {
     try {
@@ -113,16 +124,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     }
   })();
   `;
-  
-
   return (
     <html lang="en">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: setInitialStyles }} />
+        {/* <script dangerouslySetInnerHTML={{ __html: setInitialStyles }} /> */}
       </head>
       <body>
-        {/* <ApplyStyles /> */}
-        <HeaderAccount />
+        <ApplyStyles />
+        <HeaderAccount role={user?.role || ''} profilePicture={user?.profile_picture} />
         <main>{children}</main>
       </body>
     </html>
