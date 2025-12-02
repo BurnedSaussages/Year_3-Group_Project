@@ -20,6 +20,7 @@
 import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
+import { useSession } from '@/app/lib/session';
 import styles from '@/styles/review-form.module.css';
 
 /**
@@ -53,8 +54,6 @@ const INITIAL_RATINGS: RatingsState = CATEGORY_CONFIG.reduce((acc, { id }) => {
 const MIN_REVIEW_LENGTH = 10;
 /** Maximum character length allowed for review text */
 const MAX_REVIEW_LENGTH = 300;
-/** Fallback user ID when user authentication is not available */
-const FALLBACK_USER_ID = 1;
 
 /**
  * Interface for game summary data fetched from API
@@ -81,6 +80,12 @@ export default function ReviewPage() {
     const params = useParams();
     const router = useRouter();
     const gameId = params?.game_id as string;
+    
+    // ============================================================================
+    // User Session
+    // ============================================================================
+    /** Current authenticated user session */
+    const { user, isLoading: isLoadingSession } = useSession();
 
     // ============================================================================
     // Game Data State
@@ -713,6 +718,18 @@ export default function ReviewPage() {
             return;
         }
 
+        // Guard clause: Wait for session to load
+        if (isLoadingSession) {
+            return;
+        }
+
+        // Guard clause: User must be authenticated to submit a review
+        if (!user || !user.id) {
+            setSubmitError('You must be logged in to submit a review');
+            speak('You must be logged in to submit a review');
+            return;
+        }
+
         try {
             setSubmitting(true);
             setSubmitError(null);
@@ -724,7 +741,7 @@ export default function ReviewPage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     reviewText: reviewText.trim(), // Trim whitespace
-                    userId: FALLBACK_USER_ID,
+                    userId: user.id,
                     visionRating: naSelected.vision ? null : ratings.vision,
                     hearingRating: naSelected.hearing ? null : ratings.hearing,
                     speechRating: naSelected.speech ? null : ratings.speech,
@@ -818,23 +835,6 @@ export default function ReviewPage() {
     
     return (
         <>
-            {/* 
-                Skip to Main Content Link (Accessibility Feature)
-                
-                Allows keyboard and screen reader users to skip navigation
-                and jump directly to the main content. Hidden by default,
-                visible when focused (keyboard navigation).
-                
-                WCAG 2.4.1: Bypass Blocks
-            */}
-            <a
-                href="#main-content"
-                className={styles.skipLink}
-                aria-label="Skip to main content"
-            >
-                Skip to main content
-            </a>
-
             {/* 
                 Main Content Area
                 
