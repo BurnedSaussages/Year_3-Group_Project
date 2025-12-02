@@ -129,16 +129,23 @@ const ColorPicker = ({
             )}
           </div>
 
-          <div className={styles.swatchGrid}>
+          <div className={styles.swatchGrid}> 
             {Object.entries(colorEntries).map(([name, palette]) => {
               const colorIndex = getIndexForPage(currentPage);
+              const color = palette[colorIndex];
+
+              let mixColor = "white"; 
+
+              if (name.toLowerCase() === "white") mixColor = "black";
+              if (name.toLowerCase() === "black") mixColor = "white";
+
               return (
                 <button
                   key={name}
                   className={styles.swatch}
                   aria-label={name}
                   style={{
-                    background: `linear-gradient(135deg, ${palette[colorIndex]}, color-mix(in srgb, white 30%, ${palette[colorIndex]}))`
+                    background: `linear-gradient(135deg, ${color}, color-mix(in srgb, ${mixColor} 30%, ${color}))`
                   }}
                   onClick={() => {
                     onSelect(palette, currentPage);

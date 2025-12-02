@@ -191,6 +191,7 @@ export default function Header({ role = "guest", profilePicture = "default.png"}
       {/* Mobile dropdown menu */}
       {menuOpen && (
         <div id="mobile-menu" className={styles["mobile-menu"]} role="menu" aria-label="Mobile navigation">
+          <button onClick={() => {setShowPopup(true); setMenuOpen(false)}} className={styles["mobile-link"]} aria-label="Open accessibility settings">Accessibility</button>
           {isOnAdminPages ? (
             <>
               <Link href="/" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>User Home</Link>
@@ -208,7 +209,6 @@ export default function Header({ role = "guest", profilePicture = "default.png"}
           ) : user ? (
             // User-specific mobile menu
             <>
-              <button onClick={() => setShowPopup(true)} className={styles["nav-link"]} aria-label="Open accessibility settings">Accessibility</button>
               <Link href="/favourites" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Your Games</Link>
               <Link href="/games" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>Games</Link>
               <Link href="/about" className={styles["mobile-link"]} role="menuitem" onClick={() => setMenuOpen(false)}>About</Link>
