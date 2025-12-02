@@ -47,6 +47,22 @@ export default function ApplyStyles() {
         return (r * 299 + g * 587 + b * 114) / 1000;
       }
 
+      function recalcTitleColor() {
+        const left = getComputedStyle(document.documentElement)
+          .getPropertyValue("--logo-left")
+          .trim();
+        const right = getComputedStyle(document.documentElement)
+          .getPropertyValue("--logo-right")
+          .trim();
+      
+        if (!left || !right) return;
+      
+        const avg = (getBrightness(left) + getBrightness(right)) / 2;
+        const titleColor = avg < 90 ? "#FFFFFF" : "#000000";
+      
+        document.documentElement.style.setProperty("--title", titleColor);
+      }
+      
       function getContrastingTextColor(hex: string) {
         return getBrightness(hex) > 128 ? "#000000" : "#ffffff";
       }
@@ -75,6 +91,7 @@ export default function ApplyStyles() {
           }
         });
       });
+      recalcTitleColor();
 
       // Save all styles in --styles for debugging or future use
       const allStyles = {

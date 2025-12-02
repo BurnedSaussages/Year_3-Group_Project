@@ -117,11 +117,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <html lang="en">
-      {/* <head>
+      <head>
         <script dangerouslySetInnerHTML={{ __html: setInitialStyles }} />
-      </head> */}
+      </head>
       <body>
-        <ApplyStyles />
+        {/* <ApplyStyles /> */}
         <HeaderAccount />
         <main>{children}</main>
       </body>

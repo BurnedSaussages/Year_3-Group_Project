@@ -417,7 +417,9 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
     
   const resetAllToDefault = () => {
     Object.keys(colorGroups).forEach(group =>
-      colorGroups[group].forEach(cssVar => document.documentElement.style.removeProperty(cssVar))
+      colorGroups[group].forEach(cssVar =>
+        document.documentElement.style.removeProperty(cssVar)
+      )
     );
   
     localStorage.removeItem("colors");
@@ -429,25 +431,37 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
         .trim();
       defaultColors[group] = normaliseHex(computed);
     });
+  
     setCurrentColors(defaultColors);
+  
+    recalcTitleColor();
   
     updateGlobalStyles();
   };
-  
+    
   const resetGroupToDefault = (group: string) => {
-    colorGroups[group].forEach(cssVar => document.documentElement.style.removeProperty(cssVar));
+    colorGroups[group].forEach(cssVar => 
+      document.documentElement.style.removeProperty(cssVar)
+    );
+  
     const updatedColors: Record<string, string> = {};
     colorGroups[group].forEach(cssVar => {
       const val = getComputedStyle(document.documentElement).getPropertyValue(cssVar).trim();
       updatedColors[cssVar] = normaliseHex(val);
     });
     setCurrentColors(prev => ({ ...prev, ...updatedColors }));
+  
     const savedColors: Record<string, SavedColor> = JSON.parse(localStorage.getItem("colors") || "{}");
     delete savedColors[group];
     localStorage.setItem("colors", JSON.stringify(savedColors));
+  
+    if (group === "Logo left" || group === "Logo right") {
+      recalcTitleColor();
+    }
+  
     updateGlobalStyles();
   };
-
+  
   const normaliseHex = (value: string) => {
     value = value.trim().toUpperCase();
   
@@ -482,6 +496,21 @@ export default function FontColorPopup({ onClose }: { onClose: () => void }) {
     return "custom color";
   };
     
+  const recalcTitleColor = () => {
+    const left = getComputedStyle(document.documentElement)
+      .getPropertyValue("--logo-left")
+      .trim();
+    const right = getComputedStyle(document.documentElement)
+      .getPropertyValue("--logo-right")
+      .trim();
+  
+    if (left && right) {
+      const avg = (getBrightness(left) + getBrightness(right)) / 2;
+      const titleColor = avg < 90 ? "#FFFFFF" : "#000000";
+      document.documentElement.style.setProperty("--title", titleColor);
+    }
+  };
+  
   useEffect(() => {
     const handleEsc = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
