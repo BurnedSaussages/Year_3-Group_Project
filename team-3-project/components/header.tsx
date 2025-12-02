@@ -21,8 +21,6 @@ interface Props {
 }
 
 export default function Header({ role = "guest", profilePicture = "default.png"}: Props) {
-  console.log(role)
-  console.log(profilePicture)
   const router = useRouter();
   const pathname = usePathname();
 

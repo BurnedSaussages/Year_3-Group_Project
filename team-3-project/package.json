@@ -17,6 +17,7 @@
     "dotenv": "^17.2.3",
     "focus-trap-react": "^11.0.4",
     "fuse.js": "^7.1.0",
+    "jose": "^6.1.2",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.553.0",
     "mariadb": "^3.4.5",
@@ -25,11 +26,11 @@
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "react-email": "^5.0.5",
-    "resend": "^6.5.2",
-    "swr": "^2.3.7",
     "react-select": "^5.10.2",
     "react-speech-recognition": "^4.0.1",
     "recharts": "^3.5.0",
+    "resend": "^6.5.2",
+    "swr": "^2.3.7",
     "use-debounce": "^10.0.6"
   },
   "devDependencies": {
