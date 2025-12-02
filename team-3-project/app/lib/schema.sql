@@ -153,7 +153,13 @@ CREATE VIEW IF NOT EXISTS game_overviews AS SELECT
     (SELECT GROUP_CONCAT(t.name SEPARATOR ',') FROM tags t JOIN game_tags gt on t.tag_id = gt.tag_id WHERE gt.game_id=g.game_id) AS tags
 FROM games g;
 
-# ####################################################################################################
+CREATE TABLE IF NOT EXISTS password_resets (
+                                               email VARCHAR(255) NOT NULL,
+                                               token VARCHAR(64) NOT NULL,
+                                               created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                                               PRIMARY KEY (email),
+                                               INDEX idx_token (token)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- View to count number of reviews.
 CREATE VIEW game_review_counts AS
@@ -240,3 +246,4 @@ SELECT
     u.profile_picture
 FROM review_replies rr
          INNER JOIN users u ON rr.user_id = u.user_id;
+
