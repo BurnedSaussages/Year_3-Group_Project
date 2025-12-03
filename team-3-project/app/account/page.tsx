@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {ReturnUserInfo, ReturnUserStats, UserInfo, UserStats} from "@/app/shared_types";
+import styles from "@/styles/account.module.css"
 
 let profile_icon: string | null = null;
 
@@ -67,6 +68,7 @@ export default function AccountPage() {
                 if (reader.result === null) { return; }
                 profile_icon = reader.result as string;
                 setProfileImage(profile_icon);
+                router.refresh();
             }
             reader.readAsDataURL(file);
         }
@@ -96,8 +98,8 @@ export default function AccountPage() {
             const data = await res.json();
 
             if (res.ok) {
-                alert("Profile saved successfully!");
                 setUser({ ...user, username: form.username, email: form.email });
+                router.refresh();  
             } else {
                 setError(data.error || "Failed to save");
             }
@@ -143,48 +145,48 @@ export default function AccountPage() {
     }
 
     return (
-        <main className="min-h-screen px-8 py-16 bg-gray-50">
-            <div className="max-w-6xl mx-auto">
-                <div className="flex justify-between items-center mb-14">
-                    <div>
-                        <h1 className="text-4xl font-bold">Account Settings</h1>
-                        <p className="text-gray-500 mt-2">Update your profile and view stats</p>
+        <main className={styles.page}>
+            <div className={styles.wrapper}>
+                <div className={styles.header}>
+                    <div className={styles.headerTitle}>
+                        <h1 className={styles.title}>Account Settings</h1>
+                        <p className={styles.subtitle}>Update your profile and view stats</p>
                     </div>
-
-                    {/* ✅ UPDATED LOGOUT BUTTON */}
+    
                     <button
                         onClick={async () => {
                             await fetch("/api/auth/logout", {
                                 method: "POST",
                                 credentials: "include",
                             });
+                            router.refresh();
                             router.push("/login");
                         }}
-                        className="px-6 py-3 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 transition"
+                        className={styles.logoutBtn}
                     >
                         Log Out
                     </button>
                 </div>
-
-                <div className="grid lg:grid-cols-3 gap-12">
-                    <div className="lg:col-span-2 bg-white rounded-3xl shadow-xl p-10">
-                        <div className="flex items-center gap-6 mb-10">
-                            <div className="relative">
+    
+                <div className={styles.contentGrid}>
+                    <div className={styles.card}>
+                        <div className={styles.profileTop}>
+                            <div className={styles.avatarWrapper}>
                                 <Image
                                     src={profileImage}
                                     alt="Profile"
-                                    width={96}project_database
+                                    width={96}
                                     height={96}
-                                    className="rounded-full object-cover border-4 border-gray-200"
+                                    className={styles.avatar}
                                 />
-
+    
                                 <button
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="absolute bottom-0 right-0 bg-blue-600 text-white rounded-full p-2.5 shadow-lg hover:bg-blue-700"
+                                    className={styles.editAvatarBtn}
                                 >
                                     Edit
                                 </button>
-
+    
                                 <input
                                     ref={fileInputRef}
                                     type="file"
@@ -193,39 +195,39 @@ export default function AccountPage() {
                                     onChange={handleImageChange}
                                 />
                             </div>
-
-                            <div>
-                                <h2 className="text-2xl font-bold">{user?.username}</h2>
-                                <p className="text-sm text-gray-500">{user?.email}</p>
+    
+                            <div className={styles.userInfo}>
+                                <h2 className={styles.userName}>{user?.username}</h2>
+                                <p className={styles.userEmail}>{user?.email}</p>
                             </div>
                         </div>
-
-                        <div className="grid md:grid-cols-2 gap-6 mb-8">
+    
+                        <div className={styles.formGrid}>
                             <Input label="Username" name="username" value={form.username} onChange={handleChange} />
                             <Input label="Email" name="email" type="email" value={form.email} onChange={handleChange} />
                         </div>
-
-                        {error && <p className="text-red-600 mb-4">{error}</p>}
-
-                        <div className="flex gap-6">
+    
+                        {error && <p className={styles.errorText}>{error}</p>}
+    
+                        <div className={styles.buttonRow}>
                             <button
                                 onClick={handleSave}
                                 disabled={saving}
-                                className="px-8 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 disabled:opacity-70 transition"
+                                className={styles.saveBtn}
                             >
                                 {saving ? "Saving..." : "Save Changes"}
                             </button>
-
+    
                             <button
                                 onClick={handleDelete}
-                                className="px-8 py-3 rounded-xl border border-red-600 text-red-600 font-bold hover:bg-red-50 transition"
+                                className={styles.deleteBtn}
                             >
                                 Delete Account
                             </button>
                         </div>
                     </div>
-
-                    <div className="space-y-8">
+    
+                    <div className={styles.statsColumn}>
                         <StatCard title="Games Reviewed" value={stats.review_count} />
                         <StatCard title="Games Liked" value={stats.like_count} />
                     </div>
@@ -237,19 +239,19 @@ export default function AccountPage() {
 
 // Reusable components
 const Input = ({ label, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) => (
-    <div>
-        <label className="font-semibold block mb-2 text-gray-700">{label}</label>
+    <div className={styles.inputGroup}>
+        <label className={styles.label}>{label}</label>
         <input
             {...props}
-            className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+            className={styles.input}
         />
     </div>
 );
 
+
 const StatCard = ({ title, value }: { title: string; value: number }) => (
-    <div className="bg-white rounded-3xl shadow-xl p-8 text-center">
-        <h3 className="text-lg font-semibold text-gray-600 mb-3">{title}</h3>
-        <p className="text-5xl font-bold text-blue-600">{value}</p>
+    <div className={styles.statCard}>
+        <h3 className={styles.statTitle}>{title}</h3>
+        <p className={styles.statValue}>{value}</p>
     </div>
 );
-

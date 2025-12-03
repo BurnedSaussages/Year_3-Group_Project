@@ -15,13 +15,21 @@ import {
     User
 } from './definitions';
 
-const pool = mariadb.createPool({
-    host: process.env.DB_HOST,
-    database: process.env.DB_NAME,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    connectionLimit: 10,
+declare global {
+  // eslint-disable-next-line no-var
+  var __mariadb_pool: mariadb.Pool | undefined;
+}
+
+const pool = global.__mariadb_pool || mariadb.createPool({
+  host: process.env.DB_HOST,
+  database: process.env.DB_NAME,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  connectionLimit: 10,       // adjust for your server max
+  acquireTimeout: 30000,
 });
+
+if (process.env.NODE_ENV !== 'production') global.__mariadb_pool = pool;
 
 export async function getConnection() {
     try {
@@ -77,10 +85,24 @@ export async function getGameOverviews(
         return rows;
     } catch (err) {
         throw err;
+    } finally {
+        if (conn) conn.release();
     }
 }
 
 
+export async function getUsers() {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<Array<User>>("SELECT UNIQUE * FROM users");
+        return rows;
+    } catch (err) {
+        throw err;
+    } finally {
+      if (conn) conn.release();
+  }
+}
     export async function getGameDetails(gameId: number): Promise<GameDetails | null> {
         let conn;
         try {
@@ -106,18 +128,6 @@ export async function getGameOverviews(
             return null;
         } finally {
             if (conn) conn.release();
-        }
-    }
-
-    export async function getUsers() {
-        let conn;
-        try {
-            conn = await pool.getConnection();
-            const rows = await conn.query<Array<User>>("SELECT UNIQUE * FROM users");
-            conn.end();
-            return rows;
-        } catch (err) {
-            throw err;
         }
     }
 
@@ -295,70 +305,71 @@ export async function getGameOverviews(
         }
     }
 
-    export async function getReviews(): Promise<Review[]> {
-        let conn;
-        try {
-            conn = await pool.getConnection();
-            const rows = await conn.query<Array<Review>>("SELECT UNIQUE * FROM reviews");
-            conn.end();
-            return rows;
-        } catch (err) {
-            if (conn) conn.end();
-            throw err;
-        }
-    }
+  
+export async function getReviews(): Promise<Review[]> {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<Array<Review>>("SELECT UNIQUE * FROM reviews");
+        return rows;
+    } catch (err) {
+        throw err;
+    } finally {
+      if (conn) conn.release();
+  }
+}
 
-    export async function getReviewById(reviewId: number): Promise<Review | null> {
-        let conn;
-        try {
-            conn = await pool.getConnection();
-            const rows = await conn.query<Array<Review>>("SELECT UNIQUE * FROM reviews WHERE review_id = ?", [reviewId]);
-            conn.end();
-            return rows[0] || null;
-        } catch (err) {
-            if (conn) conn.end();
-            throw err;
-        }
-    }
+export async function getReviewById(reviewId: number): Promise<Review | null> {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<Array<Review>>("SELECT UNIQUE * FROM reviews WHERE review_id = ?", [reviewId]);
+        return rows[0] || null;
+    } catch (err) {
+        throw err;
+    } finally {
+      if (conn) conn.release();
+  }
+}
 
-    export async function getReviewReplies(): Promise<ReviewReply[]> {
-        let conn;
-        try {
-            conn = await pool.getConnection();
-            const rows = await conn.query<Array<ReviewReply>>("SELECT UNIQUE * FROM review_replies");
-            conn.end();
-            return rows;
-        } catch (err) {
-            if (conn) conn.end();
-            throw err;
-        }
-    }
+export async function getReviewReplies(): Promise<ReviewReply[]> {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<Array<ReviewReply>>("SELECT UNIQUE * FROM review_replies");
+        return rows;
+    } catch (err) {
+        throw err;
+    } finally {
+      if (conn) conn.release();
+  }
+}
 
-    export async function getRepliesByReviewId(reviewId: number): Promise<ReviewReply[]> {
-        let conn;
-        try {
-            conn = await pool.getConnection();
-            const rows = await conn.query<Array<ReviewReply>>("SELECT UNIQUE * FROM review_replies where review_id = ?", [reviewId]);
-            conn.end();
-            return rows;
-        } catch (err) {
-            if (conn) conn.end();
-            throw err;
-        }
-    }
+export async function getRepliesByReviewId(reviewId: number): Promise<ReviewReply[]> {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<Array<ReviewReply>>("SELECT UNIQUE * FROM review_replies where review_id = ?", [reviewId]);
+        return rows;
+    } catch (err) {
+        throw err;
+    } finally {
+      if (conn) conn.release();
+  }
+}
 
-    export async function getRepliesByReplyId(replyId: number): Promise<ReviewReply[]> {
-        let conn;
-        try {
-            conn = await pool.getConnection();
-            const rows = await conn.query<Array<ReviewReply>>("SELECT UNIQUE * FROM review_replies where review_reply_id = ?", [replyId]);
-            conn.end();
-            return rows;
-        } catch (err) {
-            if (conn) conn.end();
-            throw err;
-        }
-    }
+export async function getRepliesByReplyId(replyId: number): Promise<ReviewReply[]> {
+    let conn;
+    try {
+        conn = await pool.getConnection();
+        const rows = await conn.query<Array<ReviewReply>>("SELECT UNIQUE * FROM review_replies where review_reply_id = ?", [replyId]);
+        return rows;
+    } catch (err) {
+        throw err;
+    } finally {
+      if (conn) conn.release();
+  }
+}
 
 
     export async function getReviewByIdDB(reviewId: number): Promise<Review | null> {

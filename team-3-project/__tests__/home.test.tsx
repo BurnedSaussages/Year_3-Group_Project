@@ -39,10 +39,10 @@ describe("HomePage components", () => {
   it("navigates correctly when filter buttons are clicked", () => {
     render(<HeroSection />);
     fireEvent.click(screen.getByText("Visual"));
-    expect(mockPush).toHaveBeenCalledWith("/games?query=&filter=Vision");
+    expect(mockPush).toHaveBeenCalledWith("/games?query=&disability=Vision");
 
     fireEvent.click(screen.getByText("Speech"));
-    expect(mockPush).toHaveBeenCalledWith("/games?query=&filter=Speech");
+    expect(mockPush).toHaveBeenCalledWith("/games?query=&disability=Speech");
   });
 
   it("calls push with search query on Enter or Search button", () => {

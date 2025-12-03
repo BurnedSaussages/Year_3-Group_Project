@@ -61,14 +61,14 @@ body, html {
 .input:hover,
 .searchInput:hover {
   background: var(--background);
-  border-color: var(--purple-light);
+  border-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
 }
 
 .input:focus,
 .searchInput:focus {
   outline: none;
   background: var(--background);
-  border-color: var(--purple-main);
+  border-color: var(--button);
 }
 
 .button,
@@ -82,11 +82,11 @@ body, html {
   align-items: center;
   padding: 8px 14px;
   border-radius: 0.5rem;
-  font-size: 1.75rem;
+  font-size: var(--font-size-hero-title);
   font-weight: 700;
-  background: var(--background);
+  background: var(--button);
   backdrop-filter: blur(12px);
-  color: var(--foreground);
+  color: var(--button-text);
   border: 1px solid var(--border-color);
   cursor: pointer;
   transition: all 0.25s ease;
@@ -96,9 +96,9 @@ body, html {
 
 .button:hover,
 .addButton:hover {
-  background: var(--background);
+  background: color-mix(in srgb, var(--button-text) 20%, var(--button));
   transform: translateY(-2px) scale(1.1);
-  border: 1px solid var(--purple-main);
+  border: 1px solid var(--button);
 }
 
 .button:active,
@@ -108,7 +108,7 @@ body, html {
 
 .button:focus-visible,
 .addButton:focus-visible {
-  outline: 1px solid var(--purple-main);
+  outline: 1px solid var(--button);
 }
 
 .button {
@@ -152,7 +152,7 @@ body, html {
   position: absolute;
   inset: 0;
   opacity: 0;
-  background: linear-gradient(135deg, var(--purple-light), var(--blue-light));
+  background: linear-gradient(135deg, var(--logo-right), var(--logo-left));
   transition: opacity 0.35s ease;
   z-index: 0;
 }
@@ -164,14 +164,14 @@ body, html {
 .listItem:hover {
   transform: translateY(-3px) scale(1.01);
   box-shadow: 0 10px 28px rgba(0,0,0,0.12);
-  border-color: var(--purple-main);
+  border-color: var(--foreground);
 }
 
 .listItem:focus-visible {
   outline: none;
   transform: translateY(-3px) scale(1.01);
   box-shadow: 0 10px 28px rgba(0,0,0,0.12);
-  border-color: var(--purple-main);
+  border-color: var(--foreground);
 }
 
 .listItem:focus-visible::before {
@@ -179,7 +179,7 @@ body, html {
 }
 
 .itemName {
-  font-size: 1.2rem;
+  font-size: var(--font-size-hero-text);
   font-weight: 600;
   z-index: 1;
   color: var(--text-primary);
