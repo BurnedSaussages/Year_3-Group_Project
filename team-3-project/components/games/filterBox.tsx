@@ -75,7 +75,7 @@ export default function FilterBox(
 
     // genre select ids, variables, and handlers
     const genreSelectId = useId();
-    const genreLabelId = useId();
+    // const genreLabelId = useId();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const onMenuOpen = () => setIsMenuOpen(true);
     const onMenuClose = () => setIsMenuOpen(false);
@@ -253,13 +253,13 @@ export default function FilterBox(
                 <Checkbox value="speech" checked={speechChecked} setChecked={setSpeechChecked}/>
                 <Checkbox value="vision" checked={visionChecked} setChecked={setVisionChecked}/>
             </fieldset>
-            <label id={genreLabelId} htmlFor={genreSelectId} className={styles["filters-title"]}>Genre Category</label>
+            <label id="genre-select-label" htmlFor={genreSelectId} className={styles["filters-title"]}>Genre Category</label>
             {/* instanceId from this: (because it kept giving a Hydration Error) */}
             {/* https://stackoverflow.com/questions/61290173/react-select-how-do-i-resolve-warning-prop-id-did-not-match */}
             <Select
                 inputId={genreSelectId}
                 instanceId={`${genreSelectId}-instance`}
-                aria-labelledby={genreLabelId}
+                aria-labelledby="genre-select-label"
                 value={genreSelected}
                 onChange={(option) => selectGenreOption(option!.label)}
                 menuIsOpen={isMenuOpen}
