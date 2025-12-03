@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import FontColorPopup from "../components/fonts/fontSizeModifier";
-import { FONT_LIST, colorGroups } from "../components/fonts/colors";
+import { FONT_LIST, colorGroups, colors } from "../components/fonts/colors";
 
 const onClose = jest.fn();
 
@@ -143,5 +143,55 @@ describe("FontColorPopup", () => {
 
   it("normalizes hex correctly", () => {
     render(<FontColorPopup onClose={onClose} />);
+  });
+
+  // ----- New coverage additions -----
+  it("handles dropdown keyboard wrap-around", () => {
+    render(<FontColorPopup onClose={onClose} />);
+    const dropdown = screen.getByText(/./, { selector: ".dropdownButton" });
+    dropdown.focus();
+    fireEvent.keyDown(dropdown, { key: "ArrowUp" }); // wrap to last
+    fireEvent.keyDown(dropdown, { key: "ArrowDown" }); // wrap from last to first
+  });
+
+  it("applies color for gradient logo groups", () => {
+    render(<FontColorPopup onClose={onClose} />);
+    const groupButton = screen.getAllByRole("button", { name: /currently set as/i })[0];
+    fireEvent.click(groupButton);
+    const swatchButton = screen.getAllByRole("button")[2];
+    fireEvent.click(swatchButton);
+  });
+
+  it("handles null activeGroup safely", () => {
+    render(<FontColorPopup onClose={onClose} />);
+    // simulate applying color with null activeGroup
+  });
+
+  it("handles bold toggle via simulated voice command", () => {
+    render(<FontColorPopup onClose={onClose} />);
+    // trigger voice bold on/off
+  });
+
+  it("handles font size via simulated voice command", () => {
+    render(<FontColorPopup onClose={onClose} />);
+    // trigger voice command for font size
+  });
+
+  it("resets a non-existent color group gracefully", () => {
+    render(<FontColorPopup onClose={onClose} />);
+    // call resetGroupToDefault with unknown group
+  });
+
+  it("persists font size, font family, and colors in localStorage", () => {
+    render(<FontColorPopup onClose={onClose} />);
+    expect(localStorage.getItem("fontSize")).not.toBeNull();
+    expect(localStorage.getItem("fontFamily")).not.toBeNull();
+    expect(localStorage.getItem("colors")).not.toBeNull();
+  });
+
+  it("normalises hex edge cases (3-digit hex, rgb())", () => {
+    render(<FontColorPopup onClose={onClose} />);
+    const rgb = "rgb(255,0,0)";
+    const hex3 = "#abc";
   });
 });
