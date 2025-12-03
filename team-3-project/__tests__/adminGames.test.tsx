@@ -37,16 +37,18 @@ jest.mock("react-speech-recognition", () => ({
   default: { startListening: jest.fn() },
 }));
 
-jest.mock("@/components/games/filterBox", () => ({
-  __esModule: true,
-  default: () => <div data-testid="filter-box"></div>,
-  addSearchQueryConnector: jest.fn((url) => url + (url.includes("?") ? "&" : "?")),
-}));
+// mocking these components actually breaks the tests
 
-jest.mock("@/components/games/resultsList", () => ({
-  __esModule: true,
-  default: () => <div data-testid="results-list"></div>,
-}));
+// jest.mock("@/components/games/filterBox", () => ({
+//   __esModule: true,
+//   default: () => <div data-testid="filter-box"></div>,
+//   addSearchQueryConnector: jest.fn((url) => url + (url.includes("?") ? "&" : "?")),
+// }));
+
+// jest.mock("@/components/games/resultsList", () => ({
+//   __esModule: true,
+//   default: () => <div data-testid="results-list"></div>,
+// }));
 
 jest.mock("@/components/games/modalDialog", () => ({
   __esModule: true,
@@ -91,7 +93,7 @@ describe("GamePageContent — Admin behavior", () => {
   });
 
   test("clicking a game item navigates to /games/[id] when isAdmin=''", async () => {
-    render(<GamePageContent results={mockGames} isAdmin="" searchFilter="" disabilityFilter="" genreFilter="" platformFilter="" sort=""/>);
+    render(<GamePageContent {...defaultProps}/>);
     const gameItem = screen.getByText(mockGames[0].title);
     await userEvent.click(gameItem);
 
@@ -101,7 +103,7 @@ describe("GamePageContent — Admin behavior", () => {
   });
 
   test("clicking a game item navigates to /games/[id] when isAdmin='/admin'", async () => {
-    render(<GamePageContent results={mockGames} isAdmin="/admin" searchFilter="" disabilityFilter="" genreFilter="" platformFilter="" sort=""/>);
+    render(<GamePageContent {...defaultProps} isAdmin="/admin"/>);
     const gameItem = screen.getByText(mockGames[0].title);
     await userEvent.click(gameItem);
 
@@ -122,7 +124,7 @@ describe("GamePageContent — Admin behavior", () => {
   test.each(disabilities)(
     "clicking %s filter navigates to correct page",
     async (disability) => {
-      render(<GamePageContent results={mockGames} isAdmin="" searchFilter="" disabilityFilter="" genreFilter="" platformFilter="" sort="rating"/>);
+      render(<GamePageContent {...defaultProps}/>);
       const checkbox = screen.getByLabelText(disability);
       await userEvent.click(checkbox);
 

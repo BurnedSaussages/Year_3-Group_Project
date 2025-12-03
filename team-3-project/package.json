@@ -51,6 +51,7 @@
     "@types/react-dom": "^19",
     "@types/react-speech-recognition": "^3.9.6",
     "babel-jest": "^30.2.0",
+    "canvas": "^3.2.0",
     "eslint": "^9",
     "eslint-config-next": "16.0.1",
     "jest": "^30.2.0",
