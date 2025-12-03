@@ -1,0 +1,315 @@
+.container {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 1rem;
+    min-height: 100vh;
+    background: var(--background);
+}
+
+@media (min-width: 640px) {
+    .container { padding: 2rem; }
+}
+@media (min-width: 1024px) {
+    .container { padding: 3rem; }
+}
+
+.title {
+    font-size: 1.75rem;
+    font-weight: bold;
+    margin-bottom: 2rem;
+    color: var(--text-primary);
+    text-align: center;
+}
+@media (min-width: 640px) {
+    .title { font-size: 2.25rem; }
+}
+
+.form {
+    background: var(--card-background);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+@media (min-width: 640px) {
+    .form { padding: 2rem; }
+}
+
+/* Labels & required indicator */
+.label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9375rem;
+}
+.required {
+    color: #ef4444;
+}
+
+/* Inputs & Textarea */
+.input,
+.textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: var(--background);
+    border: 2px solid var(--border-color);
+    border-radius: 0.5rem;
+    color: var(--text-primary);
+    font-size: 1rem;
+    transition: all 0.2s;
+}
+.input::placeholder,
+.textarea::placeholder {
+    color: var(--text-secondary);
+}
+.input:focus,
+.textarea:focus {
+    outline: none;
+    border-color: var(--button);
+    box-shadow: 0 0 0 3px rgba(from var(--button) r g b / 0.2);
+    background: var(--card-background);
+}
+
+/* Helper text */
+.helperText {
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+}
+
+/* Checkbox groups */
+.checkboxGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding: 1rem;
+    background: var(--background-secondary);
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-color);
+}
+
+.checkboxLabel {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--text-primary);
+    transition: color 0.2s;
+}
+.checkboxLabel:hover {
+    color: var(--button);
+}
+.checkbox {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--button);
+    cursor: pointer;
+}
+
+/* Current thumbnail display */
+.currentThumbnail {
+    margin-bottom: 1rem;
+}
+
+/* Thumbnail preview image */
+.thumbnailPreview {
+    max-width: 200px;
+    height: auto;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    border: 2px solid var(--border-color, #e5e7eb);
+    object-fit: cover;
+}
+
+/* File upload  */
+.fileUploadWrapper {
+    position: relative;
+    display: inline-block;
+}
+.fileInput {
+    position: absolute;
+    width: 0.1px;
+    height: 0.1px;
+    opacity: 0;
+    overflow: hidden;
+    z-index: -1;
+}
+.fileUploadButton {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    background: var(--button);
+    color: white;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--background) 60%, var(--button));
+}
+.fileUploadButton:hover,
+.fileInput:hover + .fileUploadButton {
+    background: color-mix(in srgb, var(--button-text) 20%, var(--button));
+    transform: translateY(-1px);
+}
+.fileInput:focus + .fileUploadButton {
+    outline: 3px solid var(--button);
+    outline-offset: 2px;
+}
+
+/* Feedback messages */
+.successText {
+    color: #22c55e;
+    font-weight: 600;
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+.errorText {
+    color: #ef4444;
+    font-weight: 600;
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+/* Delete button wrapper */
+.deleteButtonWrapper {
+    margin-bottom: 2rem;
+}
+
+/* Delete button */
+.deleteButton {
+    background-color: #dc2626;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.deleteButton:hover {
+    background-color: #b91c1c;
+}
+
+.deleteButton:focus {
+    outline: 2px solid #dc2626;
+    outline-offset: 2px;
+}
+
+/* Delete confirmation */
+.deleteConfirm {
+    background-color: #fee2e2;
+    border: 2px solid #dc2626;
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.deleteWarning {
+    color: #991b1b;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.deleteActions {
+    display: flex;
+    gap: 1rem;
+}
+
+.confirmDelete {
+    background-color: #dc2626;
+    color: white;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.confirmDelete:hover {
+    background-color: #b91c1c;
+}
+
+.cancelDelete {
+    background-color: #6b7280;
+    color: white;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cancelDelete:hover {
+    background-color: #4b5563;
+}
+
+/* Submit button */
+.buttonWrapper {
+    padding-top: 1rem;
+}
+.submitButton {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    background: var(--button);
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 15px color-mix(in srgb, var(--background) 60%, var(--button));
+}
+.submitButton:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--button-text) 20%, var(--button));
+    transform: translateY(-2px);
+}
+.submitButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Success popup */
+.successPopup {
+    position: fixed;
+    top: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    animation: slideDown 0.4s ease-out;
+}
+@keyframes slideDown {
+    from { opacity: 0; transform: translateX(-50%) translateY(-30px); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.successContent {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    background: #0d7e5d;
+    color: white;
+    padding: 1rem 1.75rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 40px color-mix(in srgb, var(--background) 60%, #0d7e5d);
+}
+
+/* Responsive tweaks */
+@media (max-width: 480px) {
+    .successPopup {
+        top: 1rem;
+        left: 1rem;
+        right: 1rem;
+        transform: none;
+    }
+}

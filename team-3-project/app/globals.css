@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --hero-text: #ffffff;
+  --text-secondary-opp: #9ca3af;
+  --border-color: #f3f4f6;
+  --header-shadow: rgba(0,0,0,0.1);
+  --background-secondary: #f5fafb;
+  --card-background: #ffffff;
+  --card-background-hover: #eeeeee;
+
+  --results: #f0f0f0;
+  --results-hover: hsl(0, 0%, 88%);
+
+  --delete: #900000;
+  --delete-hover: #B00000;
+
+  --title: #000000;
+  --button: #1459B8;
+  --button-text: #ffffff;
+  --logo-left: #2196F3;
+  --logo-right: #8024A6;
+
+  --like: #ef4444;
+  --star: #eab308;
+
+  --dimming: rgba(20, 20, 20, 0.6);
+
+  /* text colours that meets contrast requirements with the faded background colours */
+  --visual-text: #003153;
+  --cognitive-text: #4B0082;
+  --speech-text: #8B008B;
+  --hearing-text: #0B3D0B;
+  --mobility-text: #4B2E2E;
+  --visual-faded: #E5EFFF;
+  --cognitive-faded: #F3E8FF;
+  --speech-faded: #FFE8FA;
+  --hearing-faded: #E5FFE5;
+  --mobility-faded: #FFEDD5;
+
+  --ios-text: #1c398e;
+  --ios-faded: #bedbff;
+  --android-text: #0d542b;
+  --android-faded: #b9f8cf;
+  --category-text: #004D39;
+  --category-faded: #A4F4CF;
+  --other-text: #0b4f4a;
+  --other-faded: #96f7e4;
+
+  --header: rgba(0,0,0,0.1);
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: monospace;
+  --style: Arial;
+  --font-weight: 400;
+  --font-size-extra-large:48px;
+  --font-size-hero-title:36px;
+  --font-size-hero-text:20px;
+  --font-size-title:26px;
+  --font-size-text:16px;
+  --font-size-description:12px;
+
+}
+
+/* Dark mode overrides */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #1a1a1a;
+    --foreground: #ededed;
+    --text-primary: #ededed;
+    --text-secondary: #9ca3af;
+    --hero-text: #000000;
+    --border-color: #2c2c2c;
+    --header-shadow: rgba(255, 255, 255, 0.15);
+    --background-secondary: #1a1a1a;
+    --card-background: #262626;
+    --card-background-hover: #363636;
+
+    --results: #262626;
+    --results-hover: #404040;
+
+    --dimming: rgba(255, 255, 255, 0.15);
+  }
+}
+
+/* Body styling */
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--styles);
+  font-weight: var(--font-weight);
+  margin: 0;
+  padding: 0;
+}
+
+/* Optional: make all links use text-secondary by default */
+a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--text-primary);
+}
+
+/* Global Focus Styles for Accessibility */
+:focus-visible {
+  outline: 3px solid var(--blue-main);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--blue-main);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--blue-light);
+  outline-offset: 2px;
+}
+
+/* Screen Reader Only Class */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.sr-only:focus,
+.sr-only:active {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  padding: 0.5rem;
+  margin: 0;
+  background: var(--blue-main);
+  color: white;
+  z-index: 1000;
+}
+
+

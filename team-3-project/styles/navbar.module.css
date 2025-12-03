@@ -1,0 +1,197 @@
+.nav-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--background);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 2px 8px 0 var(--header-shadow);
+}
+
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-decoration: none;
+  color: white;
+  margin-right: auto;
+  position: relative;
+}
+
+.logo-icon {
+  background: linear-gradient(135deg, var(--logo-left), var(--logo-right));
+  border-radius: 12px;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+}
+
+.logo-icon:hover {
+  transform: scale(1.05);
+}
+
+.gamepad-icon-wrapper {
+  width: 75%;
+  height: 75%;
+}
+
+.logo-text {
+  font-weight: 700;
+  font-size: var(--font-size-title);
+  color: var(--text-primary);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+
+.nav-link {
+  font-size: var(--font-size-text);
+  color: var(--text-secondary);
+  text-decoration: none;
+  position: relative;
+  padding: 6px 0;
+  transition: color 0.2s ease;
+}
+
+.nav-link::after {
+  content: "";
+  display: block;
+  height: 2px;
+  width: 0%;
+  background: var(--button);
+  transition: width 0.3s ease;
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+}
+
+.nav-link:hover {
+  color: var(--text-primary);
+}
+
+.nav-link:hover::after {
+  width: 100%;
+}
+
+.signin-btn {
+  background-color: var(--button);
+  color: var(--button-text);
+  padding: 10px 28px;
+  border-radius: 10px;
+  font-size: var(--font-size-text);
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.signin-btn:hover {
+  background-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
+  transform: translateY(-1px);
+}
+
+.profile-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-pic {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+@media (max-width: 768px) {
+  .nav-links {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 26px;
+    height: 20px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: absolute;
+    left: 20px;
+    z-index: 100;
+  }
+
+  .bar {
+    width: 100%;
+    height: 3px;
+    background-color: var(--text-primary);
+    border-radius: 2px;
+    transition: all 0.3s ease;
+  }
+
+  .bar1open {
+    transform: rotate(45deg) translate(5px, 5px);
+  }
+  .bar2open {
+    opacity: 0;
+  }
+  .bar3open {
+    transform: rotate(-45deg) translate(6px, -6px);
+  }
+
+  .logo-section {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .mobile-menu {
+    position: absolute;
+    top: 90px;
+    left: 0;
+    width: 100%;
+    background-color: var(--background);
+    border-top: 1px solid var(--border-color);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem 0;
+    animation: slideDown 0.25s ease;
+    z-index: 100;
+  }
+
+  .mobile-link {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: var(--font-size-title);
+    padding: 10px 0;
+    width: 100%;
+    text-align: center;
+    transition: background 0.2s;
+  }
+
+  .mobile-link:hover {
+    background: var(--border-color);
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
