@@ -11,7 +11,7 @@ Built with Next.js 16, TypeScript, and MariaDB.
 On the GitLab project page, click the `Code` button and copy the HTTPS URL.
 ```bash
    git clone URL
-   cd team-3-project
+   cd team-3-project/team-3-project
 ```
 
 ### Install dependencies ###
@@ -64,6 +64,8 @@ npm test -- --clearCache
 ```
 
 ## Documentation
+
+JSDoc documentation is provided in index.html: /team-3-project/team-3-project/docs/index.html
 
 Links to the documentation of the technologies used in the project are provided in the Wiki: https://git.cardiff.ac.uk/c22026853/team-3-project/-/wikis/Accessible-Games-Finder-%E2%80%93-React-App-Wiki/Tech-Stack
 
