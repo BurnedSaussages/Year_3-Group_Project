@@ -207,7 +207,7 @@ const GamePageContent: React.FC<GamePageContentProps> = (
                     <div className={styles["heading-buttons-container"]}>
                         {/* only shown on small screens */}
                         <button aria-label="Open filters" onClick={() => setIsOpen(true)} className={`${styles["primary-button"]} ${styles["show-filter-button"]}`}>
-                            <FilterIcon color="var(--text-primary)" className={styles["filter-icon"]}/>
+                            <FilterIcon color="var(--button-text)" className={styles["filter-icon"]}/>
                             <p>Filter</p>
                         </button>
                         {/* Select component from https://react-select.com/home */}
@@ -248,7 +248,7 @@ const GamePageContent: React.FC<GamePageContentProps> = (
                                     <div className={styles["flex-row-container"]}>
                                         <h2 className={styles["filters-heading"]}>Filters</h2>
                                         <button aria-label="Close filters" onClick={() => setIsOpen(false)}>
-                                            <CloseIcon className={styles["close-filter-icon"]} color="var(--purple-main)"/>
+                                            <CloseIcon className={styles["close-filter-icon"]} color="var(--button)"/>
                                         </button>
                                     </div>
                                     {/* the heading and close button at the bottom are always visible, and the filters inside scroll to fit */}

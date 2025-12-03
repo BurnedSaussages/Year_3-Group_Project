@@ -95,8 +95,8 @@ export default function FilterBox(
     // debounced state variables, to prevent the database from being overloaded with queries
     // not debouncing the disability checkboxes because it interfered with the tests
     const [debouncedSearch] = useDebounce(searchQuery, 1000);
-    const [debouncedGenre] = useDebounce(genreSelected, 1000);
-    const [debouncedPlatform] = useDebounce(platform, 1000);
+    // const [debouncedGenre] = useDebounce(genreSelected, 1000);
+    // const [debouncedPlatform] = useDebounce(platform, 1000);
 
     // fuse instance to improve filtering with voice commands
     const filterFuse = getFilterFuse(disabilities,
@@ -170,19 +170,19 @@ export default function FilterBox(
             const newDisabilityString = newDisabilities.join("+");
 
             // updates the filters if any of the values change (after one second, with the debounce)
-            if (searchFilter != debouncedSearch || disabilityFilter != newDisabilityString || genreFilter != debouncedGenre.value
-                || platformFilter != debouncedPlatform) {
-                if (debouncedSearch != "") {
-                    query = connectSearchQuery(query, `query=${debouncedSearch}`);
+            if (searchFilter != debouncedSearch || disabilityFilter != newDisabilityString || genreFilter != genreSelected.value
+                || platformFilter != platform) {
+                if (searchQuery != "") {
+                    query = connectSearchQuery(query, `query=${searchQuery}`);
                 }
                 if (newDisabilityString != "") {
                     query = connectSearchQuery(query, `disability=${newDisabilities.join("+")}`);
                 }
-                if (debouncedGenre.value != "") {
-                    query = connectSearchQuery(query, `genre=${debouncedGenre.value}`);
+                if (genreSelected.value != "") {
+                    query = connectSearchQuery(query, `genre=${genreSelected.value}`);
                 }
-                if (debouncedPlatform != "") {
-                    query = connectSearchQuery(query, `platform=${debouncedPlatform}`);
+                if (platform != "") {
+                    query = connectSearchQuery(query, `platform=${platform}`);
                 }
                 paramsChanged = true;
             }
@@ -193,8 +193,8 @@ export default function FilterBox(
                 query = connectSearchQuery(query, `sort=${sort}`);
                 router.push(`${isAdmin}/games${query}`);
             }
-        }, [searchFilter, debouncedSearch, disabilityFilter, cognitiveChecked, hearingChecked, motorChecked,
-            speechChecked, visionChecked, genreFilter, debouncedGenre, platformFilter, debouncedPlatform, router]
+        }, [searchFilter, debouncedSearch, searchQuery, disabilityFilter, cognitiveChecked, hearingChecked, motorChecked,
+            speechChecked, visionChecked, genreFilter, genreSelected, platformFilter, platform, router]
     );
 
     /**
@@ -221,12 +221,6 @@ export default function FilterBox(
      * selectGenreOption("puzzle")
      */
     function selectGenreOption(genreName: string) {
-        // Any Genre is not in the list of genres (defined at the top of the file), so it has to be checked separately
-        // if (genreName.toLowerCase().includes("any")) {
-        //     setGenreSelected({value: "", label: "Any Genre"});
-        // } else if (genres.includes(genreName.toLowerCase())) {
-        //     setGenreSelected({value: genreName, label: toSentenceCase(genreName)});
-        // }
         setGenreSelected(getSelectOption(genreName, options));
         // always closes the dropdown once an option is selected
         setIsMenuOpen(false);
@@ -267,7 +261,7 @@ export default function FilterBox(
                 instanceId={`${genreSelectId}-instance`}
                 aria-labelledby={genreLabelId}
                 value={genreSelected}
-                onChange={(option) => setGenreSelected({value: option!.value, label: option!.label})}
+                onChange={(option) => selectGenreOption(option!.label)}
                 menuIsOpen={isMenuOpen}
                 onMenuOpen={onMenuOpen}
                 onMenuClose={onMenuClose}
@@ -286,6 +280,7 @@ export default function FilterBox(
                 <RadioButton value="android" group="platform" checked={platform.toLowerCase()=="android"} text="Android" onChange={setPlatform}/>
                 <RadioButton value="ios" group="platform" checked={platform.toLowerCase()=="ios"} text="iOS" onChange={setPlatform}/>
             </fieldset>
+            <button className={styles["primary-button"]} onClick={clearFilters}>Clear Filters</button>
         </div>
     );
 }
