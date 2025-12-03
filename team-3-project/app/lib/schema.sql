@@ -1,4 +1,4 @@
-DROP SCHEMA project_database;
+#DROP SCHEMA project_database;
 
 CREATE SCHEMA IF NOT EXISTS project_database;
 
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS users(
     email TEXT NOT NULL,
     password TEXT NOT NULL,
     role ENUM('USER', 'ADMIN') DEFAULT 'USER',
-    profile_picture MEDIUMTEXT
+    profile_picture MEDIUMTEXT DEFAULT '/profile-pictures/default.png'
 );
 
 CREATE TABLE IF NOT EXISTS games(
