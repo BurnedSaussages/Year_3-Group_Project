@@ -62,11 +62,11 @@ const HeroSection: FC = (): JSX.Element => {
    * Each command triggers a filter navigation.
    */
   const commands: VoiceCommand[] = [
-    { command: ["Visual"], callback: () => router.push(`/games?filter=Visual+Impairment`) },
-    { command: ["Hearing"], callback: () => router.push(`/games?filter=Hearing+Impairment`) },
-    { command: ["Mobility"], callback: () => router.push(`/games?filter=Mobility+Impairment`) },
-    { command: ["Cognitive"], callback: () => router.push(`/games?filter=Cognitive+Impairment`) },
-    { command: ["Speech"], callback: () => router.push(`/games?filter=Speech+Impairment`) },
+    { command: ["Vision", "Visual"], callback: () => router.push(`/games?disability=vision`) },
+    { command: ["Hearing"], callback: () => router.push(`/games?disability=hearing`) },
+    { command: ["Motor", "Mobility"], callback: () => router.push(`/games?disability=motor`) },
+    { command: ["Cognitive"], callback: () => router.push(`/games?disability=cognitive`) },
+    { command: ["Speech"], callback: () => router.push(`/games?disability=speech`) },
 
     { command: ["Search for *", "Search *"], callback: (search: any) => router.push(`/games?query=${search}`) },
   ];
