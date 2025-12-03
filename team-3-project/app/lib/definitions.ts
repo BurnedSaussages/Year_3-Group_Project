@@ -35,6 +35,23 @@ export interface GameDetails {
     cognitive_accessible: boolean
 }
 
+export interface GameDetailsWithRatings extends GameDetails {
+    categories: string | null;
+    vision_rating: number | null;
+    hearing_rating: number | null;
+    speech_rating: number | null;
+    motor_rating: number | null;
+    cognitive_rating: number | null;
+    overall_rating: number | null;
+    vision_review_count: number;
+    hearing_review_count: number;
+    speech_review_count: number;
+    motor_review_count: number;
+    cognitive_review_count: number;
+    total_review_count: number;
+    tags: string[];
+}
+
 export type Categories = {
     category_id: number,
     name: string,

@@ -513,7 +513,7 @@ export default function PendingReports({
                   onClick={() => openModal("user", report)}
                   onKeyDown={(e) => { if(e.key === "Enter") openModal("user", report) }}
                 >
-                  <img src={`/${user.profile_picture || "default.png"}`} alt={`${user.username} profile picture`} className={styles.userImage} />
+                  <img src={`${user.profile_picture || "default.png"}`} alt={`${user.username} profile picture`} className={styles.userImage} />
                   <div className={styles.reportInfo}>
                     <p className={styles.title}>{user.username}</p>
                     <p className={styles.reason}>Reported {reportType}</p>

@@ -15,9 +15,10 @@
 /* Top section - game card and ratings side by side */
 .topSection {
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     gap: 1.5rem;
 }
+
 
 /* Game card - left side */
 .card {
@@ -30,7 +31,9 @@
     grid-template-columns: auto 1fr;
     gap: 1.5rem;
     align-items: start;
-    overflow: visible;
+    overflow: hidden;
+    min-width: 0;     
+    word-break: break-word;
 }
 
 /* Thumbnail image */
@@ -57,7 +60,7 @@
 }
 
 .title {
-    font-size: 1.875rem;
+    font-size: var(--font-size-hero-title);
     font-weight: 600;
     color: var(--text-primary);
     margin: 0;
@@ -102,7 +105,7 @@
 .metadata {
     display: flex;
     gap: 2rem;
-    font-size: 0.875rem;
+    font-size: var(--font-size-description);
     color: var(--text-secondary);
 }
 
@@ -115,6 +118,7 @@
 .metadataLabel {
     font-weight: 600;
     color: var(--text-primary);
+    font-size: var(--font-size-description);
 }
 
 /* Store Buttons */
@@ -127,24 +131,24 @@
 .storeButton {
     flex: 1;
     padding: 0.5rem 0.75rem;
-    background-color: #2563EB;
-    color: white !important;
+    background-color: var(--button);
+    color: var(--button-text) !important;
     text-align: center;
     border-radius: 0.375rem;
     text-decoration: none;
     font-weight: 600;
-    font-size: 0.875rem;
+    font-size: var(--font-size-description);
     transition: background-color 0.2s;
     cursor: pointer;
 }
 
 .storeButton:hover:not(.disabled) {
-    background-color: #1d4ed8;
-    color: white !important;
+    background-color: color-mix(in srgb, var(--background) 20%, var(--button));
+    color: var(--button-text) !important;
 }
 
 .storeButton:focus:not(.disabled) {
-    outline: 2px solid #79A3FF;
+    outline: 2px solid color-mix(in srgb, var(--button-text)60%, var(--button));
     outline-offset: 2px;
 }
 
@@ -212,7 +216,7 @@
 }
 
 .overallScore {
-    font-size: 2.5rem;
+    font-size: var(--font-size-extra-large);
     font-weight: 700;
     color: var(--text-primary);
     line-height: 1.2;
@@ -220,7 +224,7 @@
 }
 
 .overallReviews {
-    font-size: 0.875rem;
+    font-size: var(--font-size-description);
     color: var(--text-secondary);
 }
 
@@ -263,14 +267,14 @@
 }
 
 .categoryLabel {
-    font-size: 0.8rem;
+    font-size: var(--font-size-description);
     font-weight: 600;
     color: var(--text-primary);
     min-width: 65px;
 }
 
 .categoryScore {
-    font-size: 0.8rem;
+    font-size: var(--font-size-description);
     font-weight: 600;
     color: var(--text-primary);
     min-width: 1.75rem;
@@ -278,7 +282,7 @@
 }
 
 .categoryReviews {
-    font-size: 0.7rem;
+    font-size: var(--font-size-description);
     color: var(--text-secondary);
     white-space: nowrap;
 }
@@ -293,7 +297,7 @@
 }
 
 .sectionTitle {
-    font-size: 1.5rem;
+    font-size: var(--font-size-title);
     font-weight: 600;
     color: var(--text-primary);
     margin: 0 0 1rem 0;
@@ -302,6 +306,7 @@
 .sectionContent {
     color: var(--text-secondary);
     line-height: 1.6;
+    font-size: var(--font-size-text);
 }
 
 /* Tags List Styles */
@@ -311,6 +316,7 @@
     padding-left: 1.5rem;
     color: var(--text-secondary);
     line-height: 1.8;
+    font-size: var(--font-size-text);
 }
 
 /* Rate and Review Button Section */
@@ -322,9 +328,9 @@
 }
 
 .rateReviewButton {
-    background-color: var(--blue-main);
-    color: white;
-    font-size: 1rem;
+    background-color: var(--button);
+    color: var(--button-text);
+    font-size: var(--font-size-text);
     font-weight: 600;
     padding: 0.75rem 2rem;
     border: none;
@@ -335,7 +341,7 @@
 }
 
 .rateReviewButton:hover {
-    background-color: #1d4ed8;
+    background-color: color-mix(in srgb, var(--background) 20%, var(--button));
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
@@ -346,7 +352,7 @@
 }
 
 .rateReviewButton:focus {
-    outline: 2px solid #79A3FF;
+    outline: 2px solid color-mix(in srgb, white 50%, var(--button));;
     outline-offset: 2px;
 }
 
@@ -363,7 +369,7 @@
 
 .spinner {
     border: 4px solid var(--border-color);
-    border-top: 4px solid var(--blue-main);
+    border-top: 4px solid var(--button);
     border-radius: 50%;
     width: 3rem;
     height: 3rem;
@@ -389,7 +395,7 @@
 
 .errorMessage {
     color: var(--like);
-    font-size: 1.125rem;
+    font-size: var(--font-size-text);
     margin-top: 1rem;
 }
 
@@ -480,7 +486,7 @@
     }
 
     .overallScore {
-        font-size: 2rem;
+        font-size: var(--font-size-hero-title);
     }
 }
 
@@ -488,7 +494,7 @@
     display: inline-block;
     background-color: var(--results-hover);
     color: var(--foreground);
-    font-size: 1rem;
+    font-size: var(--font-size-text);
     font-weight: 600;
     padding: 8px 16px;
     border-radius: 0.375rem;
@@ -519,4 +525,3 @@
     border: 1px solid var(--border-color);
     opacity: 0.6;
 }
-

@@ -233,7 +233,7 @@ export default function Page() {
             {/* Skip link */}
             <a
                 href="#main-content"
-                className="sr-only focus:not-sr-only fixed top-4 left-4 z-50 bg-white text-[var(--blue-main)] px-6 py-3 rounded-lg shadow-2xl font-bold hover:shadow-xl transition"
+                className="sr-only focus:not-sr-only fixed top-4 left-4 z-50 bg-white text-[var(--button)] px-6 py-3 rounded-lg shadow-2xl font-bold hover:shadow-xl transition"
             >
                 Skip to main content
             </a>
@@ -250,10 +250,10 @@ export default function Page() {
                     onClick={toggleListening}
                     aria-label={isListening ? "Stop voice control" : "Start voice control"}
                     className={`w-20 h-20 rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110 ${
-                        isListening ? "bg-gradient-to-r from-red-600 to-pink-600 animate-pulse ring-8 ring-red-500/30" : "bg-gradient-to-r from-[var(--blue-main)] to-[var(--purple-main)]"
+                        isListening ? "bg-gradient-to-r from-red-600 to-pink-600 animate-pulse ring-8 ring-red-500/30" : "bg-gradient-to-r from-[var(--logo-left)] to-[var(--logo-right)]"
                     }`}
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-[var(--title)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                     </svg>
                 </button>
@@ -264,11 +264,11 @@ export default function Page() {
             <div className="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)]">
                 <main id="main-content">
                     {/* HERO */}
-                    <section className="relative w-full bg-gradient-to-br from-[var(--blue-main)] to-[var(--purple-main)] text-[var(--hero-text)] py-20 px-10 md:px-16">
+                    <section className="relative w-full bg-gradient-to-br from-[var(--logo-left)] to-[var(--logo-right)] text-[var(--hero-text)] py-20 px-10 md:px-16">
                         <div className="max-w-6xl mx-auto w-full flex flex-col md:flex-row items-center justify-between gap-12">
                             <div className="text-center md:text-left flex-1">
                                 <div className="flex items-center justify-center md:justify-start mb-8">
-                                    <div className="bg-white/20 rounded-full p-5 mr-4">
+                                    <div className="bg-gradient-to-br from-[var(--logo-right)] to-[var(--logo-left)] rounded-full p-5 mr-4 shadow-2x1">
                                         <GamepadIcon className="w-16 h-16" aria-hidden="true" />
                                     </div>
                                     <h1 className="text-5xl md:text-6xl font-bold">Access Play</h1>
@@ -309,7 +309,7 @@ export default function Page() {
                                         onClick={() => setTextSize("normal")}
                                         aria-label="Normal text size"
                                         aria-pressed={textSize === "normal"}
-                                        className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${textSize === "normal" ? "bg-white text-[var(--blue-main)] shadow-md" : "text-white hover:bg-white/20"}`}
+                                        className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${textSize === "normal" ? "bg-[var(--button)] text-[var(--button-text)] shadow-md" : "text-white hover:bg-white/20"}`}
                                     >
                                         A
                                     </button>
@@ -317,7 +317,7 @@ export default function Page() {
                                         onClick={() => setTextSize("large")}
                                         aria-label="Large text size"
                                         aria-pressed={textSize === "large"}
-                                        className={`px-4 py-2 rounded-full text-lg font-medium transition-all ${textSize === "large" ? "bg-white text-[var(--blue-main)] shadow-md" : "text-white hover:bg-white/20"}`}
+                                        className={`px-4 py-2 rounded-full text-lg font-medium transition-all ${textSize === "large" ? "bg-[var(--button)] text-[var(--button-text)] shadow-md" : "text-white hover:bg-white/20"}`}
                                     >
                                         A
                                     </button>
@@ -325,7 +325,7 @@ export default function Page() {
                                         onClick={() => setTextSize("xl")}
                                         aria-label="Extra large text size"
                                         aria-pressed={textSize === "xl"}
-                                        className={`px-4 py-2 rounded-full text-xl font-bold transition-all ${textSize === "xl" ? "bg-white text-[var(--blue-main)] shadow-md" : "text-white hover:bg-white/20"}`}
+                                        className={`px-4 py-2 rounded-full text-xl font-bold transition-all ${textSize === "xl" ? "bg-[var(--button)] text-[var(--button-text)] shadow-md" : "text-white hover:bg-white/20"}`}
                                     >
                                         A
                                     </button>
@@ -398,7 +398,7 @@ export default function Page() {
                                             aria-hidden
                                         >
                                             {/* @ts-ignore allow different Icon shapes */}
-                                            <Icon className="w-12 h-12" />
+                                            <Icon color={textVar} className="w-12 h-12" />
                                         </div>
                                         <h3 className="text-2xl font-bold text-[var(--text-primary)] mb-3">{title}</h3>
                                         <p className="text-[var(--text-secondary)] leading-relaxed">{desc}</p>
@@ -409,14 +409,14 @@ export default function Page() {
                     </section>
 
                     {/* CTA */}
-                    <section className="py-20 px-8 bg-gradient-to-r from-[var(--blue-main)] to-[var(--purple-main)] text-[var(--hero-text)]">
+                    <section className="py-20 px-8 bg-gradient-to-r from-[var(--logo-left)] to-[var(--logo-right)] text-[var(--hero-text)]">
                         <div className="max-w-4xl mx-auto text-center">
                             <h2 className="text-4xl md:text-5xl font-bold mb-8">Join the Movement</h2>
                             <p className="text-xl opacity-90 mb-12 leading-relaxed">
                                 Whether you're a player with accessibility needs, a developer passionate about inclusive design, or an ally who believes gaming should welcome everyone — you're in the right place.
                             </p>
                             <div className="flex flex-col sm:flex-row gap-6 justify-center">
-                                <button onClick={() => (window.location.href = "/login")} className="px-10 py-4 bg-white text-[var(--blue-main)] font-bold rounded-full hover:shadow-xl transition text-lg">
+                                <button onClick={() => (window.location.href = "/login")} className="px-10 py-4 bg-[var(--button)] text-[var(--button-text)] font-bold rounded-full hover:shadow-xl transition text-lg">
                                     Sign In / Create Free Account
                                 </button>
                                 <button onClick={() => (window.location.href = "/games")} className="px-10 py-4 bg-white/20 backdrop-blur-sm border border-white/30 font-bold rounded-full hover:bg-white/30 transition text-lg">

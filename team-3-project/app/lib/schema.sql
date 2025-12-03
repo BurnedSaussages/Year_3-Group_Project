@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS users(
     email TEXT NOT NULL,
     password TEXT NOT NULL,
     role ENUM('USER', 'ADMIN') DEFAULT 'USER',
-    profile_picture TEXT
+    profile_picture MEDIUMTEXT
 );
 
 CREATE TABLE IF NOT EXISTS games(

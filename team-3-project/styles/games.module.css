@@ -4,6 +4,7 @@ html, body {
     margin: 0;
     padding: 0;
     background: var(--background);
+    font-size: var(--font-size-text);
 }
 
 /* GAMES PAGE CONTAINER ********************************************************************************************* */
@@ -25,12 +26,13 @@ html, body {
 .primary-button {
     padding: 8px 16px;
     font-weight: 600;
-    background-color: var(--purple-light);
+    background-color: var(--button);
     border-radius: 0.375rem;
     transition: 0.2s;
+    font-size: var(--font-size-text);
 }
 .primary-button:hover {
-    background: var(--purple-main);
+    background: color-mix(in srgb, var(--button-text) 20%, var(--button));
 }
 
 /* utility div classes */
@@ -61,7 +63,7 @@ html, body {
 }
 
 .search-heading {
-    font-size: 1.75rem;
+    font-size: var(--font-size-hero-title);
     font-weight: 700;
     padding-top: 16px;
     margin: 0 32px;
@@ -117,12 +119,13 @@ html, body {
 }
 
 .filters-heading {
-    font-size: 1.25rem;
+    font-size: var(--font-size-title);
     font-weight: 700;
     width: 100%;
 }
 
 .filters-title {
+    font-size: var(--font-size-hero-text);
     font-weight: 600;
 }
 
@@ -143,13 +146,13 @@ html, body {
 .search-input {
     background-color: var(--background);
     padding: 4px;
-    border: 2px solid var(--purple-light);
+    border: 2px solid var(--button);
     border-radius: 0.375rem;
     width: 100%;
     transition: 0.2s ease;
 }
 .search-input:hover {
-    border: 2px solid var(--purple-main);
+    border: 2px solid color-mix(in srgb, var(--button-text) 20%, var(--button));
 }
 
 /* FILTER CHECKBOXES AND RADIO BUTTONS ****************************************************************************** */
@@ -169,7 +172,12 @@ html, body {
     width: 16px;
     height: 16px;
     align-self: center;
-    accent-color: var(--purple-main);
+    accent-color: var(--button);
+}
+
+.checkbox:hover input[type="checkbox"],
+.radio-button:hover input[type="radio"] {
+    accent-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
 }
 
 .checkbox label,
@@ -177,6 +185,7 @@ html, body {
     padding-left: 4px;
     user-select: none;
     align-self: center;
+    font-size: var(--font-size-text);
 }
 
 /* FILTER SELECT DROPDOWNS ****************************************************************************************** */
@@ -185,7 +194,7 @@ html, body {
 .sort-select {
     width: 100%;
     padding: 4px 8px;
-    border: 2px solid var(--purple-light);
+    border: 2px solid var(--button);
     border-radius: 0.375em;
     background-color: var(--background-secondary);
     display: flex;
@@ -198,6 +207,7 @@ html, body {
     border: 2px solid white;
     border-radius: 0.375em;
     background-color: var(--background-secondary);
+    border-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
     display: flex;
     flex-direction: row;
     transition: 0.2s ease;
@@ -205,11 +215,11 @@ html, body {
 .filters-select:hover,
 .sort-select:hover {
     cursor: pointer;
-    border-color: var(--purple-main);
+    border-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
 }
 .filters-select:focus,
 .sort-select:focus {
-    background-color: var(--purple-light);
+    background-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
 }
 
 .filters-option,
@@ -221,19 +231,19 @@ html, body {
 }
 .filters-option-focus,
 .sort-option-focus {
-    background-color: var(--purple-light);
+    background-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
     padding: 4px 8px;
     width: 100%;
     text-align: start;
 }
 .filters-option:hover,
 .sort-option:hover {
-    background-color: var(--purple-light);
+    background-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
     cursor: pointer;
 }
 .filters-option:checked,
 .sort-option:checked {
-    background-color: var(--purple-light);
+    background-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
 }
 
 /* SEARCH RESULTS SECTION ******************************************************************************************* */
@@ -272,7 +282,7 @@ html, body {
 }
 
 .results-title {
-    font-size: 1.25rem;
+    font-size: var(--font-size-title);
     font-weight: 700;
     display: inline;
 }
@@ -283,6 +293,7 @@ html, body {
     padding: 16px 0;
     color: var(--text-primary);
     width: 100%;
+    font-size: var(--font-size-text);
 }
 
 /* TAG GROUPS ******************************************************************************************************* */
@@ -303,6 +314,7 @@ html, body {
     margin: 0 8px;
     border-radius: 1rem;
     display: inline;
+    font-size: var(--font-size-description);
 }
 .results-tag:first-child {
     margin-left: 0;
@@ -397,6 +409,7 @@ html, body {
     padding: 2px 8px 2px 4px;
     float: left;
     display: inline;
+    font-size: var(--font-size-text);
 }
 
 /* MOBILE CSS ******************************************************************************************************* */
@@ -423,6 +436,7 @@ html, body {
         justify-self: end;
         align-self: end;
         padding-left: 12px;
+        font-size: var(--font-size-text);
         margin: 0 8px;
     }
 
@@ -446,7 +460,7 @@ html, body {
         /*max-height:calc(100% - 80px);*/
         overflow: clip;
         border: 2px solid;
-        border-color: var(--purple-light);
+        border-color: var(--button);
         z-index: 1;
     }
 
@@ -457,11 +471,11 @@ html, body {
     }
 
     .filters-heading {
-        font-size: 2rem;
+        font-size: var(--font-size-extra-large);
     }
 
     .filters-title {
-        font-size: 1.75rem;
+        font-size: var(--font-size-hero-title); 
     }
 
     .search-input {
@@ -476,8 +490,8 @@ html, body {
 
     .checkbox label,
     .radio-button label {
-        font-size: 1.5rem;
         padding: 4px 8px;
+        font-size: var(--font-size-hero-text);
     }
 
     .filters-select,
@@ -499,13 +513,13 @@ html, body {
     }
     .close-filter-icon:hover {
         cursor: pointer;
-        fill: var(--purple-dark);
+        fill: color-mix(in srgb, var(--button-text) 20%, var(--button));
     }
 
     .apply-filter-button {
         display: block;
         width: 100%;
-        font-size: 1.5rem;
+        font-size: var(--font-size-text);
         margin-top: 16px;
     }
 
@@ -558,6 +572,7 @@ html, body {
     justify-content: space-between;
     align-items: center;
     margin: 16px 32px;
+    font-size: var(--font-size-title);
 }
 
 .addButton {
@@ -572,9 +587,9 @@ html, body {
     height: 40px;
 
     border-radius: 0.375rem; /* matches result cards */
-    background: var(--button-bg, var(--results-hover));
-    color: var(--foreground);
-    font-size: 1.75rem;
+    background: var(--button);
+    color: var(--button-text);
+    font-size: var(--font-size-hero-title);
     font-weight: 700;
 
     text-decoration: none;
@@ -584,8 +599,7 @@ html, body {
 }
 
 .addButton:hover {
-    background: var(--button-hover, var(--results));
-    color: var(--foreground-hover, var(--foreground));
+    background: color-mix(in srgb, var(--button-text) 20%, var(--button));
 }
 
 .addButton:active {
