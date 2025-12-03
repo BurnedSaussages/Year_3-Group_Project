@@ -1,15 +1,27 @@
 /* Page container */
+/* Page container */
 .pageContainer {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column; /* stacked on mobile */
+}
+
+@media (min-width: 768px) {
+  .pageContainer {
+      flex-direction: row; 
   }
-  @media (min-width: 768px) {
-    .pageContainer {
-      flex-direction: row;
-    }
+
+  .heroPanel {
+      flex: 2;
+      min-width: 0;
   }
-  
+
+  .authPanel {
+      flex: 1;
+      min-width: 0;
+  }
+}
+   
   /* ========================= */
   /* HERO PANEL (LEFT SIDE) */
   /* ========================= */
@@ -41,11 +53,13 @@
   }
   
   .heroTitle {
+    color: var(--title);
     font-size: var(--font-size-hero-title);
     font-weight: 700;
   }
   
   .heroSubtitle {
+    color: var(--title);
     font-size: var(--font-size-hero-text);
     opacity: 0.9;
     margin-bottom: 3rem;
@@ -56,7 +70,7 @@
     display: flex;
     flex-direction: column;
     gap: 2rem;
-    color: rgba(255, 255, 255, 0.95);
+    color: var(--title);
   }
   
   .accessibilityItem {
@@ -132,7 +146,7 @@
   }
   @media (min-width: 768px) {
     .welcomeContainer {
-      text-align: left;
+      flex-direction: row;
     }
   }
   
@@ -395,3 +409,6 @@
     background-color: var(--card-background-hover);
   }
   
+  .accessibilityText {
+    color: var(--title);
+  }
