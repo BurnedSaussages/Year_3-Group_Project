@@ -22,6 +22,11 @@ DROP TABLE IF EXISTS reported_reply;
 DROP TABLE IF EXISTS reported_games;
 
 DROP VIEW IF EXISTS game_overviews;
+DROP VIEW IF EXISTS game_review_counts;
+DROP VIEW IF EXISTS game_full_details;
+DROP VIEW IF EXISTS review_details;
+DROP VIEW IF EXISTS review_reply_details;
+
 
 # ####################################################################################################
 
