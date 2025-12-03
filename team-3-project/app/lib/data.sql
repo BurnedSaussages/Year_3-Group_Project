@@ -48,7 +48,7 @@ INSERT INTO games (
  2, 5, 3, 1, 1),
 ('Action Hero', 'Hero Studios', 'Fast-paced game with visual sound cues.',
  '2023-01-10', 'https://apple.com/action_hero', 'https://play.google.com/action_hero', 'Action Hero.png',
- FALSE, TRUE, FALSE, FALSE, FALSE,
+ FALSE, TRUE, TRUE, FALSE, FALSE,
  3, 5, 4, 1, 1),
 ('RPG Master', 'Epic Games', 'Role-playing game with sign language support.',
  '2023-03-22', 'https://apple.com/rpg_master', 'https://play.google.com/rpg_master', 'RPG Master.png',
@@ -137,7 +137,11 @@ INSERT INTO games (
 ('Shrek Friend', 'Focus Games', 'Attention training game for cognitive enhancement.',
  '2023-03-20', 'https://apple.com/focus_friend2', 'https://play.google.com/focus_friend2', 'shrek.png',
  FALSE, FALSE, FALSE, TRUE, FALSE,
- 5, 1, 2, 1, 1);
+ 5, 1, 2, 1, 1),
+('Shrek Friend', 'Cool Developer', 'Attention training game for cognitive enhancement.',
+ '2023-03-20', 'https://apple.com/focus_friend2', 'https://play.google.com/focus_friend2', 'shrek.png',
+ FALSE, TRUE, TRUE, TRUE, FALSE,
+ 3, 5, 5, 1, 6);;
 
 INSERT INTO reviews (game_id, user_id, date_created, cognitive_rating, hearing_rating, motor_rating, speech_rating, vision_rating, review_text, likes) VALUES
 (0, 5, NOW(), 2, 2, 2, 1, 2, 'This game is absolutely incredible for someone with visual impairments. The audio cues are perfectly designed and the storyline is engaging.', 2),
