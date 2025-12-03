@@ -1,0 +1,153 @@
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 32px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(12px);
+    text-decoration: none;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+  
+.card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: linear-gradient(135deg, var(--logo-right), var(--logo-left));
+    transition: opacity 0.3s ease;
+    z-index: 0;
+}
+  
+.card:hover::before {
+    opacity: 0.4;
+}
+  
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+  
+.title {
+    font-size: var(--font-size-title);
+    font-weight: 700;
+    color: var(--text-primary);
+}
+  
+.arrowButton {
+    padding: 0.5rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--logo-right), var(--logo-left));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+  
+.arrowButton:hover {
+    opacity: 0.9;
+    transform: scale(1.1);
+}
+  
+@media (prefers-color-scheme: dark) {
+    .card {
+      background: rgba(0, 0, 0, 0.4);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+    }
+    .card::before {
+      opacity: 0;
+    }
+    .card:hover::before {
+      opacity: 0.2;
+    }
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .filter-btn {
+    padding: 0 16px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 10;
+    font-size: var(--font-size-text);
+    border: none;
+    cursor: pointer;
+  }
+  
+  .filter-icon {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .filter-btn-visual {
+    background-color: var(--visual-faded);
+    color: var(--visual-text);
+  }
+  
+  .filter-btn-visual:hover {
+    background-color: var(--visual-faded);
+  }
+  
+  .filter-btn-hearing {
+    background-color: var(--hearing-faded);
+    color: var(--hearing-text);
+  }
+  
+  .filter-btn-hearing:hover {
+    background-color: var(--hearing-faded);
+  }
+  
+  .filter-btn-mobility {
+    background-color: var(--mobility-faded);
+    color: var(--mobility-text);
+  }
+  
+  .filter-btn-mobility:hover {
+    background-color: var(--mobility-faded);
+  }
+  
+  .filter-btn-cognitive {
+    background-color: var(--cognitive-faded);
+    color: var(--cognitive-text);
+  }
+  
+  .filter-btn-cognitive:hover {
+    background-color: var(--cognitive-faded);
+  }
+  
+  .filter-btn-speech {
+    background-color: var(--speech-faded);
+    color: var(--speech-text);
+  }
+  
+  .filter-btn-speech:hover {
+    background-color: var(--speech-faded);
+  }
+  
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    border: 0;
+  }
+  

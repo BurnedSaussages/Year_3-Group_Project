@@ -1,0 +1,527 @@
+.main {
+    min-height: 100vh;
+    background-color: var(--background);
+    padding: 2rem 1.5rem;
+}
+
+.container {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Top section - game card and ratings side by side */
+.topSection {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 1.5rem;
+}
+
+
+/* Game card - left side */
+.card {
+    background-color: var(--results);
+    border-radius: 1rem;
+    box-shadow: 0 1px 3px var(--header-shadow);
+    border: 1px solid var(--border-color);
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.5rem;
+    align-items: start;
+    overflow: hidden;
+    min-width: 0;     
+    word-break: break-word;
+}
+
+/* Thumbnail image */
+.imageContainer {
+    width: 200px;
+    height: 200px;
+    flex-shrink: 0;
+}
+
+.thumbnail {
+    border-radius: 0.5rem;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Content area */
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    overflow: visible;
+}
+
+.title {
+    font-size: var(--font-size-hero-title);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+/* Accessibility Badges Wrapper */
+.accessibilityBadgesWrapper {
+    width: 100%;
+    overflow: visible;
+}
+
+.accessibilityBadgesWrapper ul {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.accessibilityBadgesWrapper li {
+    flex: 0 0 auto;
+    float: none !important;
+}
+
+/* Override float from Emma's badge CSS */
+.accessibilityBadgesWrapper li > * {
+    float: none !important;
+    display: inline-flex !important;
+    width: auto !important;
+}
+
+/* Clear any floats to prevent layout issues */
+.accessibilityBadgesWrapper::after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
+/* Metadata */
+.metadata {
+    display: flex;
+    gap: 2rem;
+    font-size: var(--font-size-description);
+    color: var(--text-secondary);
+}
+
+.metadataItem {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.metadataLabel {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: var(--font-size-description);
+}
+
+/* Store Buttons */
+.storeButtons {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.storeButton {
+    flex: 1;
+    padding: 0.5rem 0.75rem;
+    background-color: var(--button);
+    color: var(--button-text) !important;
+    text-align: center;
+    border-radius: 0.375rem;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: var(--font-size-description);
+    transition: background-color 0.2s;
+    cursor: pointer;
+}
+
+.storeButton:hover:not(.disabled) {
+    background-color: color-mix(in srgb, var(--background) 20%, var(--button));
+    color: var(--button-text) !important;
+}
+
+.storeButton:focus:not(.disabled) {
+    outline: 2px solid color-mix(in srgb, var(--button-text)60%, var(--button));
+    outline-offset: 2px;
+}
+
+.storeButton.disabled {
+    background-color: var(--results-hover);
+    color: var(--text-secondary) !important;
+    cursor: not-allowed;
+    pointer-events: none;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+}
+
+.storeButtonText {
+    display: block;
+}
+
+/* Ratings card - right side */
+.ratingsCard {
+    background-color: var(--results);
+    border-radius: 1rem;
+    box-shadow: 0 1px 3px var(--header-shadow);
+    border: 1px solid var(--border-color);
+    padding: 2rem;
+}
+
+/* Ratings Content Layout */
+.ratingsContent {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+/* Overall Rating - Left Side */
+.overallRating {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-right: 1.5rem;
+    border-right: 1px solid var(--border-color);
+}
+
+.overallStars {
+    display: inline-block;
+}
+
+/* Hide the rating number and reviews from StarRating component for overall */
+.overallStars > div > p {
+    display: none !important;
+}
+
+/* Make overall stars larger */
+.overallStars img {
+    width: 28px !important;
+    height: 28px !important;
+}
+
+.overallStars * {
+    float: none !important;
+}
+
+.overallStars > div {
+    display: flex !important;
+    align-items: center;
+}
+
+.overallScore {
+    font-size: var(--font-size-extra-large);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+    margin-top: 0.25rem;
+}
+
+.overallReviews {
+    font-size: var(--font-size-description);
+    color: var(--text-secondary);
+}
+
+/* Category Ratings - Right Side */
+.categoryRatings {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.categoryRating {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.categoryStars {
+    display: inline-block;
+}
+
+/* Hide the rating number and reviews from StarRating for categories */
+.categoryStars > div > p {
+    display: none !important;
+}
+
+/* Make category stars smaller */
+.categoryStars img {
+    width: 14px !important;
+    height: 14px !important;
+}
+
+.categoryStars * {
+    float: none !important;
+}
+
+.categoryStars > div {
+    display: flex !important;
+    align-items: center;
+}
+
+.categoryLabel {
+    font-size: var(--font-size-description);
+    font-weight: 600;
+    color: var(--text-primary);
+    min-width: 65px;
+}
+
+.categoryScore {
+    font-size: var(--font-size-description);
+    font-weight: 600;
+    color: var(--text-primary);
+    min-width: 1.75rem;
+    text-align: center;
+}
+
+.categoryReviews {
+    font-size: var(--font-size-description);
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+/* Bottom sections - full width */
+.bottomSection {
+    background-color: var(--results);
+    border-radius: 1rem;
+    box-shadow: 0 1px 3px var(--header-shadow);
+    border: 1px solid var(--border-color);
+    padding: 2rem;
+}
+
+.sectionTitle {
+    font-size: var(--font-size-title);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 1rem 0;
+}
+
+.sectionContent {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    font-size: var(--font-size-text);
+}
+
+/* Tags List Styles */
+.tagsList {
+    list-style-type: disc;
+    margin: 0;
+    padding-left: 1.5rem;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    font-size: var(--font-size-text);
+}
+
+/* Rate and Review Button Section */
+.rateReviewSection {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1.5rem 0;
+}
+
+.rateReviewButton {
+    background-color: var(--button);
+    color: var(--button-text);
+    font-size: var(--font-size-text);
+    font-weight: 600;
+    padding: 0.75rem 2rem;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.rateReviewButton:hover {
+    background-color: color-mix(in srgb, var(--background) 20%, var(--button));
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.rateReviewButton:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.rateReviewButton:focus {
+    outline: 2px solid color-mix(in srgb, white 50%, var(--button));;
+    outline-offset: 2px;
+}
+
+/* Loading state - centered */
+.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    text-align: center;
+    width: 100%;
+}
+
+.spinner {
+    border: 4px solid var(--border-color);
+    border-top: 4px solid var(--button);
+    border-radius: 50%;
+    width: 3rem;
+    height: 3rem;
+    animation: spin 1s linear infinite;
+    margin-bottom: 1rem;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Error state - centered with better contrast */
+.error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 3rem;
+    width: 100%;
+}
+
+.errorMessage {
+    color: var(--like);
+    font-size: var(--font-size-text);
+    margin-top: 1rem;
+}
+
+/* Card for loading/error states - centered content */
+.card:has(.loading),
+.card:has(.error) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Responsive adjustments */
+@media (min-width: 640px) {
+    .main {
+        padding: 2rem 2rem;
+    }
+
+    .card {
+        padding: 2rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .main {
+        padding: 2rem 3rem;
+    }
+}
+
+@media (max-width: 1024px) {
+    .topSection {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .card {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .imageContainer {
+        width: 100%;
+        max-width: 200px;
+        margin: 0 auto;
+    }
+
+    .metadata {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .storeButtons {
+        flex-direction: column;
+    }
+
+    .ratingsContent {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .overallRating {
+        padding-right: 0;
+        padding-bottom: 1rem;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        width: 100%;
+    }
+
+    .categoryRatings {
+        width: 100%;
+        align-items: center;
+    }
+
+    .categoryRating {
+        justify-content: center;
+    }
+
+    .rateReviewButton {
+        width: 100%;
+        max-width: 300px;
+    }
+}
+
+@media (max-width: 480px) {
+    .overallStars img {
+        width: 24px !important;
+        height: 24px !important;
+    }
+
+    .overallScore {
+        font-size: var(--font-size-hero-title);
+    }
+}
+
+.editButton {
+    display: inline-block;
+    background-color: var(--results-hover);
+    color: var(--foreground);
+    font-size: var(--font-size-text);
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 0.375rem;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.1s ease, color 0.2s ease;
+    border: 1px solid var(--border-color);
+}
+
+.editButton:hover {
+    background-color: var(--results);
+    color: var(--foreground);
+}
+
+.editButton:active {
+    transform: scale(0.95);
+}
+
+.editButton:focus,
+.editButton:focus-visible {
+    outline: 3px solid var(--blue-main);
+    outline-offset: 3px;
+}
+
+.editButton[aria-disabled="true"] {
+    background-color: var(--results-hover);
+    color: var(--text-secondary);
+    cursor: not-allowed;
+    border: 1px solid var(--border-color);
+    opacity: 0.6;
+}
