@@ -4,7 +4,8 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken } from '@/app/lib/auth';   // JWT verification function (e.g., using jsonwebtoken)
-import pool from '@/app/lib/db';               // MySQL connection pool
+import pool from '@/app/lib/db';
+import {ReturnUserInfo} from "@/app/shared_types";               // MySQL connection pool
 
 /**
  * GET /api/auth/me
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest) {
             // Always re-fetch from DB — never fully trust JWT data (except ID)
             // This ensures up-to-date info (e.g., if username/email/role was changed)
             const [user]: any = await conn.query(
-                `SELECT user_id, username, email, role 
+                `SELECT user_id, username, email, role, profile_picture
                  FROM users 
                  WHERE user_id = ? 
                  LIMIT 1`,
@@ -68,6 +69,16 @@ export async function GET(request: NextRequest) {
                     { status: 401 }
                 );
             }
+
+            return NextResponse.json<ReturnUserInfo>({
+                success: true,
+                user: {
+                    id: userId,
+                    email: user.email,
+                    username: user.username,
+                    profile_picture: user.profile_picture,
+                }
+            });
 
             // Step 5: Return safe user object (never include password or sensitive fields)
             return NextResponse.json({
