@@ -62,3 +62,9 @@ npm test -- --coverage
 # Clear Jest cache (if experiencing issues)
 npm test -- --clearCache
 ```
+
+## Documentation
+
+Links to the documentation of the technologies used in the project are provided in the Wiki: https://git.cardiff.ac.uk/c22026853/team-3-project/-/wikis/Accessible-Games-Finder-%E2%80%93-React-App-Wiki/Tech-Stack
+
+Our requirements are also documented in the Wiki: https://git.cardiff.ac.uk/c22026853/team-3-project/-/wikis/Accessible-Games-Finder-%E2%80%93-React-App-Wiki/Requirements

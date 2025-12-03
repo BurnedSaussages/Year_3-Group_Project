@@ -48,7 +48,7 @@ INSERT INTO games (
  2, 5, 3, 1, 1),
 ('Action Hero', 'Hero Studios', 'Fast-paced game with visual sound cues.',
  '2023-01-10', 'https://apple.com/action_hero', 'https://play.google.com/action_hero', 'Action Hero.png',
- FALSE, TRUE, FALSE, FALSE, FALSE,
+ FALSE, TRUE, TRUE, FALSE, FALSE,
  3, 5, 4, 1, 1),
 ('RPG Master', 'Epic Games', 'Role-playing game with sign language support.',
  '2023-03-22', 'https://apple.com/rpg_master', 'https://play.google.com/rpg_master', 'RPG Master.png',
