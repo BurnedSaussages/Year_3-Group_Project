@@ -1,4 +1,4 @@
-DROP SCHEMA project_database;
+#DROP SCHEMA project_database;
 
 CREATE SCHEMA IF NOT EXISTS project_database;
 
@@ -22,6 +22,11 @@ DROP TABLE IF EXISTS reported_reply;
 DROP TABLE IF EXISTS reported_games;
 
 DROP VIEW IF EXISTS game_overviews;
+DROP VIEW IF EXISTS game_review_counts;
+DROP VIEW IF EXISTS game_full_details;
+DROP VIEW IF EXISTS review_details;
+DROP VIEW IF EXISTS review_reply_details;
+
 
 # ####################################################################################################
 
@@ -31,7 +36,7 @@ CREATE TABLE IF NOT EXISTS users(
     email TEXT NOT NULL,
     password TEXT NOT NULL,
     role ENUM('USER', 'ADMIN') DEFAULT 'USER',
-    profile_picture TEXT
+    profile_picture MEDIUMTEXT DEFAULT '/profile-pictures/default.png'
 );
 
 CREATE TABLE IF NOT EXISTS games(
