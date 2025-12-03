@@ -7,6 +7,8 @@
  * Handles fetching games, categories, tags, favourites, and defining accessibility options.
  */
 
+import { cookies } from "next/headers";
+import { verifyToken } from "../lib/auth";
 import "../lib/data";
 import { getCategories, getGameOverviews, getTags, getFavourites } from "../lib/data";
 import FavouritesClient from "./client";
@@ -59,8 +61,13 @@ export const dynamic = "force-dynamic";
  * ```
  */
 export default async function FavouritesPage() {
-  const userId = 1;
-
+  const cookieStore = await(cookies());
+  const token = cookieStore.get("token")?.value;
+  let userId = 100; 
+  if(token) {
+    const payload = verifyToken(token);
+    userId = payload.userId;
+  }
   // Fetch all data required for favourites page
   const games = await getGameOverviews();
   const categories = await getCategories();

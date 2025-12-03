@@ -426,17 +426,6 @@ export default function Page() {
                         </div>
                     </section>
                 </main>
-
-                {/* FOOTER */}
-                <footer className="bg-gray-900 text-white py-12 px-8 mt-auto">
-                    <div className="max-w-6xl mx-auto text-center">
-                        <div className="flex items-center justify-center mb-6">
-                            <GamepadIcon className="w-10 h-10 mr-3" aria-hidden="true" />
-                            <span className="text-2xl font-bold">Access Play</span>
-                        </div>
-                        <p className="text-gray-400">© 2025 Access Play. Made with love for inclusive gaming.</p>
-                    </div>
-                </footer>
             </div>
         </>
     );
