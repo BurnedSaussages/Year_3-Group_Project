@@ -26,6 +26,7 @@ html, body {
 .primary-button {
     padding: 8px 16px;
     font-weight: 600;
+    color: var(--button-text);
     background-color: var(--button);
     border-radius: 0.375rem;
     transition: 0.2s;
@@ -207,7 +208,7 @@ html, body {
     border: 2px solid white;
     border-radius: 0.375em;
     background-color: var(--background-secondary);
-    border-color: color-mix(in srgb, var(--button-text) 20%, var(--button));
+    /*border-color: color-mix(in srgb, var(--button-text) 20%, var(--button));*/
     display: flex;
     flex-direction: row;
     transition: 0.2s ease;

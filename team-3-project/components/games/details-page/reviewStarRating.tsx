@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { fillStar } from '@/components/games/starRating';
+import { fillStar } from '@/app/lib/utils/fillStar';
 import styles from '@/styles/game-reviews.module.css';
 import StarIcon from "@/components/icons/starIcon";
 

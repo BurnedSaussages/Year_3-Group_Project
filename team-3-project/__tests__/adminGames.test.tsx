@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import GamePageContent from "../components/games/gamePageContent";
@@ -37,16 +37,18 @@ jest.mock("react-speech-recognition", () => ({
   default: { startListening: jest.fn() },
 }));
 
-jest.mock("@/components/games/filterBox", () => ({
-  __esModule: true,
-  default: () => <div data-testid="filter-box"></div>,
-  addSearchQueryConnector: jest.fn((url) => url + (url.includes("?") ? "&" : "?")),
-}));
+// mocking these components actually breaks the tests
 
-jest.mock("@/components/games/resultsList", () => ({
-  __esModule: true,
-  default: () => <div data-testid="results-list"></div>,
-}));
+// jest.mock("@/components/games/filterBox", () => ({
+//   __esModule: true,
+//   default: () => <div data-testid="filter-box"></div>,
+//   addSearchQueryConnector: jest.fn((url) => url + (url.includes("?") ? "&" : "?")),
+// }));
+
+// jest.mock("@/components/games/resultsList", () => ({
+//   __esModule: true,
+//   default: () => <div data-testid="results-list"></div>,
+// }));
 
 jest.mock("@/components/games/modalDialog", () => ({
   __esModule: true,
@@ -61,6 +63,8 @@ jest.mock("focus-trap-react", () => ({
   __esModule: true,
   default: ({ children }: any) => <div>{children}</div>,
 }));
+
+const disabilities = ["Cognitive", "Hearing", "Motor", "Speech", "Vision"];
 
 const defaultProps = {
   results: mockGames,
@@ -88,6 +92,26 @@ describe("GamePageContent — Admin behavior", () => {
     expect(screen.queryByLabelText("Add new game")).not.toBeInTheDocument();
   });
 
+  test("clicking a game item navigates to /games/[id] when isAdmin=''", async () => {
+    render(<GamePageContent {...defaultProps}/>);
+    const gameItem = screen.getByText(mockGames[0].title);
+    await userEvent.click(gameItem);
+
+    await waitFor(() =>
+      expect(mockPush).toHaveBeenCalledWith(`/games/${mockGames[0].game_id}`)
+    );
+  });
+
+  test("clicking a game item navigates to /games/[id] when isAdmin='/admin'", async () => {
+    render(<GamePageContent {...defaultProps} isAdmin="/admin"/>);
+    const gameItem = screen.getByText(mockGames[0].title);
+    await userEvent.click(gameItem);
+
+    await waitFor(() =>
+      expect(mockPush).toHaveBeenCalledWith(`/admin/games/${mockGames[0].game_id}`)
+    );
+  });
+
   test("clicking Add button navigates to /admin/games/add", async () => {
     render(<GamePageContent {...defaultProps} isAdmin="/admin" />);
 
@@ -96,4 +120,19 @@ describe("GamePageContent — Admin behavior", () => {
 
     expect(mockPush).toHaveBeenCalledWith("/admin/games/add");
   });
+  
+  test.each(disabilities)(
+    "clicking %s filter navigates to correct page",
+    async (disability) => {
+      render(<GamePageContent {...defaultProps}/>);
+      const checkbox = screen.getByLabelText(disability);
+      await userEvent.click(checkbox);
+
+      await waitFor(() =>
+        expect(mockPush).toHaveBeenCalledWith(
+          `/games?disability=${disability.toLowerCase()}&sort=rating`
+        )
+      );
+    }
+  );
 });
