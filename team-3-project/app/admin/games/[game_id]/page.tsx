@@ -1,4 +1,5 @@
 import Page from "@/app/games/[game_id]/page";
+import {JSX} from "react";
 
 /**
  * AdminPage
@@ -18,6 +19,6 @@ import Page from "@/app/games/[game_id]/page";
  * // Used when visiting: /admin/games/[game_id]
  * <AdminPage />
  */
-export default function AdminPage() {
-  return <Page />;
+export default function AdminPage({ params }: { params: Promise<{ game_id: string }> }): JSX.Element {
+  return <Page params={params} />;
 }
