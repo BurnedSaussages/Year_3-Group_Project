@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {ReturnUserInfo, ReturnUserStats, UserInfo, UserStats} from "@/app/shared_types";
 
+let profile_icon: string | null = null;
+
 export default function AccountPage() {
     const router = useRouter();
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -61,7 +63,11 @@ export default function AccountPage() {
         const file = e.target.files?.[0];
         if (file) {
             const reader = new FileReader();
-            reader.onload = () => setProfileImage(reader.result as string);
+            reader.onload = () => {
+                if (reader.result === null) { return; }
+                profile_icon = reader.result as string;
+                setProfileImage(profile_icon);
+            }
             reader.readAsDataURL(file);
         }
     };
@@ -83,6 +89,7 @@ export default function AccountPage() {
                 body: JSON.stringify({
                     username: form.username,
                     email: form.email,
+                    profile_icon
                 }),
             });
 
@@ -166,7 +173,7 @@ export default function AccountPage() {
                                 <Image
                                     src={profileImage}
                                     alt="Profile"
-                                    width={96}
+                                    width={96}project_database
                                     height={96}
                                     className="rounded-full object-cover border-4 border-gray-200"
                                 />

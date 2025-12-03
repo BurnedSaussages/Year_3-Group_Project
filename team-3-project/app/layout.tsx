@@ -39,17 +39,20 @@ import { getUserById } from "./lib/data";
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const cookieStore = await(cookies());
   const token = cookieStore.get("token")?.value;
-  const user = {role:"GUEST",profile_picture:"default.png"};
+  const user: { role: string, profile_picture: string | undefined } = { role: "GUEST", profile_picture: "default.png" };
   if(token) {
     const payload = verifyToken(token);
     const id = payload.userId;
     const userRecord = await getUserById(id);
     if (userRecord) {user.profile_picture = userRecord.profile_picture; user.role = userRecord.role};
   }
+
+  if (user.profile_picture === "") { user.profile_picture = undefined; }
+
   return (
     <html lang="en" style={{ backgroundColor: "#FFFFFF" }}>
       <body>
-        <HeaderAccount role={user?.role || ''} profilePicture={user?.profile_picture} />
+        <HeaderAccount role={user.role || ''} profilePicture={user.profile_picture} />
         <main>{children}</main>
       </body>
     </html>
