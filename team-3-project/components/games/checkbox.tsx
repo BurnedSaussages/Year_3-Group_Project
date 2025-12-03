@@ -1,5 +1,5 @@
-import {toSentenceCase} from "@/components/games/filterBox";
 import styles from "@/styles/games.module.css";
+import {toSentenceCase} from "@/app/lib/utils/toSentenceCase";
 
 /**
  * Props for the Checkbox component

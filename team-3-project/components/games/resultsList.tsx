@@ -1,16 +1,11 @@
 "use client";
 
 import React from "react";
-import Fuse from "fuse.js";
 import {useRouter} from "next/navigation";
 import SearchResult from "@/components/games/searchResult";
 import {GameOverview} from "@/app/lib/definitions";
 import styles from "@/styles/games.module.css";
-
-/**
- * Utility type to get the game's id from a Fuse.js search
- */
-type GameTitleID = { title: string; id: number; }
+import {getGameFuse} from "@/app/lib/utils/getGameFuse";
 
 /**
  * Props for the ResultsList component
@@ -73,18 +68,3 @@ const ResultsList: React.FC<ResultsListProps> = ({results, addVoiceCommands, isA
     );
 }
 export default ResultsList;
-
-/**
- * Creates a Fuse instance to find games by title, using the results to create a list of titles and ids, with the
- * custom GameTitleID type defined at the top of the page.
- *
- * The Fuse threshold has to be low otherwise it will stop navigation from working (e.g. "Favourites" becomes
- * "Speed Racer" somehow if the threshold is 0.6 or higher)
- * @param {GameOverview[]} results - the entire list of GameOverviews
- * @returns {Fuse<GameTitleID>} the Fuse instance that goToGameDetails() will use to find the right game id
- */
-function getGameFuse(results: GameOverview[]): Fuse<GameTitleID> {
-    let titles: GameTitleID[] = [];
-    results.map((game: GameOverview) => titles.push({title: game.title.toLowerCase(), id: game.game_id}));
-    return new Fuse<GameTitleID>(titles, {keys: ["title"], threshold: 0.4});
-}
