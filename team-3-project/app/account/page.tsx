@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {ReturnUserInfo, ReturnUserStats, UserInfo, UserStats} from "@/app/shared_types";
 import styles from "@/styles/account.module.css"
+import {Img} from "@react-email/img";
 
 let profile_icon: string | null = null;
 
@@ -12,7 +13,7 @@ export default function AccountPage() {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [user, setUser] = useState<UserInfo | null>(null);
     const [stats, setStats] = useState<UserStats>({ review_count: 0, like_count: 0 });
-    const [profileImage, setProfileImage] = useState("/avatar-placeholder.png");
+    const [profileImage, setProfileImage] = useState("/profile-pictures/default.png");
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
@@ -172,7 +173,7 @@ export default function AccountPage() {
                     <div className={styles.card}>
                         <div className={styles.profileTop}>
                             <div className={styles.avatarWrapper}>
-                                <Image
+                                <Img
                                     src={profileImage}
                                     alt="Profile"
                                     width={96}
